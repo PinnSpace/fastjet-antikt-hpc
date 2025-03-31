@@ -2,6 +2,15 @@ Release Notes for FastJet
 -------------------------
 
 ================================================================
+Summary of changes from v3.4.3 -> v3.5.0-devel 2025-MM-DD
+================================================================
+
+New features:
+* CMake build system added, with major contributions from Lindsey Gray
+  and input also from Matthew Feickert and Henry Schreiner.
+
+
+================================================================
 Summary of changes from v3.4.2 -> v3.4.3: 2024-07-05
 ================================================================
 
