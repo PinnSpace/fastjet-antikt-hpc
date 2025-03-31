@@ -28,6 +28,7 @@
 # - [ ] make sure we use shared libs
 # - [x] specific compilation flags for the D0RunIICone
 # - [ ] print config summary
+# - [ ] scripts/set-version.sh should set the version info also in this file
 # - [ ] ctest to reproduce what make check does
 #   - [ ] and add it to CI
 # - [ ] CI also for cmake
