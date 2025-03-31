@@ -41,13 +41,12 @@ list(APPEND fastjet_SOURCES
   RectangularGrid.cc
 )
 
-list(APPEND fastjet_INCLUDES
-  ${CMAKE_CURRENT_SOURCE_DIR}/../include ${PROJECT_BINARY_DIR}/include
-)
-                    
 #-------------------------------------------------------------------------
 # main code 
 add_library(fastjet SHARED ${fastjet_SOURCES})
-target_link_libraries(fastjet PUBLIC ${fastjet_LIBRARIES})
-target_include_directories(fastjet PUBLIC ${fastjet_INCLUDES})
+if (FASTJET_ENABLE_CGAL)
+  target_link_libraries(fastjet PUBLIC CGAL::CGAL)
+endif()
+target_include_directories(fastjet PUBLIC ${PROJECT_SOURCE_DIR}/include)
+target_include_directories(fastjet PUBLIC ${PROJECT_BINARY_DIR}/include)
 install(TARGETS fastjet DESTINATION lib)

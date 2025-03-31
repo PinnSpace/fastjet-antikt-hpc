@@ -76,19 +76,16 @@ include(GNUInstallDirs)
 
 # specify the C++ standard
 set(CMAKE_CXX_STANDARD 14)
-set(CMAKE_CXX_STANDARD_REQUIRED True)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR})
 set(CMAKE_CXX_FLAGS_RELEASE "-DNDEBUG")
 
 
 if (CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM") # Intel compilers are used with -O3
-  set(CMAKE_CXX_FLAGS "-O3 -Wall -Wshadow")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Wall -Wshadow")
 else()
-  set(CMAKE_CXX_FLAGS "-O2 -Wall -Wshadow")
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -Wall -Wshadow")
 endif()
-
-set(fastjet_INCLUDES)
-set(fastjet_LIBRARIES)
 
 
 # Bail out if config_auto.h exists in the source directory
@@ -200,7 +197,6 @@ endif()
 #-------------------------------------------------------------------------
 # libm
 find_library(LIBM_LIBRARIES m)
-list(APPEND fastjet_LIBRARIES ${LIBM_LIBRARIES})
             
 #-------------------------------------------------------------------------
 # CGAL Support (off by default)
@@ -208,7 +204,6 @@ list(APPEND fastjet_LIBRARIES ${LIBM_LIBRARIES})
 # See https://doc.cgal.org/latest/Manual/devman_create_and_use_a_cmakelist.html
 if (FASTJET_ENABLE_CGAL)
   find_package(CGAL REQUIRED)
-  list(APPEND fastjet_LIBRARIES CGAL::CGAL)
 endif()
 
 #-------------------------------------------------------------------------
