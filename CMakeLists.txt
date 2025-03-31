@@ -29,7 +29,8 @@
 # - [x] specific compilation flags for the D0RunIICone
 # - [ ] print config summary
 # - [ ] ctest to reproduce what make check does
-# - [ ] basic CI also for cmake
+#   - [ ] and add it to CI
+# - [x] basic CI also for cmake
 
 cmake_minimum_required(VERSION 3.7.0)
 include(CMakePrintHelpers)
