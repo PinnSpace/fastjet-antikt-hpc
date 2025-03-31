@@ -9,6 +9,7 @@
 	- uses local variables and target-specific includes as much as possible in cmake scripting
 	- deals with D0RunIICone specific flags
 	- cf. discussion at https://github.com/lgray/fastjet-lib/pull/1 and
+	  https://gitlab.com/fastjet/fastjet/-/merge_requests/9
 	  
 2025-03-29 Sat  <gavin.salam@physics.ox.ac.uk>
 
