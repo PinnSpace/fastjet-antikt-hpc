@@ -16,7 +16,7 @@ list(APPEND CDFConesPlugin_SOURCES
 add_library(CDFConesPlugin OBJECT ${CDFConesPlugin_SOURCES})
 set_property(TARGET CDFConesPlugin PROPERTY POSITION_INDEPENDENT_CODE ON)
 
-target_include_directories(CDFConesPlugin PUBLIC CDFCode)
+target_include_directories(CDFConesPlugin PUBLIC CDFcode)
 target_link_libraries(CDFConesPlugin PUBLIC fastjet)
 
 # directly install the header from here
