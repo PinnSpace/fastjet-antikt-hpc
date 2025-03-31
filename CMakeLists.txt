@@ -30,7 +30,9 @@
 # - [ ] print config summary
 # - [ ] ctest to reproduce what make check does
 #   - [ ] and add it to CI
-# - [x] basic CI also for cmake
+# - [ ] CI also for cmake
+#   - [x] basic functionality
+#   - [ ] address comments from M Feickert in !10 on test-all-algs and on python library path
 
 cmake_minimum_required(VERSION 3.7.0)
 include(CMakePrintHelpers)
