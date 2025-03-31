@@ -1,5 +1,15 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-03-30 Sun  Gavin
+
+	* NEWS:
+	* AUTHORS:
+	Started work on these towards 3.5.0 release, adding the mention of the CMake
+	work.
+
+	* .gitlab-ci.yml:
+	started to add cmake build to the CI
+
 2025-03-30 Sun  Lindsey Gray (with input also from Matthew Feickert, Henry Schreiner and Gavin)
 
 	* **/CMakeLists.txt:	
@@ -10,11 +20,6 @@
 	- deals with D0RunIICone specific flags
 	- cf. discussion at https://github.com/lgray/fastjet-lib/pull/1 and
 	  https://gitlab.com/fastjet/fastjet/-/merge_requests/9
-
-	* NEWS:
-	* AUTHORS:
-	Started work on these towards 3.5.0 release, adding the mention of the CMake
-	work.
 
 2025-03-29 Sat  <gavin.salam@physics.ox.ac.uk>
 
