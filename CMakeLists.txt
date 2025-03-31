@@ -226,14 +226,21 @@ add_subdirectory(include)  # for basic FJ headers
 add_subdirectory(src)      # for the main FJ library
 add_subdirectory(tools)    # fastjet toolkit
 add_subdirectory(plugins)  # fastjet clustering plugins
+message(STATUS "Installation prefix is ${CMAKE_INSTALL_PREFIX}")
 if (FASTJET_ENABLE_PYTHON)
   add_subdirectory(pyinterface) # for python interface
+  if (NOT IS_ABSOLUTE "${FASTJET_PYTHON_INSTALL_DIR}")
+    set(FASTJET_PYTHON_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}/${FASTJET_PYTHON_INSTALL_DIR}")
+  endif()
+  message(STATUS "Python interface enabled and will be installed to ${FASTJET_PYTHON_INSTALL_DIR}")
 endif()
 add_subdirectory(example)  # for examples (gets built after all the rest)
 
 
 # generate the configure file
 configure_file(config-cmake.hh.in include/fastjet/config_auto.h)
+message(STATUS "Plugins that are enabled = ${LIST_ALL_PLUGINS}")
+
 
 #configure_file(fastjet-config-cmake.in fastjet-config)
 # set up a range of variables for the fastjet-config script; one question
@@ -242,7 +249,10 @@ set(prefix ${CMAKE_INSTALL_PREFIX})
 set(libdir "${prefix}/${CMAKE_INSTALL_LIBDIR}")
 set(includedir "${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
 set(PACKAGE_VERSION ${FASTJET_VERSION})
-message(STATUS "Plugins that are enabled = ${LIST_ALL_PLUGINS}")
+if (FASTJET_ENABLE_PYTHON)
+  set(pyexecdir "${FASTJET_PYTHON_INSTALL_DIR}")
+  set(pythondir "${FASTJET_PYTHON_INSTALL_DIR}")
+endif()
 configure_file(fastjet-config.in fastjet-config)
 
 #install(FILES fastjet-config DESTINATION bin)

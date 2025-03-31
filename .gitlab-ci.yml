@@ -37,13 +37,19 @@ build_and_test_autoconf:
 build_and_test_cmake:
   stage: build
   before_script:
-    - apt update && apt install -y cmake
+    - apt update && apt install -y cmake python3 python3-dev swig
   script:
     - mkdir build
     - cd build
-    - cmake .. 
+    - cmake -DFASTJET_ENABLE_PYTHON=ON .. 
     - make -j4
-    # then run some basic tests of the clustering
+    # next run some basic tests of the clustering
     - git clone https://gitlab.com/fastjet/fastjet-validation/data.git
     - ../regression-tests/test-all-algs.pl -datadir data -nev 100
+    # then install and run the python tests
+    - make install
+    - export LD_LIBRARY_PATH=$(./fastjet-config --prefix)/lib:$LD_LIBRARY_PATH
+    - export PYTHONPATH=PYTHONPATH=($./fastjet-config --pythonpath)
+    - python3 -c "import fastjet as fj; jetdef=fj.JetDefinition(fj.antikt_algorithm, 0.4); jets=jetdef([fj.PtYPhiM(100.0, 0.1, 0.1),fj.PtYPhiM(100.0, 0.2, 0.2)]); print(jets[0])"
+
 
