@@ -1,4 +1,15 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+
+2025-03-30 Sun  Lindsey Gray (with input also from Matthew Feickert, Henry Schreiner and Gavin)
+
+	* **/CMakeLists.txt:	
+	- builds the fastjet SWIG python extension using cmake (back to at least swig 4.0.2, probably earlier)
+	- rearranges the produced python packages so we install in a typical python module style setup
+	- makes the new python extension build for for autoconf
+	- uses local variables and target-specific includes as much as possible in cmake scripting
+	- deals with D0RunIICone specific flags
+	- cf. discussion at https://github.com/lgray/fastjet-lib/pull/1 and
+	  
 2025-03-29 Sat  <gavin.salam@physics.ox.ac.uk>
 
 	* include/fastjet/internal/ClusterSequence_N2.icc:
