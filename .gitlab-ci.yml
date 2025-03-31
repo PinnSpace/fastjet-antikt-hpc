@@ -46,10 +46,10 @@ build_and_test_cmake:
     # next run some basic tests of the clustering
     - git clone https://gitlab.com/fastjet/fastjet-validation/data.git
     - ../regression-tests/test-all-algs.pl -datadir data -nev 100
-    # then install and run the python tests
+    # then install and run a basic python test
     - make install
     - export LD_LIBRARY_PATH=$(./fastjet-config --prefix)/lib:$LD_LIBRARY_PATH
-    - export PYTHONPATH=PYTHONPATH=($./fastjet-config --pythonpath)
+    - export PYTHONPATH=$(./fastjet-config --pythonpath):$PYTHONPATH
     - python3 -c "import fastjet as fj; jetdef=fj.JetDefinition(fj.antikt_algorithm, 0.4); jets=jetdef([fj.PtYPhiM(100.0, 0.1, 0.1),fj.PtYPhiM(100.0, 0.2, 0.2)]); print(jets[0])"
 
 
