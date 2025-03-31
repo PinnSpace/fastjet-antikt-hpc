@@ -62,7 +62,7 @@ Example
 "
 %enddef
 
-%module(docstring=DOCSTRING) fastjet
+%module(docstring=DOCSTRING) fastjet_swig
 
 %{
 #include "fastjet/config_auto.h"
@@ -139,9 +139,9 @@ static PyObject * FastJetError_;
 // include FastJetError in python module
 %pythoncode {
   if __package__ or "." in __name__:
-    from ._fastjet import FastJetError
+    from ._fastjet_swig import FastJetError
   else:
-    from _fastjet import FastJetError
+    from _fastjet_swig import FastJetError
 }
 
 FASTJET_ERRORS_AS_PYTHON_EXCEPTIONS(fastjet)

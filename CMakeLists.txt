@@ -21,9 +21,9 @@
 # - [ ] Check CGAL on non-system installation
 # - [ ] Check the "Release" build
 # - [ ] add missing examples
-# - [ ] add Python support
+# - [x] add Python support
 # - [ ] make sure we use shared libs
-# - [ ] specific compilation flags for the D0RunIICone
+# - [x] specific compilation flags for the D0RunIICone
 # - [ ] print config summary
 # - [ ] ctest to reproduce what make check does
 # - [ ] basic CI also for cmake
@@ -72,6 +72,8 @@ include(GNUInstallDirs)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED True)
 set(CMAKE_MODULE_PATH ${CMAKE_SOURCE_DIR})
+set(CMAKE_CXX_FLAGS_RELEASE "-DNDEBUG")
+
 
 if (CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM") # Intel compilers are used with -O3
   set(CMAKE_CXX_FLAGS "-O3 -Wall -Wshadow")
@@ -117,7 +119,7 @@ option(FASTJET_ENABLE_PLUGIN_EECAMBRIDGE      "Enable the EECambridge plugin [de
 option(FASTJET_ENABLE_PLUGIN_GRIDJET          "Enable the GridJet plugin [default=ON]"          ON)
 option(FASTJET_ENABLE_PLUGIN_JADE             "Enable the Jade plugin [default=ON]"             ON)
 option(FASTJET_ENABLE_PLUGIN_NESTEDDEFS       "Enable the NestedDefs plugin [default=ON]"       ON)
-option(FASTJET_ENABLE_PLUGIN_PXCONE           "Enable the PxCone plugin [default=ON]"          OFF)
+option(FASTJET_ENABLE_PLUGIN_PXCONE           "Enable the PxCone plugin [default=ON]"           ON)
 option(FASTJET_ENABLE_PLUGIN_SISCONE          "Enable the SISCone plugin [default=ON]"          ON)
 option(FASTJET_ENABLE_PLUGIN_TRACKJET         "Enable the TrackJet plugin [default=ON]"         ON)
 
@@ -142,17 +144,11 @@ option(FASTJET_HAVE_GNUCXX_DEPRECATED "Compiler supports __attribute__(deprecate
 # support for "explicit operator" comes automatically as part of C++11 (can be manually disabled)
 option(FASTJET_HAVE_EXPLICIT_FOR_OPERATORS  "Compiler supports explicit operator (C++11)"  ON)
 
+# support for swig-based python bindings
+option(FASTJET_ENABLE_PYTHON "Enable building of swig-based fastjet python bindings" OFF)
 
 #-------------------------------------------------------------------------
 # check compiler support
-
-if (FASTJET_ENABLE_PLUGIN_PXCONE)
-  # specify that we need fortran
-  enable_language(Fortran)
-  set(CMAKE_Fortran_FLAGS "-O3")
-endif()
-
-
 
 include(CheckCXXCompilerFlag)
 include(CheckIncludeFileCXX)
@@ -186,10 +182,10 @@ if (FASTJET_HAVE_EXECINFO_H)
   try_compile(CXX_ABI_COMPILE_SUCCEEDED ${CMAKE_BINARY_DIR}/compiler-tests ${CMAKE_CURRENT_SOURCE_DIR}/compiler-tests/cxx_abi.cc)
   if (CXX_ABI_COMPILE_SUCCEEDED)
     message("-- C++ ABI support test passed; enabling demangling")
-    option(FASTJET_HAVE_DEMANGLING_SUPPORT "Enabling C++ demamgling (requires CXX ABI suport)" ON)
+    option(FASTJET_HAVE_DEMANGLING_SUPPORT "Enabling C++ demangling (requires CXX ABI support)" ON)
   else()
     message("-- C++ ABI support test failed; disabling demangling")
-    option(FASTJET_HAVE_DEMANGLING_SUPPORT "Enabling C++ demamgling (requires CXX ABI suport)" OFF)
+    option(FASTJET_HAVE_DEMANGLING_SUPPORT "Enabling C++ demangling (requires CXX ABI support)" OFF)
   endif()
 else()
   set(FASTJET_HAVE_DEMANGLING_SUPPORT  OFF)
@@ -209,6 +205,15 @@ if (FASTJET_ENABLE_CGAL)
   list(APPEND fastjet_LIBRARIES CGAL::CGAL)
 endif()
 
+#-------------------------------------------------------------------------
+# python Support (off by default)
+#
+if (FASTJET_ENABLE_PYTHON)
+  find_package(SWIG 3.0 COMPONENTS python REQUIRED)
+endif()
+set(FASTJET_PYTHON_PACKAGE_NAME "fastjet" CACHE STRING "The name of the installed fastjet python package.")
+set(FASTJET_USE_PYTHON_SITEARCH OFF CACHE BOOL "Force the usage of ${Python_SITEARCH} if CMAKE_INSTALL_PREFIX was defined.")
+set(FASTJET_CUSTOM_PYTHON_INSTALL "" CACHE STRING "Specify a custom python install path, can be absolute or relative to lib.")
 message("-- Compiling with the following C++ flags: ${CMAKE_CXX_FLAGS}")
 
 
@@ -218,7 +223,11 @@ add_subdirectory(include)  # for basic FJ headers
 add_subdirectory(src)      # for the main FJ library
 add_subdirectory(tools)    # fastjet toolkit
 add_subdirectory(plugins)  # fastjet clustering plugins
+if (FASTJET_ENABLE_PYTHON)
+  add_subdirectory(pyinterface) # for python interface
+endif()
 add_subdirectory(example)  # for examples (gets built after all the rest)
+
 
 # generate the configure file
 configure_file(config-cmake.hh.in include/fastjet/config_auto.h)
@@ -232,6 +241,7 @@ set(includedir "${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
 set(PACKAGE_VERSION ${FASTJET_VERSION})
 message(STATUS "Plugins that are enabled = ${LIST_ALL_PLUGINS}")
 configure_file(fastjet-config.in fastjet-config)
+
 #install(FILES fastjet-config DESTINATION bin)
 
 
