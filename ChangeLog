@@ -10,6 +10,10 @@
 	* .gitlab-ci.yml:
 	started to add cmake build to the CI
 
+	* example/CMakeLists.txt:
+	* plugins/SISCone/CMakeLists.txt:
+	some small fixes wrt include directories
+
 2025-03-30 Sun  Lindsey Gray (with input also from Matthew Feickert, Henry Schreiner and Gavin)
 
 	* **/CMakeLists.txt:	

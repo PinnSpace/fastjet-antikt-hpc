@@ -81,4 +81,9 @@ target_link_libraries(fastjet_timing_plugins PUBLIC fastjetplugins fastjettools)
 if (FASTJET_ENABLE_PLUGIN_SISCONE)
   target_link_libraries(fastjet_timing_plugins PUBLIC siscone siscone_spherical)
 endif()
+# loop over all LIST_ALL_PLUGINS and make sure that the corresponding
+# directories are added to the include list for fastjet_timing_plugins
+foreach(plugin ${LIST_ALL_PLUGINS})
+  target_include_directories(fastjet_timing_plugins PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../plugins/${plugin})
+endforeach()
 

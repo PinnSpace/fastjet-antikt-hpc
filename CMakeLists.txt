@@ -17,6 +17,9 @@
 #   - [ ] correct list of libraries when --plugins requested
 #   - [ ] --pythonpath
 #   - [ ] it is correctly installed
+# - [ ] checks
+#   - [ ] that siscone submodule is there 
+#   - [ ] that siscone/config.h does not exist in the source directory
 # - [x] add PxCone support
 # - [ ] Check CGAL on non-system installation
 # - [ ] Check the "Release" build
