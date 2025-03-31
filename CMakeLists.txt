@@ -15,8 +15,8 @@
 # - [ ] fastjet-config script
 #   - [x] support for --list-plugins
 #   - [ ] correct list of libraries when --plugins requested
-#   - [ ] --pythonpath
-#   - [ ] it is correctly installed
+#   - [x] --pythonpath
+#   - [x] it is correctly installed
 # - [ ] checks
 #   - [ ] that siscone submodule is there 
 #   - [ ] that siscone/config.h does not exist in the source directory
@@ -242,7 +242,7 @@ configure_file(config-cmake.hh.in include/fastjet/config_auto.h)
 message(STATUS "Plugins that are enabled = ${LIST_ALL_PLUGINS}")
 
 
-#configure_file(fastjet-config-cmake.in fastjet-config)
+
 # set up a range of variables for the fastjet-config script; one question
 # is whether, with such genertic names, they might conflict with other CMake variables
 set(prefix ${CMAKE_INSTALL_PREFIX})
@@ -255,7 +255,7 @@ if (FASTJET_ENABLE_PYTHON)
 endif()
 configure_file(fastjet-config.in fastjet-config)
 
-#install(FILES fastjet-config DESTINATION bin)
+install(PROGRAMS ${CMAKE_BINARY_DIR}/fastjet-config DESTINATION bin)
 
 
 # # Add a similar check at build time (not working)
