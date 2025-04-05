@@ -17,6 +17,18 @@
 	location of the fastjet_timing_plugins executable and adapted
 	CI script accordingly.
 
+	* CMakeLists.txt:
+	added a FASTJET_USE_INSTALLED_SISCONE option, default OFF, which
+	instructs the build system to use the installed version of siscone
+	(the library, not the plugin). Otherwise if always uses the
+	submodule. Previously it tried to detect the installed version, and
+	if found always used that, which is potentially dangerous, e.g. in
+	terms of version conflicts.
+
+	Currently -DFASTJET_USE_INSTALLED_SISCONE=ON seems not to work
+	reproducing issue #2.
+
+
 2025-04-04 Lindsey Gray
 
 	* **/CMakeLists.txt:

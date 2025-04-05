@@ -131,6 +131,7 @@ option(FASTJET_ENABLE_PLUGIN_JADE             "Enable the Jade plugin [default=O
 option(FASTJET_ENABLE_PLUGIN_NESTEDDEFS       "Enable the NestedDefs plugin [default=ON]"       ON)
 option(FASTJET_ENABLE_PLUGIN_PXCONE           "Enable the PxCone plugin [default=ON]"           ON)
 option(FASTJET_ENABLE_PLUGIN_SISCONE          "Enable the SISCone plugin [default=ON]"          ON)
+option(FASTJET_USE_INSTALLED_SISCONE          "Use an existing installed version of siscone"   OFF)
 option(FASTJET_ENABLE_PLUGIN_TRACKJET         "Enable the TrackJet plugin [default=ON]"         ON)
 
 # compile-time debugging info
@@ -229,12 +230,21 @@ message("-- Compiling with the following C++ flags: ${CMAKE_CXX_FLAGS}")
 
 # try to find the SISCONE package in the system
 # if it's not found build from our source
-if (FASTJET_ENABLE_PLUGIN_SISCONE)
-  find_package(siscone QUIET)
-  if (siscone_FOUND)
-    message("-- Found Siscone: ${siscone_DIR}")
+if (FASTJET_ENABLE_PLUGIN_SISCONE)  
+  if (FASTJET_USE_INSTALLED_SISCONE)
+    message("-- Looking for pre-existing installed version of siscone!")
+    find_package(siscone QUIET)
+    if (siscone_FOUND)
+      message("-- Found Siscone: ${siscone_DIR}")
+    else()
+      message(FATAL_ERROR "Siscone not found. Please install siscone or set FASTJET_USE_INSTALLED_SISCONE to OFF.")
+    endif()
   else()
-    message("-- Could not find installed siscone library, using git submodule!")
+    message("-- Using git submodule for SISCone!")
+    # check if the submodule is there
+    if (NOT EXISTS "${CMAKE_SOURCE_DIR}/plugins/SISCone/siscone/config.h.in")
+      message(FATAL_ERROR "Siscone submodule not found. Please run 'git submodule update --init --recursive' to fetch the submodule.")
+    endif()
   endif()
 endif()
 
