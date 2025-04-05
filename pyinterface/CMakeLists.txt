@@ -29,7 +29,12 @@ if ("${SWIG_VERSION}" VERSION_LESS "4.2.0")
   target_compile_definitions(fastjet_swig PUBLIC -DSWIG_TYPE_TABLE=fastjet_swig)
 endif()
 
-target_include_directories(fastjet_swig PUBLIC ../pyinterface)
+target_include_directories(fastjet_swig 
+                           PUBLIC 
+                            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+                            $<INSTALL_INTERFACE:include>
+                           )
+add_library(fastjet::fastjet_swig ALIAS fastjet_swig)
 
 # Really should go to ${Python_SITEARCH} or into the wheel dir of scikit-build-core
 if (FASTJET_USE_PYTHON_SITEARCH)
@@ -40,6 +45,6 @@ else()
   set(FASTJET_PYTHON_INSTALL_DIR "lib/python${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}/site-packages")
 endif()
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fastjet_swig/__init__.py" DESTINATION "${FASTJET_PYTHON_INSTALL_DIR}/${FASTJET_PYTHON_PACKAGE_NAME}")
-install(TARGETS fastjet_swig DESTINATION "${FASTJET_PYTHON_INSTALL_DIR}/${FASTJET_PYTHON_PACKAGE_NAME}")
+install(TARGETS fastjet_swig EXPORT FastjetTargets DESTINATION "${FASTJET_PYTHON_INSTALL_DIR}/${FASTJET_PYTHON_PACKAGE_NAME}")
 set(FASTJET_PYTHON_INSTALL_DIR ${FASTJET_PYTHON_INSTALL_DIR} PARENT_SCOPE) 
 
