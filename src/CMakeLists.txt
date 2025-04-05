@@ -47,6 +47,17 @@ add_library(fastjet SHARED ${fastjet_SOURCES})
 if (FASTJET_ENABLE_CGAL)
   target_link_libraries(fastjet PUBLIC CGAL::CGAL)
 endif()
-target_include_directories(fastjet PUBLIC ${PROJECT_SOURCE_DIR}/include)
-target_include_directories(fastjet PUBLIC ${PROJECT_BINARY_DIR}/include)
-install(TARGETS fastjet DESTINATION lib)
+target_include_directories(fastjet 
+                           PUBLIC
+                            $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
+                            $<INSTALL_INTERFACE:include>
+                           )
+target_include_directories(fastjet 
+                           PUBLIC
+                            $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>
+                            $<INSTALL_INTERFACE:include>
+                           )
+
+add_library(fastjet::fastjet ALIAS fastjet)
+
+install(TARGETS fastjet EXPORT FastjetTargets DESTINATION lib)

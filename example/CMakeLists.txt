@@ -15,7 +15,7 @@ add_executable(03-plugin 03-plugin.cc)
 target_link_libraries(03-plugin fastjet)
 if (FASTJET_ENABLE_PLUGIN_SISCONE)
   target_include_directories(03-plugin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/../plugins/SISCone)
-  target_link_libraries(03-plugin fastjetplugins siscone siscone_spherical)
+  target_link_libraries(03-plugin fastjetplugins siscone::siscone siscone::siscone_spherical)
 endif()
 
 # example 04-constituents
@@ -72,14 +72,14 @@ target_link_libraries(fastjet_example fastjet)
 add_executable(fastjet_areas fastjet_areas.cc)
 target_link_libraries(fastjet_areas fastjet)
 if (FASTJET_ENABLE_PLUGIN_SISCONE)
-  target_link_libraries(fastjet_areas fastjetplugins siscone siscone_spherical)
+  target_link_libraries(fastjet_areas fastjetplugins siscone::siscone siscone::siscone_spherical)
 endif()
 
 # fastjet_timing_plugins
 add_executable(fastjet_timing_plugins fastjet_timing_plugins.cc CmdLine.cc)
 target_link_libraries(fastjet_timing_plugins PUBLIC fastjetplugins fastjettools)
 if (FASTJET_ENABLE_PLUGIN_SISCONE)
-  target_link_libraries(fastjet_timing_plugins PUBLIC siscone siscone_spherical)
+  target_link_libraries(fastjet_timing_plugins PUBLIC siscone::siscone siscone::siscone_spherical)
 endif()
 # loop over all LIST_ALL_PLUGINS and make sure that the corresponding
 # directories are added to the include list for fastjet_timing_plugins

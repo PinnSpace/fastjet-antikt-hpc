@@ -1,5 +1,7 @@
-# recurse into the external code
-add_subdirectory(siscone)
+# if siscone cannot be found recurse into the external code
+if (NOT siscone_FOUND)
+  add_subdirectory(siscone)
+endif()
 
 # sources within FastJet
 list(APPEND SISConePlugin_SOURCES
@@ -18,7 +20,7 @@ target_include_directories(SISConePlugin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/sisc
 # print out the current build directory
 get_property(CMAKE_CURRENT_BUILD_DIR GLOBAL PROPERTY CMAKE_CURRENT_BINARY_DIR)
 target_include_directories(SISConePlugin PUBLIC ${CMAKE_CURRENT_BINARY_DIR}/siscone)
-target_link_libraries(SISConePlugin PUBLIC fastjet siscone siscone_spherical)
+target_link_libraries(SISConePlugin PUBLIC fastjet siscone::siscone siscone::siscone_spherical)
 
 # directly install the header from here
 install(FILES fastjet/SISConeBasePlugin.hh fastjet/SISConePlugin.hh fastjet/SISConeSphericalPlugin.hh DESTINATION include/fastjet)

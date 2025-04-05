@@ -49,6 +49,8 @@ if (FASTJET_ENABLE_PLUGIN_NESTEDDEFS)
    list(APPEND LIST_ALL_PLUGINS "NestedDefs")
 endif()
 if (FASTJET_ENABLE_PLUGIN_PXCONE)
+   include(CheckLanguage)
+   check_language(Fortran)
    enable_language(Fortran)
    add_compile_options($<$<COMPILE_LANGUAGE:Fortran>:-O3>)
    add_subdirectory(PxCone)
@@ -73,14 +75,12 @@ set(LIST_ALL_PLUGINS "${LIST_ALL_PLUGINS}" PARENT_SCOPE)
 add_library(fastjetplugins SHARED ${combined_objects})
 target_link_libraries(fastjetplugins PUBLIC fastjet)
 
-#ensure D0 Run I Cone include is properly accounted for
-if (FASTJET_ENABLE_PLUGIN_D0RUNICONE)
-  target_include_directories(fastjetplugins PUBLIC D0RunICone)
-endif()
+add_library(fastjet::fastjetplugins ALIAS fastjetplugins)
+
 # make sure the SISCone libraries are included if necessary
 if (FASTJET_ENABLE_PLUGIN_SISCONE)
-   target_link_libraries(fastjetplugins PUBLIC siscone siscone_spherical)
+   target_link_libraries(fastjetplugins PUBLIC siscone::siscone siscone::siscone_spherical)
 endif()
 
-install(TARGETS fastjetplugins DESTINATION lib)
+install(TARGETS fastjetplugins EXPORT FastjetTargets DESTINATION lib)
 

@@ -7,7 +7,11 @@ list(APPEND D0RunIConePlugin_SOURCES
 add_library(D0RunIConePlugin OBJECT ${D0RunIConePlugin_SOURCES})
 set_property(TARGET D0RunIConePlugin PROPERTY POSITION_INDEPENDENT_CODE ON)
 
-target_include_directories(D0RunIConePlugin PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_include_directories(D0RunIConePlugin
+                           PUBLIC
+                            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+                            $<INSTALL_INTERFACE:include>
+                           )
 target_link_libraries(D0RunIConePlugin PUBLIC fastjet)
 
 # directly install the header from here

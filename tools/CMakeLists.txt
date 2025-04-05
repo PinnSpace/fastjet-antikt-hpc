@@ -18,12 +18,14 @@ list(APPEND fastjettools_SOURCES
 )
 
 #-------------------------------------------------------------------------
-# update include directories
-include_directories(${fastjet_INCLUDES})
-                     
-#-------------------------------------------------------------------------
 # main code 
 add_library(fastjettools SHARED ${fastjettools_SOURCES})
 target_link_libraries(fastjettools PUBLIC ${fastjet_LIBRARIES} fastjet)
-target_include_directories(fastjettools PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-install(TARGETS fastjettools DESTINATION lib)
+target_include_directories(fastjettools 
+                           PUBLIC 
+                            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}>
+                            $<INSTALL_INTERFACE:include>
+                           )
+add_library(fastjet::fastjettools ALIAS fastjettools)
+
+install(TARGETS fastjettools EXPORT FastjetTargets DESTINATION lib)

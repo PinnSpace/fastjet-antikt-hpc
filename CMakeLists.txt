@@ -219,6 +219,18 @@ set(FASTJET_CUSTOM_PYTHON_INSTALL "" CACHE STRING "Specify a custom python insta
 message("-- Compiling with the following C++ flags: ${CMAKE_CXX_FLAGS}")
 
 
+# try to find the SISCONE package in the system
+# if it's not found build from our source
+if (FASTJET_ENABLE_PLUGIN_SISCONE)
+  find_package(siscone QUIET)
+  if (siscone_FOUND)
+    message("-- Found Siscone: ${siscone_DIR}")
+  else()
+    message("-- Could not find installed siscone library, using git submodule!")
+  endif()
+endif()
+
+
 #-------------------------------------------------------------------------
 # get into directories:
 add_subdirectory(include)  # for basic FJ headers
@@ -256,6 +268,38 @@ configure_file(fastjet-config.in fastjet-config)
 
 install(PROGRAMS ${CMAKE_BINARY_DIR}/fastjet-config DESTINATION bin)
 
+include(CMakePackageConfigHelpers)
+
+# allow Fastjet to work with find_package
+export(EXPORT FastjetTargets
+  NAMESPACE fastjet::
+  FILE "${CMAKE_CURRENT_BINARY_DIR}/fastjetTargets.cmake"
+)
+
+install(EXPORT FastjetTargets
+  NAMESPACE fastjet::
+  FILE fastjetTargets.cmake
+  DESTINATION lib/cmake/fastjet
+)
+
+configure_package_config_file(${CMAKE_CURRENT_SOURCE_DIR}/Config.cmake.in
+  "${CMAKE_CURRENT_BINARY_DIR}/fastjetConfig.cmake"
+  INSTALL_DESTINATION "lib/cmake/fastjet"
+  NO_SET_AND_CHECK_MACRO
+  NO_CHECK_REQUIRED_COMPONENTS_MACRO
+  )
+
+write_basic_package_version_file(
+  "${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake"
+  VERSION "${PROJECT_VERSION}"
+  COMPATIBILITY AnyNewerVersion
+  )
+
+install(FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfig.cmake
+  ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake
+  DESTINATION lib/cmake/fastjet
+  )
 
 # # Add a similar check at build time (not working)
 # add_custom_target(check_config_auto ALL
