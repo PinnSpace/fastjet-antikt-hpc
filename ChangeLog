@@ -1,5 +1,14 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-04-04 Lindsey Gray
+
+	* **/CMakeLists.txt:
+
+	A range of changes to let us use find_package(fastjet) in packages
+	build with cmake that depend on fastjet.
+	https://gitlab.com/fastjet/fastjet/-/merge_requests/12
+    
+
 2025-03-30 Sun  Gavin
 
 	* NEWS:
