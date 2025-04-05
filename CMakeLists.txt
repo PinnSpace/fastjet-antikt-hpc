@@ -209,6 +209,8 @@ find_library(LIBM_LIBRARIES m)
 #
 # See https://doc.cgal.org/latest/Manual/devman_create_and_use_a_cmakelist.html
 if (FASTJET_ENABLE_CGAL)
+  # without this, CGAL warns about potential poor performance
+  set(CMAKE_BUILD_TYPE "Release")
   find_package(CGAL REQUIRED)
 endif()
 
