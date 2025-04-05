@@ -16,13 +16,18 @@ set_property(SOURCE fastjet.i PROPERTY SWIG_MODULE_NAME __init__)
 
 swig_add_library(fastjet_swig LANGUAGE python SOURCES fastjet.i OUTPUT_DIR fastjet_swig)
 set_property(TARGET fastjet_swig PROPERTY SWIG_USE_TARGET_INCLUDE_DIRECTORIES TRUE)
-set_property(TARGET fastjet_swig PROPERTY INSTALL_RPATH lib)
+#set_property(TARGET fastjet_swig PROPERTY INSTALL_RPATH lib)
+#set_property(TARGET fastjet_swig PROPERTY INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+
 # Unix only, Windows is different
 set_property(TARGET fastjet_swig PROPERTY SUFFIX ".${Python_SOABI}${CMAKE_SHARED_MODULE_SUFFIX}")
 
 target_link_libraries(fastjet_swig PUBLIC fastjet)
 target_link_libraries(fastjet_swig PUBLIC fastjettools)
 target_link_libraries(fastjet_swig PUBLIC Python::Module)
+
+#set_target_properties(fastjet_swig PROPERTIES INSTALL_RPATH "$ORIGIN/../../../../lib")
+#set_target_properties(fastjet_swig PROPERTIES INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
 
 if ("${SWIG_VERSION}" VERSION_LESS "4.2.0")
   target_compile_definitions(fastjet_swig PUBLIC -DSWIG)
@@ -43,6 +48,9 @@ elseif(NOT "${FASTJET_CUSTOM_PYTHON_INSTALL}" STREQUAL "")
   set(FASTJET_PYTHON_INSTALL_DIR "${FASTJET_CUSTOM_PYTHON_INSTALL}")
 else()
   set(FASTJET_PYTHON_INSTALL_DIR "lib/python${Python_VERSION_MAJOR}.${Python_VERSION_MINOR}/site-packages")
+  #set(CMAKE_INSTALL_RPATH_USE_LINK_PATH TRUE)
+  #set(CMAKE_INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
+  #message(STATUS "CMAKE_INSTALL_RPATH: ${CMAKE_INSTALL_RPATH}")
 endif()
 install(FILES "${CMAKE_CURRENT_BINARY_DIR}/fastjet_swig/__init__.py" DESTINATION "${FASTJET_PYTHON_INSTALL_DIR}/${FASTJET_PYTHON_PACKAGE_NAME}")
 install(TARGETS fastjet_swig EXPORT FastjetTargets DESTINATION "${FASTJET_PYTHON_INSTALL_DIR}/${FASTJET_PYTHON_PACKAGE_NAME}")
