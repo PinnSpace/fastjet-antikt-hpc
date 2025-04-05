@@ -32,6 +32,7 @@
 # - [ ] scripts/set-version.sh should set the version info also in this file
 # - [ ] ctest to reproduce what make check does
 #   - [ ] and add it to CI
+# - [ ] have the option of building the testsuite
 # - [ ] CI also for cmake
 #   - [x] basic functionality
 #   - [ ] address comments from M Feickert in !10 on test-all-algs and on python library path
@@ -262,7 +263,7 @@ message(STATUS "Plugins that are enabled = ${LIST_ALL_PLUGINS}")
 
 
 # set up a range of variables for the fastjet-config script; one question
-# is whether, with such genertic names, they might conflict with other CMake variables
+# is whether, with such generic names, they might conflict with other CMake variables
 set(prefix ${CMAKE_INSTALL_PREFIX})
 set(libdir "${prefix}/${CMAKE_INSTALL_LIBDIR}")
 set(includedir "${prefix}/${CMAKE_INSTALL_INCLUDEDIR}")
@@ -270,6 +271,10 @@ set(PACKAGE_VERSION ${FASTJET_VERSION})
 if (FASTJET_ENABLE_PYTHON)
   set(pyexecdir "${FASTJET_PYTHON_INSTALL_DIR}")
   set(pythondir "${FASTJET_PYTHON_INSTALL_DIR}")
+endif()
+set(CONFIG_LIBS_PLUGINS "-lfastjetplugins")
+if (FASTJET_ENABLE_PLUGIN_SISCONE) 
+  set(CONFIG_LIBS_PLUGINS "${CONFIG_LIBS_PLUGINS} -lsiscone -lsiscone_spherical")
 endif()
 configure_file(fastjet-config.in fastjet-config)
 
