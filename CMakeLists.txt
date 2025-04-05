@@ -22,6 +22,7 @@
 #   - [ ] that siscone/config.h does not exist in the source directory
 # - [x] add PxCone support
 # - [ ] Check CGAL on non-system installation
+# - [ ] make sure all CMakeLists.txt, config-cmake.hh.in, Config.cmake.in files included in tarball
 # - [ ] Check the "Release" build
 # - [ ] add missing examples
 # - [x] add Python support
@@ -34,6 +35,10 @@
 # - [ ] CI also for cmake
 #   - [x] basic functionality
 #   - [ ] address comments from M Feickert in !10 on test-all-algs and on python library path
+#   - [ ] check build from installed system, including fastjet-config and cmake routes
+# - [ ] Add instructions for CMake usage to documentation
+#   - [ ] for build & installation
+#   - [ ] for compilation
 
 cmake_minimum_required(VERSION 3.7.0)
 include(CMakePrintHelpers)
