@@ -1,5 +1,16 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-05 Gavin salam
+
+	* AUTHORS:
+	* CHECKLIST:
+	* README:
+	* doc/fastjet-doc.tex:
+	* scripts/preamble-fjcore.txt:
+	* src/ClusterSequence.cc:
+
+	updated http://fastjet.fr -> https://fastjet.fr
+
 2025-04-04 Lindsey Gray
 
 	* **/CMakeLists.txt:
