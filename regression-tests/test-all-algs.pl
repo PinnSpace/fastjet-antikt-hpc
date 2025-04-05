@@ -13,9 +13,12 @@
 #
 # Various command-line options are available:
 #
-#  -datadir          location of the directory containing the data with the
+#  -datadir DIR      location of the directory containing the data with the
 #                    events that will be clustered. It is available from
 #                    https://gitlab.com/fastjet/fastjet-validation/data.git
+#
+#
+#  -fjtp-exec EXEC   location of the fastjet_timing_plugins executable
 #
 #  -nev NEV          sets the number of events to use (default = 10)
 #
@@ -127,22 +130,24 @@ use Cwd;
 $verbose = "";
 $depositNew = 0;
 $dataDir = "";
+$fjtpExec = "";
 
 # now allow user to play with things
 while ($arg = shift @ARGV) {
-  if    ($arg eq "-nev"     ) {$nev = shift @ARGV;}
-  elsif ($arg eq "-datadir" ) {$dataDir = (shift @ARGV); print "Using data directory $dataDir\n";}
-  elsif ($arg eq "-alg"     ) {@algs = (shift @ARGV);}
-  elsif ($arg eq "-R"       ) {$R = shift @ARGV;}
-  elsif ($arg eq "-deposit" ) {$deposit = shift @ARGV;}
-  elsif ($arg eq "-newdeposit" ) {$deposit = shift @ARGV; $depositNew = 1;}
-  elsif ($arg eq "-perl"    ) {$perlOut = "Perl Output:\n";}
-  elsif ($arg eq "-newperl" ) {$perlOut = "New Perl Output:\n";}
-  elsif ($arg eq "-verbose" ) {$verbose = 1;}
-  elsif ($arg eq "-areas"   ) {$areas   = 1;}
-  elsif ($arg eq "-bkgds"   ) {$bkgds   = 1; $areas=0;} # bkgd superseeds areas
+  if    ($arg eq "-nev"       ) {$nev = shift @ARGV;}
+  elsif ($arg eq "-datadir"   ) {$dataDir = (shift @ARGV); print "Using data directory $dataDir\n";}
+  elsif ($arg eq "-alg"       ) {@algs = (shift @ARGV);}
+  elsif ($arg eq "-fjtp-exec" ) {$fjtpExec = (shift @ARGV);}
+  elsif ($arg eq "-R"         ) {$R = shift @ARGV;}
+  elsif ($arg eq "-deposit"   ) {$deposit = shift @ARGV;}
+  elsif ($arg eq "-newdeposit") {$deposit = shift @ARGV; $depositNew = 1;}
+  elsif ($arg eq "-perl"      ) {$perlOut = "Perl Output:\n";}
+  elsif ($arg eq "-newperl"   ) {$perlOut = "New Perl Output:\n";}
+  elsif ($arg eq "-verbose"   ) {$verbose = 1;}
+  elsif ($arg eq "-areas"     ) {$areas   = 1;}
+  elsif ($arg eq "-bkgds"     ) {$bkgds   = 1; $areas=0;} # bkgd superseeds areas
   elsif ($arg eq "-strat" || $arg eq "-strategy")    {$defstrat = shift @ARGV;}
-  elsif ($arg eq "-fjcore" )  {$fjcore="_fjcore"; }
+  elsif ($arg eq "-fjcore"    )  {$fjcore="_fjcore"; }
   else  {die "unrecognized argument $arg";}
 }
 
@@ -457,7 +462,9 @@ sub setDefaults {
 sub setExecutable {
   # find out which executable to use based on what's locally
   # available, and failing that based on where we are
-  if (-x "fastjet_timing_plugins$fjcore") {
+  if ($fjtpExec) {
+    $execName = $fjtpExec;
+  }  elsif (-x "fastjet_timing_plugins$fjcore") {
     $execName = getcwd."/fastjet_timing_plugins$fjcore"
   } elsif (-x "example/fastjet_timing_plugins$fjcore") {
     $execName = getcwd."/example/fastjet_timing_plugins$fjcore"
@@ -466,7 +473,11 @@ sub setExecutable {
     $execName  =~ s/regression-tests.*//;
     $execName .=  "example/fastjet_timing_plugins$fjcore";
   }
-  print "Running $execName\n\n";
+  if (! -x $execName) {
+    print "Error: executable $execName not found\n";
+    exit 127;
+  }
+  print "Running $execName\n\n";  
 }
 
 #======================================================================

@@ -11,6 +11,12 @@
 
 	updated http://fastjet.fr -> https://fastjet.fr
 
+	* regression-tests/test-all-algs.pl:
+	* .gitlab-ci.yml:
+	added `-fjtp-exec EXEC` option to allow the user to specify the 
+	location of the fastjet_timing_plugins executable and adapted
+	CI script accordingly.
+
 2025-04-04 Lindsey Gray
 
 	* **/CMakeLists.txt:
