@@ -14,12 +14,13 @@
 # TODO:
 # - [ ] fastjet-config script
 #   - [x] support for --list-plugins
-#   - [ ] correct list of libraries when --plugins requested
+#   - [x] correct list of libraries when --plugins requested
 #   - [x] --pythonpath
 #   - [x] it is correctly installed
-# - [ ] checks
-#   - [ ] that siscone submodule is there 
-#   - [ ] that siscone/config.h does not exist in the source directory
+#   - [ ] --config option?
+# - [x] checks
+#   - [x] that siscone submodule is there 
+#   - [x] that siscone/config.h does not exist in the source directory
 # - [x] add PxCone support
 # - [ ] Check CGAL on non-system installation
 # - [ ] make sure all CMakeLists.txt, config-cmake.hh.in, Config.cmake.in files included in tarball
@@ -228,8 +229,7 @@ set(FASTJET_CUSTOM_PYTHON_INSTALL "" CACHE STRING "Specify a custom python insta
 message("-- Compiling with the following C++ flags: ${CMAKE_CXX_FLAGS}")
 
 
-# try to find the SISCONE package in the system
-# if it's not found build from our source
+# Decide where we get SISCone from and run a few checks
 if (FASTJET_ENABLE_PLUGIN_SISCONE)  
   if (FASTJET_USE_INSTALLED_SISCONE)
     message("-- Looking for pre-existing installed version of siscone!")
@@ -244,6 +244,9 @@ if (FASTJET_ENABLE_PLUGIN_SISCONE)
     # check if the submodule is there
     if (NOT EXISTS "${CMAKE_SOURCE_DIR}/plugins/SISCone/siscone/config.h.in")
       message(FATAL_ERROR "Siscone submodule not found. Please run 'git submodule update --init --recursive' to fetch the submodule.")
+    endif()
+    if (EXISTS "${CMAKE_SOURCE_DIR}/plugins/SISCone/siscone/config.h")
+      message(FATAL_ERROR "Siscone has ${CMAKE_SOURCE_DIR}/plugins/SISCone/siscone/config.h: has it been configured with autotools? That is not compatible with a CMake build.")
     endif()
   endif()
 endif()
