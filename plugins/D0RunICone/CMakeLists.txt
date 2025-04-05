@@ -17,3 +17,4 @@ target_link_libraries(D0RunIConePlugin PUBLIC fastjet)
 # directly install the header from here
 install(FILES fastjet/D0RunIConePlugin.hh DESTINATION include/fastjet)
 install(FILES fastjet/D0RunIpre96ConePlugin.hh DESTINATION include/fastjet)
+install(FILES fastjet/D0RunIBaseConePlugin.hh DESTINATION include/fastjet)
