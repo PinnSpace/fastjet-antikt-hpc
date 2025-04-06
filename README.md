@@ -1,6 +1,5 @@
-----------------------------------------------------------------------
 FastJet
--------
+=======
 
 The FastJet package, written by Matteo Cacciari and Gavin Salam and
 Gregory Soyez, provides a fast implementation of several
@@ -27,10 +26,11 @@ M. Cacciari, G.P. Salam and G. Soyez, JHEP 0804 (2008) 005 [arXiv:0802.1188]
 
 Tools are also provided to facilitate jet substructure analyses.
 
-----------------------------------------------------------------------
 Installation
 ------------
-Installation instructions are provided in the INSTALL file.
+Installation instructions are provided in
+[INSTALL-CMake.md](INSTALL-CMake.md) for the CMake build system and
+[INSTALL](INSTALL) for the autotools build system.
 
 Note that to benefit from NlnN implementation (relevant for a number
 of particles N greater than 15000 roughly) of the kt (and anti-kt) jet
@@ -45,7 +45,6 @@ directory. It will create the html/ and latex/ directories containing
 detailed documentation of all classes etc.. More standard
 documentation is to be found in the doc/ directory. 
 
-----------------------------------------------------------------------
 Directory structure
 -------------------
 
@@ -59,7 +58,6 @@ plugins/          the various plugin jet algorithms
 tools/            location for a number of the tools (substructure, etc.)
 fortran_wrapper/  an illustration of how to use fastjet from fortran 
 
-----------------------------------------------------------------------
 Known bugs
 ----------
 

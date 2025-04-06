@@ -28,6 +28,10 @@
 	Currently -DFASTJET_USE_INSTALLED_SISCONE=ON seems not to work
 	reproducing issue #2.
 
+	* README -> README.md:
+	* INSTALL-CMake.md: *** ADDED ***
+	started adding info on use with CMake and renamed README -> README.md
+	so that on git people will get links activated and formatting.
 
 2025-04-04 Lindsey Gray
 

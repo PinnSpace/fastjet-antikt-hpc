@@ -18,6 +18,8 @@
 #   - [x] --pythonpath
 #   - [x] it is correctly installed
 #   - [ ] --config option?
+# - [ ] we are manually setting various compile flags, e.g. -g, -O2, etc.
+#       which is not compatible with standard CMake build types
 # - [x] checks
 #   - [x] that siscone submodule is there 
 #   - [x] that siscone/config.h does not exist in the source directory
@@ -166,6 +168,11 @@ include(CheckCXXCompilerFlag)
 include(CheckIncludeFileCXX)
 set (FLAG_LIST "")
 
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+message(STATUS "CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
+
 if (FASTJET_ENABLE_DEBUG)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
   
@@ -182,9 +189,9 @@ foreach(flag  ${FLAG_LIST})
   check_cxx_compiler_flag(${flag} FLAG_SUPPORTED)
   if (FLAG_SUPPORTED)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${flag}")
-    message("-- Checking if the compiler supports ${flag}: supported")
+    message(STATUS "Checking if the compiler supports ${flag}: supported")
   else()
-    message("-- Checking if the compiler supports ${flag}: not supported")
+    message(STATUS "Checking if the compiler supports ${flag}: not supported")
   endif()
 endforeach()
 
@@ -216,6 +223,8 @@ if (FASTJET_ENABLE_CGAL)
   set(CMAKE_BUILD_TYPE "Release")
   find_package(CGAL REQUIRED)
 endif()
+
+message(STATUS "CMAKE_CXX_FLAGS = ${CMAKE_CXX_FLAGS}")
 
 #-------------------------------------------------------------------------
 # python Support (off by default)
