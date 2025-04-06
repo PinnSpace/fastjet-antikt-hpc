@@ -33,15 +33,16 @@
 # - [x] specific compilation flags for the D0RunIICone
 # - [ ] print config summary
 # - [x] scripts/set-version.sh should set the version info also in this file
-# - [ ] ctest to reproduce what make check does
-#   - [ ] and add it to CI
+# - [x] ctest to reproduce what make check does
+#   - [x] and add it to CI
 # - [ ] have the option of building the testsuite
 # - [ ] check autotools tarball for cmake in CI
 # - [ ] CI also for cmake
 #   - [x] basic functionality
 #   - [ ] address comments from M Feickert in !10 on test-all-algs and on python library path
-#   - [ ] check build from installed system, including fastjet-config and cmake routes
+#   - [x] check build from installed system, including fastjet-config and cmake routes
 #         (see internal )
+#   - [ ] incorporate build from installed version also into CI
 # - [ ] Add instructions for CMake usage to documentation
 #   - [x] for build & installation, and compilation as a text file
 #   - [ ] similarly in fastjet-doc.tex
