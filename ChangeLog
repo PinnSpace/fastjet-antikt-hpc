@@ -4,13 +4,23 @@
 
 	* **/Makefile.am:
 	* configure.ac:
-	* plugins/SISCone/siscone
+	* plugins/SISCone/siscone:
 	updates so that files needed by CMake are included in the autotools
 	tarball, including the latest cmake-build version of siscone
 
 	* set-version.sh:
 	it now also updates CMakeLists.txt, including separation of "-devel"
 	into distinct string, as needed with our CMake file
+
+	* test-compare.sh:
+	this is now a bit more intelligent in terms of locating the source
+	directory
+
+	* CMakeLists.txt:
+	* INSTALL-CMake.md:
+	* .gitlab-ci.yml:
+	enabled basic ctest tests (equivalent to make check) and added
+	a corresponding line to INSTALL-CMake.md + included it in CI
 
 2025-05-05 Gavin salam
 

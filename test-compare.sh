@@ -50,10 +50,17 @@
 # if srcdir is not defined, set it to .
 # this allows to run outside of make check
 if test -z ${srcdir}; then
-    echo "setting srcdir to ."
-    srcdir="."
+    srcdir="${BASH_SOURCE%/*}"
+    echo "setting srcdir to $srcdir"
 fi
 
+# check if we have found the relevant file
+if test -e ${srcdir}/example/data/single-event.dat ; then
+    echo "Checked srcdir = $srcdir contains example/data/single-event.dat"
+else
+    echo "ERROR: ${srcdir}/example/data/single-event.dat not found"
+    exit 1
+fi
 
 
 #======================================================================
@@ -127,7 +134,9 @@ for plugin_tag in siscone sisconespheri:siscone jetclu:cdfcones midpoint:cdfcone
     fi
 done
 
-# build the output to be compared wityh the original one
+
+
+# build the output to be compared with the original one
 ## for regenerating the orig output: echo "blahblahthiswillneverhappen" > clear_patterns.tmp
 echo -----------------------------------------------------------
 echo "Running 'fastjet_example < data/single_event.dat'"

@@ -308,6 +308,17 @@ configure_file(fastjet-config.in fastjet-config)
 
 install(PROGRAMS ${CMAKE_BINARY_DIR}/fastjet-config DESTINATION bin)
 
+
+#--------------------------------------------------------------------------
+# enable testing functionality
+enable_testing()
+add_test(
+  NAME test_compare
+  COMMAND ${CMAKE_SOURCE_DIR}/test-compare.sh
+)
+
+#--------------------------------------------------------------------------
+# for accessing fastjet from other CMake projects
 include(CMakePackageConfigHelpers)
 
 # allow Fastjet to work with find_package

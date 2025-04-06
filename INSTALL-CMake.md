@@ -1,10 +1,12 @@
 Installation instructions for FastJet with CMake
 ================================================
 
-To configure, build and install from a directory called `build/`, do the following
+To configure, build, test and install using a directory called `build/`,
+do the following
 ```
 cmake -S . -B build
 cmake --build build
+ctest --test-dir build -V
 cmake --install build
 ```
 
@@ -15,13 +17,13 @@ The following options can be added to the `cmake -S . -B build` invocation
 * `-DCMAKE_INSTALL_PREFIX=/install/path`: sets the installation path
 
 * `-DFASTJET_ENABLE_CGAL=ON`: enables CGAL-based strategies, e.g. NlnN
-  strategy for pp kt algorithm
+  strategy for the pp kt algorithm
 
 * `-DFASTJET_ENABLE_PYTHON=ON`: turns on the build of the Python
-  interface. Unlike the autotools python support, swig is not optional
-  here, but instead always required.
+  interface. In contrast with autotools python support, swig is always required
+  rather than optional.
 
-* `-DCMAKE_BUILD_TYPE=TYPE` where TYPE is one of `Debug`, `Release`, `MinSizeRel` and `RelWithDebInfo` (NB some options get set separately)
+* `-DCMAKE_BUILD_TYPE=TYPE` where TYPE is one of `Debug`, `Release`, `MinSizeRel` and `RelWithDebInfo` (NB some C++ compilation options get set separately)
 
 * `-DFASTJET_ENABLE_DEBUG=ON/OFF`: sets debug flag separately from CMAKE_BUILD_TYPE
 
