@@ -1,5 +1,5 @@
 # redirect to subdirectories
-SUBDIRS = src include plugins tools example fortran_wrapper doc
+SUBDIRS = src include plugins tools example fortran_wrapper doc compiler-tests
 if BUILD_PYEXT
 SUBDIRS += pyinterface
 endif
@@ -25,3 +25,6 @@ EXTRA_DIST = test-compare.sh makefile.static test-static.sh test-script-output-o
 distclean-local: distclean-ax-prefix-config-h
 distclean-ax-prefix-config-h:
 	rm -f _configs.sed include/fastjet/config_auto.h
+
+# things related to CMake
+EXTRA_DIST += CMakeLists.txt Config.cmake.in config-cmake.hh.in 

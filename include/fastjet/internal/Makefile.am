@@ -20,3 +20,4 @@ fastjetincludeinternal_HEADERS = base.hh ClosestPair2DBase.hh \
 # the recommendation of section 9.2 of the automake manual
 #
 noinst_HEADERS = ClusterSequence_N2.icc
+EXTRA_DIST = CMakeLists.txt

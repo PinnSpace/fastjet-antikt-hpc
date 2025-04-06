@@ -87,3 +87,4 @@ endif
 DIST_SUBDIRS = GridJet D0RunICone CMSIterativeCone Jade EECambridge ATLASCone TrackJet SISCone CDFCones PxCone D0RunIICone NestedDefs
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

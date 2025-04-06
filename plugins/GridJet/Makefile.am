@@ -10,3 +10,4 @@ libGridJetPlugin_la_SOURCES = GridJetPlugin.cc
 libGridJetPlugin_la_LIBADD = ../../src/libfastjet.la
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

@@ -9,3 +9,4 @@ toolsinclude_HEADERS = \
   MassDropTagger.hh RestFrameNSubjettinessTagger.hh CASubJetTagger.hh \
   JHTopTagger.hh TopTaggerBase.hh
 
+EXTRA_DIST = CMakeLists.txt

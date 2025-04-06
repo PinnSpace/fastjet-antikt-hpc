@@ -10,3 +10,4 @@ libATLASConePlugin_la_SOURCES = Jet.cc JetConeFinderTool.cc JetSplitMergeTool.cc
 libATLASConePlugin_la_LIBADD = ../../src/libfastjet.la
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

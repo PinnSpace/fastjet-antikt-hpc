@@ -182,3 +182,4 @@ endif
 
 #TESTS_ENVIRONMENT = $(SHELL)
 #TESTS = test-example.sh test-areas.sh
+EXTRA_DIST += CMakeLists.txt

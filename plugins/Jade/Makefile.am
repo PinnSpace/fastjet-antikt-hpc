@@ -10,3 +10,4 @@ libJadePlugin_la_SOURCES = JadePlugin.cc
 libJadePlugin_la_LIBADD = ../../src/libfastjet.la
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

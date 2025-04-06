@@ -25,3 +25,4 @@ libfastjet_la_SOURCES = DnnPlane.cc\
         RectangularGrid.cc
 
 EXTRA_DIST = makefile.static genconfig.sh
+EXTRA_DIST += CMakeLists.txt

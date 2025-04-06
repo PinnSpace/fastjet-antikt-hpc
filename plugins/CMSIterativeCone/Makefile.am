@@ -11,3 +11,4 @@ libCMSIterativeConePlugin_la_LIBADD = ../../src/libfastjet.la
 noinst_HEADERS = SortByEt.h
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

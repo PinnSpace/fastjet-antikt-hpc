@@ -10,3 +10,4 @@ libNestedDefsPlugin_la_SOURCES = NestedDefsPlugin.cc
 libNestedDefsPlugin_la_LIBADD = ../../src/libfastjet.la
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

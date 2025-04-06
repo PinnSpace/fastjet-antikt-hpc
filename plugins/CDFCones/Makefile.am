@@ -11,3 +11,4 @@ libCDFConesPlugin_la_LIBADD = CDFcode/libCDFcode.la ../../src/libfastjet.la
 
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

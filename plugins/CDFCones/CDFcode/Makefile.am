@@ -6,3 +6,5 @@ libCDFcode_la_SOURCES = JetCluAlgorithm.cc MidPointAlgorithm.cc
 EXTRA_DIST = CalTower.hh Centroid.hh ClusterComparisons.hh\
   Cluster.hh JetCluAlgorithm.hh LorentzVector.hh MidPointAlgorithm.hh\
   PhysicsTower.hh makefile.static
+
+EXTRA_DIST += CalTower.cc Centroid.cc Cluster.cc ClusterComparisons.cc LorentzVector.cc PhysicsTower.cc

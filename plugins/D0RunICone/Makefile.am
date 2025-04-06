@@ -10,3 +10,4 @@ libD0RunIConePlugin_la_SOURCES = D0RunIBaseConePlugin.cc
 libD0RunIConePlugin_la_LIBADD = ../../src/libfastjet.la
 
 EXTRA_DIST = makefile.static ConeClusterAlgo.hpp HepEntityI.h HepEntityIpre96.h inline_maths.h
+EXTRA_DIST += CMakeLists.txt

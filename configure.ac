@@ -601,6 +601,12 @@ dnl-------------------------------------------------------------------
 AC_CONFIG_FILES( example/Makefile example/python/Makefile example/data/Makefile example/root/Makefile )
 
 dnl-------------------------------------------------------------------
+dnl make sure compiler-tests dir is there
+dnl-------------------------------------------------------------------
+AC_CONFIG_FILES( compiler-tests/Makefile )
+
+
+dnl-------------------------------------------------------------------
 dnl and the documentation
 dnl-------------------------------------------------------------------
 AC_CONFIG_FILES( doc/Makefile doc/figs/Makefile )

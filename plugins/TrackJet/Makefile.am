@@ -10,3 +10,4 @@ libTrackJetPlugin_la_SOURCES = TrackJetPlugin.cc
 libTrackJetPlugin_la_LIBADD = ../../src/libfastjet.la
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

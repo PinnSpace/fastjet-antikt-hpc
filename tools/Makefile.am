@@ -14,3 +14,4 @@ libfastjettools_la_SOURCES = \
   JHTopTagger.cc TopTaggerBase.cc
 
 # EXTRA_DIST = makefile.static 
+EXTRA_DIST = CMakeLists.txt

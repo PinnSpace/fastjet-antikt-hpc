@@ -10,3 +10,4 @@ libSISConePlugin_la_SOURCES = SISConeBasePlugin.cc SISConePlugin.cc SISConeSpher
 libSISConePlugin_la_LIBADD = ../../src/libfastjet.la siscone/siscone/libsiscone.la siscone/siscone/spherical/libsiscone_spherical.la
 
 EXTRA_DIST = makefile.static
+EXTRA_DIST += CMakeLists.txt

@@ -11,3 +11,4 @@ libPxConePlugin_la_LIBADD = ../../src/libfastjet.la
 
 EXTRA_DIST = makefile.static pxcone.h
 
+EXTRA_DIST += CMakeLists.txt

@@ -12,3 +12,4 @@ libD0RunIIConePlugin_la_LIBADD = ../../src/libfastjet.la
 #EXTRA_DIST = makefile.static pxcone.h
 EXTRA_DIST = ConeJetInfo.hpp  ConeSplitMerge.hpp  ILConeAlgorithm.hpp  ProtoJet.hpp HepEntity.h  inline_maths.h
 
+EXTRA_DIST += CMakeLists.txt

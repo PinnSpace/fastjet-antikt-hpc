@@ -110,3 +110,4 @@ install-exec-hook:
 #$(srcdir)/swig_wrap.cpp : $(SWIG_SOURCES)
 #	$(SWIG) $(AX_SWIG_PYTHON_OPT) -I$(top_srcdir)/include -I$(top_srcdir)/tools -o $@ $<
 
+EXTRA_DIST += CMakeLists.txt

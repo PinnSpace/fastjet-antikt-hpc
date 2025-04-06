@@ -25,14 +25,14 @@
 #   - [x] that siscone/config.h does not exist in the source directory
 # - [x] add PxCone support
 # - [ ] Check CGAL on non-system installation
-# - [ ] make sure all CMakeLists.txt, config-cmake.hh.in, Config.cmake.in files included in tarball
 # - [ ] Check the "Release" build
 # - [ ] add missing examples
+# - [x] make sure all CMakeLists.txt, config-cmake.hh.in, Config.cmake.in files included in tarball
 # - [x] add Python support
-# - [ ] make sure we use shared libs
+# - [x] make sure we use shared libs
 # - [x] specific compilation flags for the D0RunIICone
 # - [ ] print config summary
-# - [ ] scripts/set-version.sh should set the version info also in this file
+# - [x] scripts/set-version.sh should set the version info also in this file
 # - [ ] ctest to reproduce what make check does
 #   - [ ] and add it to CI
 # - [ ] have the option of building the testsuite
@@ -40,9 +40,15 @@
 #   - [x] basic functionality
 #   - [ ] address comments from M Feickert in !10 on test-all-algs and on python library path
 #   - [ ] check build from installed system, including fastjet-config and cmake routes
+#         (see internal )
 # - [ ] Add instructions for CMake usage to documentation
-#   - [ ] for build & installation
-#   - [ ] for compilation
+#   - [x] for build & installation, and compilation as a text file
+#   - [ ] similarly in fastjet-doc.tex
+#   - [ ] web page as well?
+# - [ ] make some decisions
+#   - [ ] what plugins turned on by default
+#   - [ ] will we deprecate auto-tools? Schedule for removal when? 3.6?
+#   - [ ] are we happy with Python arrangement (needing swig)
 
 cmake_minimum_required(VERSION 3.7.0)
 include(CMakePrintHelpers)
