@@ -25,17 +25,18 @@
 #   - [x] that siscone/config.h does not exist in the source directory
 # - [x] add PxCone support
 # - [ ] Check CGAL on non-system installation
-# - [ ] Check the "Release" build
+# - [x] Check the "Release" build
 # - [ ] add missing examples
 # - [x] make sure all CMakeLists.txt, config-cmake.hh.in, Config.cmake.in files included in tarball
 # - [x] add Python support
-# - [x] make sure we use shared libs
+# - [x] make sure we use shared libs# 
 # - [x] specific compilation flags for the D0RunIICone
 # - [ ] print config summary
 # - [x] scripts/set-version.sh should set the version info also in this file
 # - [ ] ctest to reproduce what make check does
 #   - [ ] and add it to CI
 # - [ ] have the option of building the testsuite
+# - [ ] check autotools tarball for cmake in CI
 # - [ ] CI also for cmake
 #   - [x] basic functionality
 #   - [ ] address comments from M Feickert in !10 on test-all-algs and on python library path
