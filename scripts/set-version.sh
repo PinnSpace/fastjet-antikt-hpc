@@ -12,7 +12,26 @@ then
 fi
 
 version=$1
+versionNumber=`echo $version | sed 's/-.*//'`
+# if there is a dash in the version number, take everything afterwards
+# for versionPreRelease, otherwise set versionPreRelease to an empty string
+if echo $version | grep -q '-'
+then
+  versionPreRelease=$(echo $version | sed 's/.*-/-/')
+else
+  versionPreRelease=""
+fi
+
+
 echo "------------ Will set FastJet version to $version -----------" 
+echo "versionNumber = $versionNumber"
+echo "versionPreRelease = $versionPreRelease"
+
+echo
+echo "------------ Setting it in CMakeLists.txt -------------------"
+sed -i.bak 's/^project.FastJet VERSION .*/project(FastJet VERSION '$versionNumber')/' CMakeLists.txt
+sed -i.bak 's/^set.PROJECT_VERSION_PRERELEASE.*/set(PROJECT_VERSION_PRERELEASE "'$versionPreRelease'")/' CMakeLists.txt
+diff CMakeLists.txt.bak CMakeLists.txt
 
 echo
 echo "------------ Setting it in configure.ac ---------------------"

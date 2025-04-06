@@ -50,7 +50,6 @@ include(CMakePrintHelpers)
 # set the project name
 project(FastJet VERSION 3.4.4)
 # set a pre-release version if relevant, e.g. "-beta1"
-#set(PROJECT_VERSION_PRERELEASE "")
 set(PROJECT_VERSION_PRERELEASE "-devel")
 
 #----------------------------------------------------------------------
