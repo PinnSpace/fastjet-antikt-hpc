@@ -75,7 +75,7 @@ and your program `myprog` should automatically get the includes and
 libraries needed. 
 
 If you installed to a non-standard location you may need to set the
-`CMAKE_INCLUDE_PATH` environment variable, e.g.
+`CMAKE_PREFIX_PATH` environment variable, e.g.
 ```
-export CMAKE_INCLUDE_PATH=$(fastjet-config --prefix)/lib/cmake:$CMAKE_INCLUDE_PATH
+export CMAKE_PREFIX_PATH=$(fastjet-config --prefix)/lib/cmake:$CMAKE_PREFIX_PATH
 ```
