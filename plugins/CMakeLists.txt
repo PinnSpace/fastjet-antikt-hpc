@@ -75,7 +75,19 @@ set(LIST_ALL_PLUGINS "${LIST_ALL_PLUGINS}" PARENT_SCOPE)
 add_library(fastjetplugins SHARED ${combined_objects})
 target_link_libraries(fastjetplugins PUBLIC fastjet)
 
+target_include_directories(fastjetplugins PUBLIC 
+                             $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Jade>
+                             $<INSTALL_INTERFACE:include>
+                           )
+
 add_library(fastjet::fastjetplugins ALIAS fastjetplugins)
+
+# NB this is specifically for building scikit-hep/fastjet wheels
+if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+  set_target_properties(fastjetplugins PROPERTIES INSTALL_RPATH "@loader_path")
+else()
+  set_target_properties(fastjetplugins PROPERTIES INSTALL_RPATH "$ORIGIN")
+endif()
 
 # make sure the SISCone libraries are included if necessary
 if (FASTJET_ENABLE_PLUGIN_SISCONE)

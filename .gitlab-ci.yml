@@ -39,7 +39,7 @@ build_and_test_cmake:
   before_script:
     - apt update && apt install -y cmake python3 python3-dev swig
   script:
-    - cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DFASTJET_ENABLE_PYTHON=ON -S . -B build
+    - cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DFASTJET_ENABLE_PYTHON=ON -DFASTJET_ENABLE_PLUGIN_PXCONE=ON -S . -B build
     - cmake -LH build
     - cmake --build build --clean-first --parallel=4
     - ctest --test-dir build -V
@@ -54,8 +54,6 @@ build_and_test_cmake:
     - fastjet-config --config
     # Not in a virtual environment, so manually set PYTHONPATH (should be avoided!)
     - export PYTHONPATH="$(fastjet-config --pythonpath):${PYTHONPATH}"
-    # FIXME: Manually setting LD_LIBRARY_PATH indicates a problem
-    - export LD_LIBRARY_PATH="$(fastjet-config --prefix)/lib:${LD_LIBRARY_PATH}"
     - python3 -c "import fastjet; print(fastjet)"
     # next run some basic tests of the clustering
     - git clone https://gitlab.com/fastjet/fastjet-validation/data.git
