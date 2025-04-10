@@ -2,6 +2,18 @@
 
 2025-04-10 Thu  <gavin.salam@physics.ox.ac.uk>
 
+	* [various]/CMakeLists.txt:
+	* .gitlab-ci.yml:
+
+	merged https://gitlab.com/fastjet/fastjet/-/merge_requests/13 from
+	Lindsey Gray, generally tidying up the build system.
+
+	Provides instructions for how to fix the situation for CMake,
+	in addition to other mitigating actions. Informs user siscone must be
+	installed with CMake for this to work. Various fixes for python
+	wheel building, c.f. https://github.com/scikit-hep/fastjet/pull/340
+	for numpy/awkward bindings and pip wheels.
+
 	* plugins/SISCone/siscone:
 	updated to f39914d6 with various CMake improvements from Lindsey
 	Gray, including fix for FJ issue #2 on use of FJ with separately
