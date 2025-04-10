@@ -1,5 +1,13 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-04-10 Thu  <gavin.salam@physics.ox.ac.uk>
+
+	* plugins/SISCone/siscone:
+	updated to f39914d6 with various CMake improvements from Lindsey
+	Gray, including fix for FJ issue #2 on use of FJ with separately
+	installed SISCone.
+
+
 2025-05-06 Gavin salam
 
 	* **/Makefile.am:
