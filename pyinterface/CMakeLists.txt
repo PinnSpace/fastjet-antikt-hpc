@@ -19,6 +19,13 @@ set_property(TARGET fastjet_swig PROPERTY SWIG_USE_TARGET_INCLUDE_DIRECTORIES TR
 #set_property(TARGET fastjet_swig PROPERTY INSTALL_RPATH lib)
 #set_property(TARGET fastjet_swig PROPERTY INSTALL_RPATH "${CMAKE_INSTALL_PREFIX}/lib")
 
+# NB this is specifically for building scikit-hep/fastjet wheels
+if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+  set_target_properties(fastjet_swig PROPERTIES INSTALL_RPATH "@loader_path/../lib;@loader_path/../../../../lib")
+else()
+  set_target_properties(fastjet_swig PROPERTIES INSTALL_RPATH "$ORIGIN/../lib:$ORIGIN/../../../../lib")
+endif()
+
 # Unix only, Windows is different
 set_property(TARGET fastjet_swig PROPERTY SUFFIX ".${Python_SOABI}${CMAKE_SHARED_MODULE_SUFFIX}")
 

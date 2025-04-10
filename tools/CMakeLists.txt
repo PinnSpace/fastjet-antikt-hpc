@@ -28,4 +28,11 @@ target_include_directories(fastjettools
                            )
 add_library(fastjet::fastjettools ALIAS fastjettools)
 
+# NB this is specifically for building scikit-hep/fastjet wheels
+if (${CMAKE_SYSTEM_NAME} MATCHES "Darwin")
+  set_target_properties(fastjettools PROPERTIES INSTALL_RPATH "@loader_path")
+else()
+  set_target_properties(fastjettools PROPERTIES INSTALL_RPATH "$ORIGIN")
+endif()
+
 install(TARGETS fastjettools EXPORT FastjetTargets DESTINATION lib)
