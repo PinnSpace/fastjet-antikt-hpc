@@ -17,7 +17,7 @@
 #   - [x] correct list of libraries when --plugins requested
 #   - [x] --pythonpath
 #   - [x] it is correctly installed
-#   - [ ] --config option?
+#   - [x] --config option?
 # - [ ] we are manually setting various compile flags, e.g. -g, -O2, etc.
 #       which is not compatible with standard CMake build types
 # - [x] checks
@@ -46,8 +46,8 @@
 #   - [x] for build & installation, and compilation as a text file
 #   - [ ] similarly in fastjet-doc.tex -> not for 3.5.0
 #   - [x] web page as well? -> not for 3.5.0, wait until it's been used for a while
-# - [ ] make some decisions
-#   - [ ] what plugins turned on by default -> aim for same list as in autotools + enable-all, enable-allcxx
+# - [x] make some decisions
+#   - [x] what plugins turned on by default -> aim for same list as in autotools + enable-all, enable-allcxx
 #   - [x] will we deprecate auto-tools? Schedule for removal when? -> not for 3.5.0
 #   - [x] are we happy with Python arrangement (needing swig) -> Yes
 # - [ ] make sure out-of-source autotools build is (still?) working
