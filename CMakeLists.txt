@@ -267,6 +267,40 @@ if (FASTJET_ENABLE_PLUGIN_SISCONE)
   endif()
 endif()
 
+#-------------------------------------------------------------------
+# build a string with a description of the configuration
+
+set(thread_safety_string "OFF")
+if (FASTJET_HAVE_LIMITED_THREAD_SAFETY)
+   set(thread_safety_string "limited")
+endif()
+if (FASTJET_HAVE_THREAD_SAFETY)
+   set(thread_safety_string "ON")
+endif()
+
+set(CONFIGURE_INVOCATION "Unavailable when using CMake")
+set(CONFIG_SUMMARY "Configuration summary:
+----------------------
+  Installation directory     ${CMAKE_INSTALL_PREFIX}
+  Debug flag                 ${FASTJET_ENABLE_DEBUG}
+  CGAL support               ${FASTJET_ENABLE_CGAL}
+  Thread safety              ${thread_safety_string}
+  Plugins: EECambridge       ${FASTJET_ENABLE_PLUGIN_EECAMBRIDGE}
+           Jade              ${FASTJET_ENABLE_PLUGIN_JADE}
+           NestedDefs        ${FASTJET_ENABLE_PLUGIN_NESTEDDEFS}
+           SISCone           ${FASTJET_ENABLE_PLUGIN_SISCONE}
+           CDFCones          ${FASTJET_ENABLE_PLUGIN_D0RUNICONE}
+           D0RunICone        ${FASTJET_ENABLE_PLUGIN_D0RUNIICONE}
+           D0RunIICone       ${FASTJET_ENABLE_PLUGIN_ATLASCONE}
+           ATLASCone         ${FASTJET_ENABLE_PLUGIN_CDFCONES}
+           CMSIterativeCone  ${FASTJET_ENABLE_PLUGIN_CMSITERATIVECONE}
+           PxCone            ${FASTJET_ENABLE_PLUGIN_PXCONE}
+           TrackJet          ${FASTJET_ENABLE_PLUGIN_TRACKJET}
+           GridJet           ${FASTJET_ENABLE_PLUGIN_GRIDJET}
+  Monolithic plugins lib     forced ON
+  Python interface (swig)    ${FASTJET_ENABLE_PYTHON}
+"
+)
 
 #-------------------------------------------------------------------------
 # get into directories:
@@ -352,6 +386,7 @@ install(FILES
   ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake
   DESTINATION lib/cmake/fastjet
   )
+
 
 # # Add a similar check at build time (not working)
 # add_custom_target(check_config_auto ALL
