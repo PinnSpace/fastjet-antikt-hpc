@@ -1,9 +1,36 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-04-23  Gavin Salam  + Matteo + Gregory
+
+	* CMakeLists.txt:
+	some reorganisation of the file, to group similar
+	parts together.
+
+	* fastjet-config.in:
+	Got the --config option working.
+
+	* [all files with version info]:
+	updated version to 3.5.0-devel
+ 
+	* example/{ => graveyard}/12-boosted_higgs-old.cc :
+	* example/{ => graveyard}/fastjet_boosted_higgs.cc:
+	* example/{ => graveyard}/fastjet_subjets.cc      :
+	* example/{ => graveyard}/fastjet_subtraction.cc  :
+	* example/{ => graveyard}/fastjet_timing.cc       :
+	* example/{ => graveyard}/ktjet_example.cc        :
+	* example/{ => graveyard}/ktjet_timing.cc         :
+	moved these files out of the way because they are no 
+	longer being used. They are still in git, but will
+	not be distributed with the tarball.
 
 2025-04-23  Gregory Soyez  <soyez@fastjet.fr>
 
-	* CMakeLists.txt: added a config summary for fastjet-config
-	+ support for -DFASTJET_ENABLE_ALLCXXPLUGINS -DFASTJET_ENABLE_ALLPLUGINS
+	* CMakeLists.txt:
+	added a config summary for fastjet-config
+	+ support for -DFASTJET_ENABLE_ALLCXXPLUGINS=ON
+	and -DFASTJET_ENABLE_ALLPLUGINS=ON
+
+	This changes the default set of plugins to be built
+	to match what is done in the autotools build system.
 
 2025-04-10 Thu  <gavin.salam@physics.ox.ac.uk>
 
