@@ -1,5 +1,10 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-04-23  Gregory Soyez  <soyez@fastjet.fr>
+
+	* CMakeLists.txt: added a config summary for fastjet-config
+	+ support for -DFASTJET_ENABLE_ALLCXXPLUGINS -DFASTJET_ENABLE_ALLPLUGINS
+
 2025-04-10 Thu  <gavin.salam@physics.ox.ac.uk>
 
 	* [various]/CMakeLists.txt:
