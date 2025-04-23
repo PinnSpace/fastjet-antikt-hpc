@@ -2,9 +2,8 @@
 # any particular help to go with them? This should change at some point
 
 SUBDIRS = data python root
-EXTRA_DIST = Makefile.alt ktjet_example.cc ktjet_timing.cc CmdLine.hh\
-	makefile.static
-#	test-example.sh test-areas.sh makefile.static
+EXTRA_DIST = Makefile.alt CmdLine.hh makefile.static
+#	test-example.sh test-areas.sh makefile.static ktjet_example.cc ktjet_timing.cc 
 
 noinst_PROGRAMS = fastjet_example fastjet_areas fastjet_timing_plugins\
  01-basic  \

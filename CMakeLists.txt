@@ -280,7 +280,7 @@ if (FASTJET_HAVE_THREAD_SAFETY)
    set(thread_safety_string "ON")
 endif()
 
-set(CONFIGURE_INVOCATION "Unavailable when using CMake")
+set(CONFIGURE_INVOCATION "[Unavailable when using CMake]")
 set(CONFIG_SUMMARY "Configuration summary:
 ----------------------
   Installation directory     ${CMAKE_INSTALL_PREFIX}
@@ -388,6 +388,10 @@ install(FILES
   ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake
   DESTINATION lib/cmake/fastjet
   )
+
+
+message(STATUS "${CONFIG_SUMMARY}")
+
 
 
 # # Add a similar check at build time (not working)
