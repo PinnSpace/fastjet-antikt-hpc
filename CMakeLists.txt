@@ -24,9 +24,8 @@
 #   - [x] that siscone submodule is there 
 #   - [x] that siscone/config.h does not exist in the source directory
 # - [x] add PxCone support
-# - [ ] Check CGAL on non-system installation
 # - [x] Check the "Release" build
-# - [ ] add missing examples
+# - [x] add missing examples -> simply moved them into examples/graveyard/
 # - [x] make sure all CMakeLists.txt, config-cmake.hh.in, Config.cmake.in files included in tarball
 # - [x] add Python support
 # - [x] make sure we use shared libs# 
@@ -46,11 +45,12 @@
 # - [ ] Add instructions for CMake usage to documentation
 #   - [x] for build & installation, and compilation as a text file
 #   - [ ] similarly in fastjet-doc.tex
-#   - [ ] web page as well?
+#   - [x] web page as well? -> not for 3.5.0, wait until it's been used for a while
 # - [ ] make some decisions
-#   - [ ] what plugins turned on by default
+#   - [ ] what plugins turned on by default -> aim for same list as in autotools + enable-all, enable-allcxx
 #   - [ ] will we deprecate auto-tools? Schedule for removal when? 3.6?
-#   - [ ] are we happy with Python arrangement (needing swig)
+#   - [x] are we happy with Python arrangement (needing swig) -> Yes
+# - [ ] make sure out-of-source autotools build is (still?) working
 
 cmake_minimum_required(VERSION 3.7.0)
 include(CMakePrintHelpers)
@@ -95,14 +95,12 @@ include(GNUInstallDirs)
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
-set(CMAKE_CXX_FLAGS_RELEASE "-DNDEBUG")
 
-
-if (CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM") # Intel compilers are used with -O3
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Wall -Wshadow")
-else()
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -Wall -Wshadow")
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
 endif()
+message(STATUS "CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
+
 
 
 # Bail out if config_auto.h exists in the source directory
@@ -139,7 +137,7 @@ option(FASTJET_ENABLE_PLUGIN_EECAMBRIDGE      "Enable the EECambridge plugin [de
 option(FASTJET_ENABLE_PLUGIN_GRIDJET          "Enable the GridJet plugin [default=ON]"          ON)
 option(FASTJET_ENABLE_PLUGIN_JADE             "Enable the Jade plugin [default=ON]"             ON)
 option(FASTJET_ENABLE_PLUGIN_NESTEDDEFS       "Enable the NestedDefs plugin [default=ON]"       ON)
-option(FASTJET_ENABLE_PLUGIN_PXCONE           "Enable the PxCone plugin [default=OFF]"           OFF)
+option(FASTJET_ENABLE_PLUGIN_PXCONE           "Enable the PxCone plugin [default=OFF]"         OFF)
 option(FASTJET_ENABLE_PLUGIN_SISCONE          "Enable the SISCone plugin [default=ON]"          ON)
 option(FASTJET_USE_INSTALLED_SISCONE          "Use an existing installed version of siscone"   OFF)
 option(FASTJET_ENABLE_PLUGIN_TRACKJET         "Enable the TrackJet plugin [default=ON]"         ON)
@@ -169,16 +167,20 @@ option(FASTJET_HAVE_EXPLICIT_FOR_OPERATORS  "Compiler supports explicit operator
 option(FASTJET_ENABLE_PYTHON "Enable building of swig-based fastjet python bindings" OFF)
 
 #-------------------------------------------------------------------------
-# check compiler support
+# compile-time options
+set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -DNDEBUG")
+if (CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM") # Intel compilers are used with -O3
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Wall -Wshadow")
+else()
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -Wall -Wshadow")
+endif()
 
+
+# check compiler support
 include(CheckCXXCompilerFlag)
 include(CheckIncludeFileCXX)
 set (FLAG_LIST "")
 
-if(NOT CMAKE_BUILD_TYPE)
-  set(CMAKE_BUILD_TYPE Release)
-endif()
-message(STATUS "CMAKE_BUILD_TYPE = ${CMAKE_BUILD_TYPE}")
 
 if (FASTJET_ENABLE_DEBUG)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
