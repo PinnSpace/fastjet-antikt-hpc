@@ -44,11 +44,11 @@
 #   - [ ] incorporate build from installed version also into CI
 # - [ ] Add instructions for CMake usage to documentation
 #   - [x] for build & installation, and compilation as a text file
-#   - [ ] similarly in fastjet-doc.tex
+#   - [ ] similarly in fastjet-doc.tex -> not for 3.5.0
 #   - [x] web page as well? -> not for 3.5.0, wait until it's been used for a while
 # - [ ] make some decisions
 #   - [ ] what plugins turned on by default -> aim for same list as in autotools + enable-all, enable-allcxx
-#   - [ ] will we deprecate auto-tools? Schedule for removal when? 3.6?
+#   - [x] will we deprecate auto-tools? Schedule for removal when? -> not for 3.5.0
 #   - [x] are we happy with Python arrangement (needing swig) -> Yes
 # - [ ] make sure out-of-source autotools build is (still?) working
 
@@ -56,7 +56,7 @@ cmake_minimum_required(VERSION 3.7.0)
 include(CMakePrintHelpers)
 
 # set the project name
-project(FastJet VERSION 3.4.4)
+project(FastJet VERSION 3.5.0)
 # set a pre-release version if relevant, e.g. "-beta1"
 set(PROJECT_VERSION_PRERELEASE "-devel")
 
@@ -301,7 +301,7 @@ if (FASTJET_HAVE_THREAD_SAFETY)
    set(thread_safety_string "ON")
 endif()
 
-set(CONFIGURE_INVOCATION "Unavailable when using CMake")
+set(CONFIGURE_INVOCATION "[Unavailable when using CMake]")
 set(CONFIG_SUMMARY "Configuration summary:
 ----------------------
   Installation directory     ${CMAKE_INSTALL_PREFIX}
@@ -409,6 +409,10 @@ install(FILES
   ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake
   DESTINATION lib/cmake/fastjet
   )
+
+
+message(STATUS "${CONFIG_SUMMARY}")
+
 
 
 # # Add a similar check at build time (not working)

@@ -81,7 +81,7 @@
 
 \title{\sf FastJet user manual%
   \\ \large (for version
-  3.4.4-devel%  %%%-VERSION-NUMBER (do not remove this comment; used
+  3.5.0-devel%  %%%-VERSION-NUMBER (do not remove this comment; used
              %  for automatic version-number changes; version number must
              %  stay one a single line)
   )
@@ -529,17 +529,17 @@ systems you may need to replace ``\texttt{curl -O}'' with
 \item Compile and install (choose your own preferred prefix), and when 
 you're done go back to the original directory
 \begin{verbatim}
- ./configure --prefix=`pwd`/../fastjet-install
+ ./configure --prefix=$(pwd)/../fastjet-install
  make
  make check
  make install
  cd ..
 \end{verbatim}
-You should note that the first line contains \emph{back-quotes}
-not forward quotes, but that if you copy and paste the above lines from 
-one very widespread PDF viewer, it may nevertheless paste
-forward quotes, causing problems down the line (the issue arises again
-below). 
+% You should note that the first line contains \emph{back-quotes}
+% not forward quotes, but that if you copy and paste the above lines from 
+% one very widespread PDF viewer, it may nevertheless paste
+% forward quotes, causing problems down the line (the issue arises again
+% below). 
 
 \item
 Now paste the following piece of code into a file called \tt{short-example.cc}
@@ -584,10 +584,10 @@ int main () {
 \item \rm Then compile and run it with
 \begin{verbatim}
  g++ short-example.cc -o short-example \
-     `fastjet-install/bin/fastjet-config --cxxflags --libs --plugins`
+     $(fastjet-install/bin/fastjet-config --cxxflags --libs --plugins)
  ./short-example
 \end{verbatim}
-(watch out, once again, for the back-quotes if you cut and paste from the PDF).
+%(watch out, once again, for the back-quotes if you cut and paste from the PDF).
 \end{itemize}
 \noindent
 The output will consist of a banner, followed by the lines
@@ -4638,12 +4638,14 @@ be obtained as a string at any time with a call to
 %======================================================================
 \section{Compilation notes}
 
+\subsection{With autotools}
+
 Compilation and installation make use of the standard
 \begin{verbatim}
-  % ./configure
-  % make
-  % make check
-  % make install
+  ./configure
+  make
+  make check
+  make install
 \end{verbatim}
 procedure. Explanations of available options (e.g.\ to select which
 plugins are built or enable/disable python support) are given in the
@@ -4678,20 +4680,40 @@ standard location.\footnote{For events with near degeneracies in their
 The \ttt{NlnNCam} strategy does not require CGAL, since it is based on
 a considerably simpler computational-geometry structure~\cite{Chan}.
 
+\subsection{With CMake}
+
+As of version 3.5.0, FastJet can also be built with CMake, using the following 
+set of commands
+\begin{verbatim}
+  cmake -S . -B build
+  cmake --build build
+  ctest --test-dir build -V
+  cmake --install build  
+\end{verbatim}
+Running \ttt{cmake build -LAH} will list the options available. Of particular 
+note are 
+\begin{verbatim}
+  -DCMAKE_INSTALL_PREFIX=/install/path   # sets the installation prefix
+  -DFASTJET_ENABLE_PYTHON=ON             # turns on build of Python interface
+  -DFASTJET_ENABLE_CGAL=ON               # turns on CGAL
+\end{verbatim}
+Note that with CMake, the build of the Python interface requires SWIG to be installed. 
+
+
 %======================================================================
 \section{Python interface}
 
-As of version 3.3, \fastjet ships with a Python interface.
+As of version 3.3.0, \fastjet ships with a Python interface.
 %
-In version 3.3 this interface is to be considered at a beta-release
-stage.
-%
-While we expect it to remain largely stable, some details may evolve
-in future releases.
+Note that the \fastjet Python package that is obtained with \ttt{pip
+  install fastjet} is a superset of that distributed with the \fastjet
+release. Further details of that superset are to be found at
+\url{https://github.com/scikit-hep/fastjet}.
 
 %
-Its compilation can be enabled at configure time with the option
-\ttt{--enable-pyext}.
+Compilation can be enabled at configure time with the option
+\ttt{--enable-pyext} (with autotools) or
+\ttt{-DFASTJET\_ENABLE\_PYTHON=ON} (with CMake).
 %
 It includes access to much of the functionality in FastJet, except
 plugins and certain features that are difficult to map to Python.
