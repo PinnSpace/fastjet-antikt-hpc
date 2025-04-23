@@ -128,19 +128,19 @@ endif()
 
 
 # plugins on/off
-option(FASTJET_ENABLE_PLUGIN_CDFCONES         "Enable the CDFCones plugin [default=ON]"          ON)
-option(FASTJET_ENABLE_PLUGIN_EECAMBRIDGE      "Enable the EECambridge plugin [default=ON]"       ON)
-option(FASTJET_ENABLE_PLUGIN_GRIDJET          "Enable the GridJet plugin [default=ON]"           ON)
-option(FASTJET_ENABLE_PLUGIN_JADE             "Enable the Jade plugin [default=ON]"              ON)
-option(FASTJET_ENABLE_PLUGIN_NESTEDDEFS       "Enable the NestedDefs plugin [default=ON]"        ON)
-option(FASTJET_ENABLE_PLUGIN_SISCONE          "Enable the SISCone plugin [default=ON]"           ON)
-option(FASTJET_USE_INSTALLED_SISCONE          "Use an existing installed version of siscone"    OFF)
-option(FASTJET_ENABLE_PLUGIN_ATLASCONE        "Enable the ATLASCone plugin [default=ON]"        OFF)
-option(FASTJET_ENABLE_PLUGIN_CMSITERATIVECONE "Enable the CMSIterativeCone plugin [default=ON]" OFF)
-option(FASTJET_ENABLE_PLUGIN_D0RUNICONE       "Enable the D0RunICone plugin [default=ON]"       OFF)
-option(FASTJET_ENABLE_PLUGIN_D0RUNIICONE      "Enable the D0RunIICone plugin [default=ON]"      OFF)
-option(FASTJET_ENABLE_PLUGIN_PXCONE           "Enable the PxCone plugin [default=OFF]"          OFF)
-option(FASTJET_ENABLE_PLUGIN_TRACKJET         "Enable the TrackJet plugin [default=ON]"         OFF)
+option(FASTJET_ENABLE_PLUGIN_CDFCONES         "Enable the CDFCones plugin [default=ON]"           ON)
+option(FASTJET_ENABLE_PLUGIN_EECAMBRIDGE      "Enable the EECambridge plugin [default=ON]"        ON)
+option(FASTJET_ENABLE_PLUGIN_GRIDJET          "Enable the GridJet plugin [default=ON]"            ON)
+option(FASTJET_ENABLE_PLUGIN_JADE             "Enable the Jade plugin [default=ON]"               ON)
+option(FASTJET_ENABLE_PLUGIN_NESTEDDEFS       "Enable the NestedDefs plugin [default=ON]"         ON)
+option(FASTJET_ENABLE_PLUGIN_SISCONE          "Enable the SISCone plugin [default=ON]"            ON)
+option(FASTJET_USE_INSTALLED_SISCONE          "Use an existing installed version of siscone"     OFF)
+option(FASTJET_ENABLE_PLUGIN_ATLASCONE        "Enable the ATLASCone plugin [default=OFF]"        OFF)
+option(FASTJET_ENABLE_PLUGIN_CMSITERATIVECONE "Enable the CMSIterativeCone plugin [default=OFF]" OFF)
+option(FASTJET_ENABLE_PLUGIN_D0RUNICONE       "Enable the D0RunICone plugin [default=OFF]"       OFF)
+option(FASTJET_ENABLE_PLUGIN_D0RUNIICONE      "Enable the D0RunIICone plugin [default=OFF]"      OFF)
+option(FASTJET_ENABLE_PLUGIN_PXCONE           "Enable the PxCone plugin [default=OFF]"           OFF)
+option(FASTJET_ENABLE_PLUGIN_TRACKJET         "Enable the TrackJet plugin [default=OFF]"         OFF)
 
 option(FASTJET_ENABLE_ALLCXXPLUGINS           "Enable all the C++ plugins [default=OFF]"       OFF)
 option(FASTJET_ENABLE_ALLPLUGINS              "Enable all the plugins [default=OFF]"           OFF)
@@ -312,10 +312,10 @@ set(CONFIG_SUMMARY "Configuration summary:
            Jade              ${FASTJET_ENABLE_PLUGIN_JADE}
            NestedDefs        ${FASTJET_ENABLE_PLUGIN_NESTEDDEFS}
            SISCone           ${FASTJET_ENABLE_PLUGIN_SISCONE}
-           CDFCones          ${FASTJET_ENABLE_PLUGIN_D0RUNICONE}
-           D0RunICone        ${FASTJET_ENABLE_PLUGIN_D0RUNIICONE}
-           D0RunIICone       ${FASTJET_ENABLE_PLUGIN_ATLASCONE}
-           ATLASCone         ${FASTJET_ENABLE_PLUGIN_CDFCONES}
+           CDFCones          ${FASTJET_ENABLE_PLUGIN_CDFCONES}
+           D0RunICone        ${FASTJET_ENABLE_PLUGIN_D0RUNICONE}
+           D0RunIICone       ${FASTJET_ENABLE_PLUGIN_D0RUNIICONE}
+           ATLASCone         ${FASTJET_ENABLE_PLUGIN_ATLASCONE}
            CMSIterativeCone  ${FASTJET_ENABLE_PLUGIN_CMSITERATIVECONE}
            PxCone            ${FASTJET_ENABLE_PLUGIN_PXCONE}
            TrackJet          ${FASTJET_ENABLE_PLUGIN_TRACKJET}
