@@ -48,7 +48,7 @@
 #   - [x] web page as well? -> not for 3.5.0, wait until it's been used for a while
 # - [ ] make some decisions
 #   - [ ] what plugins turned on by default -> aim for same list as in autotools + enable-all, enable-allcxx
-#   - [ ] will we deprecate auto-tools? Schedule for removal when? 3.6?
+#   - [x] will we deprecate auto-tools? Schedule for removal when? -> not for 3.5.0
 #   - [x] are we happy with Python arrangement (needing swig) -> Yes
 # - [ ] make sure out-of-source autotools build is (still?) working
 
