@@ -135,7 +135,7 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
     // 0: original
     // 1: modify the test
     // 2: two independent loops
-    // 3: proxy jetC to avoid null test
+    // 3: proxy jetB_or_A to avoid null test
 #define FJ_N2_UPDATE_STRATEGY 2
 
 #if   FJ_N2_UPDATE_STRATEGY==0
@@ -233,10 +233,10 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
       }
     }
 #elif FJ_N2_UPDATE_STRATEGY==3
-    auto jetC = jetB ? jetB : jetA;
+    auto jetB_or_A = jetB ? jetB : jetA;
     for (BJ * jetI = head; jetI != tail; jetI++) {
       // see if jetI had jetA or jetB as a NN -- if so recalculate the NN
-      if (jetI->NN == jetA || jetI->NN == jetC) {
+      if (jetI->NN == jetA || jetI->NN == jetB_or_A) {
         _bj_set_NN_nocross(jetI, head, tail);
         diJ[jetI-head] = _bj_diJ(jetI); // update diJ 
       } 
@@ -262,7 +262,7 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
     }
     if (jetB != NULL) {diJ[jetB-head] = _bj_diJ(jetB);}
 #else
-#error "unkmown N2 update strategy"
+#error "unknown N2 update strategy"
 #endif
   }
   
