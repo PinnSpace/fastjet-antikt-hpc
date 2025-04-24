@@ -131,6 +131,14 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
     //     perhaps save a few percent (usually avoid one if inside loop),
     //     but will not do it for now because on laptop fluctuations are
     //     too large to reliably measure a few percent difference...
+
+    // 0: original
+    // 1: modify the test
+    // 2: two independent loops
+    // 3: proxy jetC to avoid null test
+#define FJ_N2_UPDATE_STRATEGY 2
+
+#if   FJ_N2_UPDATE_STRATEGY==0
     for (BJ * jetI = head; jetI != tail; jetI++) {
       // see if jetI had jetA or jetB as a NN -- if so recalculate the NN
       if (jetI->NN == jetA || jetI->NN == jetB) {
@@ -156,12 +164,106 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
       }
       // if jetI's NN is the new tail then relabel it so that it becomes jetA
       if (jetI->NN == tail) {jetI->NN = jetA;}
-    }
-
-    
+    }    
     if (jetB != NULL) {diJ[jetB-head] = _bj_diJ(jetB);}
-
-
+#elif FJ_N2_UPDATE_STRATEGY==1
+    for (BJ * jetI = head; jetI != tail; jetI++) {
+      // see if jetI had jetA or jetB as a NN -- if so recalculate the NN
+      if (jetI->NN == jetA || (jetB && jetI->NN == jetB)) {
+        _bj_set_NN_nocross(jetI, head, tail);
+        diJ[jetI-head] = _bj_diJ(jetI); // update diJ 
+      } 
+      // check whether new jetB is closer than jetI's current NN and
+      // if need be update things
+      if (jetB != NULL) {
+        double dist = _bj_dist(jetI,jetB);
+        if (dist < jetI->NN_dist) {
+          if (jetI != jetB) {
+            jetI->NN_dist = dist;
+            jetI->NN = jetB;
+            diJ[jetI-head] = _bj_diJ(jetI); // update diJ...
+          }
+        }
+        if (dist < jetB->NN_dist) {
+          if (jetI != jetB) {
+            jetB->NN_dist = dist;
+            jetB->NN      = jetI;}
+        }
+      }
+      // if jetI's NN is the new tail then relabel it so that it becomes jetA
+      if (jetI->NN == tail) {jetI->NN = jetA;}
+    }    
+    if (jetB != NULL) {diJ[jetB-head] = _bj_diJ(jetB);}
+#elif FJ_N2_UPDATE_STRATEGY==2
+    if (jetB != NULL){
+      for (BJ * jetI = head; jetI != tail; jetI++) {
+        // see if jetI had jetA or jetB as a NN -- if so recalculate the NN
+        if (jetI->NN == jetA || jetI->NN == jetB) {
+          _bj_set_NN_nocross(jetI, head, tail);
+          diJ[jetI-head] = _bj_diJ(jetI); // update diJ 
+        } 
+        // check whether new jetB is closer than jetI's current NN and
+        // if need be update things
+        double dist = _bj_dist(jetI,jetB);
+        if (dist < jetI->NN_dist) {
+          if (jetI != jetB) {
+            jetI->NN_dist = dist;
+            jetI->NN = jetB;
+            diJ[jetI-head] = _bj_diJ(jetI); // update diJ...
+          }
+        }
+        if (dist < jetB->NN_dist) {
+          if (jetI != jetB) {
+            jetB->NN_dist = dist;
+            jetB->NN      = jetI;}
+        }
+        // if jetI's NN is the new tail then relabel it so that it becomes jetA
+        if (jetI->NN == tail) {jetI->NN = jetA;}
+      }
+      diJ[jetB-head] = _bj_diJ(jetB);
+    } else {
+      for (BJ * jetI = head; jetI != tail; jetI++) {
+        // see if jetI had jetA or jetB as a NN -- if so recalculate the NN
+        if (jetI->NN == jetA) {
+          _bj_set_NN_nocross(jetI, head, tail);
+          diJ[jetI-head] = _bj_diJ(jetI); // update diJ 
+        } 
+        // if jetI's NN is the new tail then relabel it so that it becomes jetA
+        if (jetI->NN == tail) {jetI->NN = jetA;}
+      }
+    }
+#elif FJ_N2_UPDATE_STRATEGY==3
+    auto jetC = jetB ? jetB : jetA;
+    for (BJ * jetI = head; jetI != tail; jetI++) {
+      // see if jetI had jetA or jetB as a NN -- if so recalculate the NN
+      if (jetI->NN == jetA || jetI->NN == jetC) {
+        _bj_set_NN_nocross(jetI, head, tail);
+        diJ[jetI-head] = _bj_diJ(jetI); // update diJ 
+      } 
+      // check whether new jetB is closer than jetI's current NN and
+      // if need be update things
+      if (jetB != NULL) {
+        double dist = _bj_dist(jetI,jetB);
+        if (dist < jetI->NN_dist) {
+          if (jetI != jetB) {
+            jetI->NN_dist = dist;
+            jetI->NN = jetB;
+            diJ[jetI-head] = _bj_diJ(jetI); // update diJ...
+          }
+        }
+        if (dist < jetB->NN_dist) {
+          if (jetI != jetB) {
+            jetB->NN_dist = dist;
+            jetB->NN      = jetI;}
+        }
+      }
+      // if jetI's NN is the new tail then relabel it so that it becomes jetA
+      if (jetI->NN == tail) {jetI->NN = jetA;}
+    }
+    if (jetB != NULL) {diJ[jetB-head] = _bj_diJ(jetB);}
+#else
+#error "unkmown N2 update strategy"
+#endif
   }
   
 
