@@ -5,6 +5,9 @@
 	further information on CMake options, including details of
 	which plugins are enabled by default.
 
+	* .gitlab-ci.yml:
+	expanding tests to include areas and background subtraction
+
 2025-04-23  Gavin Salam  + Matteo + Gregory
 
 	* CMakeLists.txt:
