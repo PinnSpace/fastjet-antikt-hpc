@@ -1,4 +1,10 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-04-23  Gavin Salam 
+
+	* INSTALL-CMake.md:
+	further information on CMake options, including details of
+	which plugins are enabled by default.
+
 2025-04-23  Gavin Salam  + Matteo + Gregory
 
 	* CMakeLists.txt:
