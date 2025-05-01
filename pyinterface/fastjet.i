@@ -144,7 +144,7 @@ static PyObject * FastJetError_;
     from _fastjet_swig import FastJetError
 }
 
-FASTJET_ERRORS_AS_PYTHON_EXCEPTIONS(fastjet)
+FASTJET_ERRORS_AS_PYTHON_EXCEPTIONS(fastjet_swig)
 
 // check for fastjet errors after each action
 %exception {
