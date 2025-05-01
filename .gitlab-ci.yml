@@ -83,12 +83,18 @@ build_and_test_macos_cmake:
     - cmake --build build --clean-first --parallel=6
     - ctest --test-dir build -V
     - cmake --install build
-    # Check installed fastjet information
 
+    # Check installed fastjet information
     - ${HOME}/fastjet-install/bin/fastjet-config --help
     - ${HOME}/fastjet-install/bin/fastjet-config --version
     - ${HOME}/fastjet-install/bin/fastjet-config --prefix
     - ${HOME}/fastjet-install/bin/fastjet-config --cxxflags --libs
     - ${HOME}/fastjet-install/bin/fastjet-config --pythonpath
     - ${HOME}/fastjet-install/bin/fastjet-config --list-plugins
-    - ${HOME}/fastjet-install/bin/fastjet-config --configstag    
+    - ${HOME}/fastjet-install/bin/fastjet-config --configs 
+
+    # next run some basic tests of the clustering
+    - git clone https://gitlab.com/fastjet/fastjet-validation/data.git
+    - ./regression-tests/test-all-algs.pl -fjtp-exec build/example/fastjet_timing_plugins -datadir data -nev 100
+    - ./regression-tests/test-all-algs.pl -fjtp-exec build/example/fastjet_timing_plugins -datadir data -nev 100 -strat 1 -areas
+    - ./regression-tests/test-all-algs.pl -fjtp-exec build/example/fastjet_timing_plugins -datadir data -nev 100 -strat 1 -bkgds
