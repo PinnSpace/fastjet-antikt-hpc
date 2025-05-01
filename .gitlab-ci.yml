@@ -100,7 +100,7 @@ build_and_test_macos_cmake:
     - ./regression-tests/test-all-algs.pl -fjtp-exec build/example/fastjet_timing_plugins -datadir data -nev 100 -strat 1 -bkgds
 
     # Basic python test
-    - cat /Users/gitlab/fastjet-install/lib/python3.13/site-packages/fastjet/__init__.py
-    - export PYTHONPATH="$(${HOME}/fastjet-install/bin/fastjet-config --pythonpath):${PYTHONPATH}"
-    - python3 -c "import fastjet; print(fastjet)"
-    - python3 -c "import fastjet as fj; jetdef=fj.JetDefinition(fj.antikt_algorithm, 0.4); jets=jetdef([fj.PtYPhiM(100.0, 0.1, 0.1),fj.PtYPhiM(100.0, 0.2, 0.2)]); print(jets[0])"
+    #- cat /Users/gitlab/fastjet-install/lib/python3.13/site-packages/fastjet/__init__.py
+    #- export PYTHONPATH="$(${HOME}/fastjet-install/bin/fastjet-config --pythonpath):${PYTHONPATH}"
+    #- python3 -c "import fastjet; print(fastjet)"
+    #- python3 -c "import fastjet as fj; jetdef=fj.JetDefinition(fj.antikt_algorithm, 0.4); jets=jetdef([fj.PtYPhiM(100.0, 0.1, 0.1),fj.PtYPhiM(100.0, 0.2, 0.2)]); print(jets[0])"

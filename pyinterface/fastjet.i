@@ -26,7 +26,7 @@ Notes
   call maps to description(). So, for example, you can just do
 
        jet_def = fastjet.JetDefinition(fastjet.antikt_algorithm, 0.4)
-       print jet_def
+       print (jet_def)
 
 - for combinations of selectors, (&&, || and !) in C++ map to 
   (&, | and ~) in python
@@ -56,8 +56,8 @@ Example
 
   jets = jet_def(particles)
 
-  print jet_def
-  for jet in jets: print jet
+  print (jet_def)
+  for jet in jets: print (jet)
 
 "
 %enddef
