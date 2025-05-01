@@ -1,22 +1,27 @@
-# adapted from
-# https://gitlab.com/gitlab-org/gitlab-foss/-/blob/master/lib/gitlab/ci/templates/C%2B%2B.gitlab-ci.yml
-#
-# To help test config (e.g. library versions and files)
-# (add "--platform linux/amd64" to force amd64 even on Apple Silicon)
-#   > docker run --rm -ti gcc:latest
-#   # apt update && apt install -y git
-#   # git clone --recursive https://gitlab.com/fastjet/fastjet.git && cd fastjet
-#   # NOCONFIGURE=true ./autogen.sh
-#   # ./configure [--enable-allcxxplugins]
-#   # make -j
-#   # [etc.]
-image: gcc
+# This file is part of the FastJet package
+
+# define a main runner
+.linux_gcc_runner:
+  image: gcc:latest
+
+# define a MacOS runner
+.macos_saas_runner:
+  tags:
+    - saas-macos-medium-m1
+  #image: macos-15-xcode-16
+  before_script:
+    - echo "started by ${GITLAB_USER_NAME} / @${GITLAB_USER_LOGIN}"
+  variables:
+    HOMEBREW_NO_AUTO_UPDATE: 1
+
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
 
+# a simple autotools example with just C++ plugins, no python or CGAL
 build_and_test_autoconf:
 
+  extends: .linux_gcc_runner
   stage: build
   before_script:
     #- apt update && apt install -y libcgal-dev
@@ -34,7 +39,9 @@ build_and_test_autoconf:
     - git clone https://gitlab.com/fastjet/fastjet-validation/data.git
     - ./regression-tests/test-all-algs.pl -datadir data -nev 100
 
+# a more extensiveCMake test with all plugins and python 
 build_and_test_cmake:
+  extends: .linux_gcc
   stage: build
   before_script:
     - apt update && apt install -y cmake python3 python3-dev swig
@@ -52,43 +59,36 @@ build_and_test_cmake:
     - fastjet-config --pythonpath
     - fastjet-config --list-plugins
     - fastjet-config --config
-    # Not in a virtual environment, so manually set PYTHONPATH (should be avoided!)
-    - export PYTHONPATH="$(fastjet-config --pythonpath):${PYTHONPATH}"
-    - python3 -c "import fastjet; print(fastjet)"
     # next run some basic tests of the clustering
     - git clone https://gitlab.com/fastjet/fastjet-validation/data.git
     - ./regression-tests/test-all-algs.pl -fjtp-exec build/example/fastjet_timing_plugins -datadir data -nev 100
     - ./regression-tests/test-all-algs.pl -fjtp-exec build/example/fastjet_timing_plugins -datadir data -nev 100 -strat 1 -areas
     - ./regression-tests/test-all-algs.pl -fjtp-exec build/example/fastjet_timing_plugins -datadir data -nev 100 -strat 1 -bkgds
     # run a basic python test
+    # Not in a virtual environment, so manually set PYTHONPATH (should be avoided!)
+    - export PYTHONPATH="$(fastjet-config --pythonpath):${PYTHONPATH}"
+    - python3 -c "import fastjet; print(fastjet)"
     - python3 -c "import fastjet as fj; jetdef=fj.JetDefinition(fj.antikt_algorithm, 0.4); jets=jetdef([fj.PtYPhiM(100.0, 0.1, 0.1),fj.PtYPhiM(100.0, 0.2, 0.2)]); print(jets[0])"
 
 
-.macos_saas_runners:
-  tags:
-    - saas-macos-medium-m1
-  image: macos-15-xcode-16
-  before_script:
-    - echo "started by ${GITLAB_USER_NAME} / @${GITLAB_USER_LOGIN}"
-  variables:
-    HOMEBREW_NO_AUTO_UPDATE: 1
 
 build_and_test_macos_cmake:
-  extends: .macos_saas_runners
+  extends: .macos_saas_runner
   stage: build
   before_script:
     - brew install cmake python3 swig
   script:
-    - cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DFASTJET_ENABLE_PYTHON=ON -DFASTJET_ENABLE_ALLPLUGINS=ON -S . -B build
+    - cmake -DCMAKE_INSTALL_PREFIX=${HOME}/fastjet-install -DFASTJET_ENABLE_PYTHON=ON -DFASTJET_ENABLE_ALLPLUGINS=ON -S . -B build
     - cmake -LH build
     - cmake --build build --clean-first --parallel=6
     - ctest --test-dir build -V
     - cmake --install build
     # Check installed fastjet information
-    - fastjet-config --help
-    - fastjet-config --version
-    - fastjet-config --prefix
-    - fastjet-config --cxxflags --libs
-    - fastjet-config --pythonpath
-    - fastjet-config --list-plugins
-    - fastjet-config --configstag    
+
+    - ${HOME}/fastjet-install/bin/fastjet-config --help
+    - ${HOME}/fastjet-install/bin/fastjet-config --version
+    - ${HOME}/fastjet-install/bin/fastjet-config --prefix
+    - ${HOME}/fastjet-install/bin/fastjet-config --cxxflags --libs
+    - ${HOME}/fastjet-install/bin/fastjet-config --pythonpath
+    - ${HOME}/fastjet-install/bin/fastjet-config --list-plugins
+    - ${HOME}/fastjet-install/bin/fastjet-config --configstag    

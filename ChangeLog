@@ -1,4 +1,16 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+
+2025-05-01 Thu  <gavin.salam@physics.ox.ac.uk>
+
+	* CMakeLists.txt:
+	added a range of CMake versions that are intended to work
+	(for now 3.7.0..3.27.0) rather than just a minimum. Done
+	in response to warning that there might soon be loss of support
+	on some systems for versions < 3.10
+
+	* .gitlab-ci.yml:
+	started work on adding MacOS to the CI tests	
+
 2025-04-23  Gavin Salam 
 
 	* INSTALL-CMake.md:

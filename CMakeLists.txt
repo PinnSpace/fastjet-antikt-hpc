@@ -52,7 +52,7 @@
 #   - [x] are we happy with Python arrangement (needing swig) -> Yes
 # - [ ] make sure out-of-source autotools build is (still?) working
 
-cmake_minimum_required(VERSION 3.7.0)
+cmake_minimum_required(VERSION 3.7.0..3.27.0)
 include(CMakePrintHelpers)
 
 # set the project name
