@@ -91,7 +91,7 @@ build_and_test_macos_cmake:
     - ${HOME}/fastjet-install/bin/fastjet-config --cxxflags --libs
     - ${HOME}/fastjet-install/bin/fastjet-config --pythonpath
     - ${HOME}/fastjet-install/bin/fastjet-config --list-plugins
-    - ${HOME}/fastjet-install/bin/fastjet-config --configs 
+    - ${HOME}/fastjet-install/bin/fastjet-config --config
 
     # next run some basic tests of the clustering
     - git clone https://gitlab.com/fastjet/fastjet-validation/data.git
