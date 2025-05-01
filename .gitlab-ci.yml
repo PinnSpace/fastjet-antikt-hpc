@@ -70,6 +70,8 @@ build_and_test_cmake:
   image: macos-15-xcode-16
   before_script:
     - echo "started by ${GITLAB_USER_NAME} / @${GITLAB_USER_LOGIN}"
+  variables:
+    HOMEBREW_NO_AUTO_UPDATE: 1
 
 build_and_test_macos_cmake:
   extends: .macos_saas_runners
