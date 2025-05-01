@@ -41,7 +41,7 @@ build_and_test_autoconf:
 
 # a more extensiveCMake test with all plugins and python 
 build_and_test_cmake:
-  extends: .linux_gcc
+  extends: .linux_gcc_runner
   stage: build
   before_script:
     - apt update && apt install -y cmake python3 python3-dev swig
