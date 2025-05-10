@@ -5,6 +5,7 @@
 #    -mail        sends mail to all authors, otherwise output goes to screen
 #    -mailgavin   sends mail to just gavin
 #    -mailgregory sends mail to just gregory
+#    -mailmatteo  sends mail to just matteo
 #    -verbose     output goes to screen even if we also ask for mail
 #    -only index  runs only the setup corresponding to the index that's 
 #                 requested (can also take a comma-separated list of indices)
@@ -577,7 +578,7 @@ sub build_and_check($$$$) {
 
     #--- run make -------------------
     &message("* running make\n");
-    $make=`make -j2 2>&1`;
+    $make=`make -j 2>&1`;
     # be careful about how we check for errors in case we trigger
     # intel warnings
     if ($make =~ /^[Ee]rror[: ]/ || $make =~ / [Ee]rror[: ]/ || $?) {
