@@ -172,6 +172,7 @@ while ($arg = shift @ARGV) {
   if    ($arg eq "-mail")      {$mail = 1;}
   elsif ($arg eq "-mailgavin") {$mail = 1; $mailAddr='salam@lpthe.jussieu.fr';}
   elsif ($arg eq "-mailgregory"){$mail = 1; $mailAddr='soyez@lpthe.jussieu.fr';}
+  elsif ($arg eq "-mailmatteo"){$mail = 1; $mailAddr='cacciari@lpthe.jussieu.fr';}
   elsif ($arg eq "-verbose")   {$verbose = 1;}
   elsif ($arg eq "-only")      {
     $only = shift @ARGV;
