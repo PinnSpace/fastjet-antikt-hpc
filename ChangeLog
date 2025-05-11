@@ -6,6 +6,7 @@
         - v4.1 moved to v4.14.3 (last v4) and to 10 events
         - added setup for v5.6.2 (installation from package manager, 1000 events)
         - added setup for v6.0.1 (local individual installation, 10 events)
+        removed tests of compilers that fail on anubis
 
 2025-03-29 Sat  <gavin.salam@physics.ox.ac.uk>
 
