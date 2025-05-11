@@ -71,7 +71,8 @@ $mailAddr='salam@lpthe.jussieu.fr cacciari@lpthe.jussieu.fr soyez@lpthe.jussieu.
 #$CGAL_DIR='/ada3/anciens/soyez/jets/utils/CGAL-3.6.1_gcc46_install';
 #$CGAL_DIR='/ada3/anciens/soyez/jets/utils/CGAL-3.8_gcc46_install';
 # GPS: updated this 2013-04-27 to point to new build by Matteo
-$CGAL_DIR='/ada1/lpthe/cacciari/lib/CGAL-4.1';
+#$CGAL_DIR='/ada1/lpthe/cacciari/lib/CGAL-4.1';
+$CGAL_DIR='/ada1/lpthe/cacciari/lib/CGAL-4.14.3';
 #$CGAL_DIR='/ada2/visit/soyez/work/HEP-software/install/CGAL-4.11';
 
 @setups = ();
@@ -92,7 +93,7 @@ $CGAL_DIR='/ada1/lpthe/cacciari/lib/CGAL-4.1';
 
 # basic checks without and with CGAL (by default all 64 bit)
 push @setups, ["","", "", 10, ""]; # out of the box
-push @setups, ["","--enable-allcxxplugins --enable-cgal --disable-cgal-header-only --with-cgaldir=".$CGAL_DIR, "", 1000, ""]; # with CGAL & all plugins
+push @setups, ["","--enable-allcxxplugins --enable-cgal --disable-cgal-header-only --with-cgaldir=".$CGAL_DIR, "", 10, ""]; # with CGAL & all plugins
 
 # checks of the library system variants (shared/static/monolithic)
 push @setups, ["","--enable-allplugins --disable-shared", "", 10, ""]; # with static libs, and pxcone
@@ -155,6 +156,13 @@ push @setups, ["","--disable-static --enable-thread-safety CXX=/ada1/lpthe/cacci
 #push @setups, ["osiris","--enable-allcxxplugins", "", 10, ""]; # out of the box + all plugins on osiris (SLC6.3, gcc 4.4.6, 64 bit)
 #push @setups, ["orphee","--enable-allcxxplugins", "", 10, ""]; # out of the box + all plugins on orphee (FC17, gcc 4.7.0, 64 bit)
 #push @setups, ["tycho","--enable-allcxxplugins", "", 1000, ""]; # tycho: standard SCL6 machine, 64 bits, gcc 4.4.7 [2013-05-01: no longer needed since tycho is identical to others]
+
+# MC 2025-05-11 Added checks with headers-only CGAL v5 and v6
+push @setups, ["","--enable-allcxxplugins --enable-cgal", "", 1000, ""]; # with CGAL & all plugins package manager installation of CGAL (v5.6.2 on 2025-05-11)
+# NB the following line relies on GMP and MPFR to be findable in standard locations. They are provided by the CGAL installation 
+# via a  package manager.
+# If they are not in a standard location, one needs to also point to them explicitly with --with-cgal-gmpdir and  --with-cgal-mpfrdir
+push @setups, ["","--enable-allcxxplugins --enable-cgal --with-cgaldir=/ada4/lpthe/cacciari/lib/CGAL-6.0.1", "", 10, ""]; # personal installation of CGAL
 
 
 # process command-line
