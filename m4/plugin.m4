@@ -46,7 +46,7 @@ AC_DEFUN([ACX_CHECK_ALLPLUGINS],
 [
     AC_MSG_CHECKING([whether to build all plugins])
     AC_ARG_ENABLE(allplugins,
-        [  --enable-allplugins     enables all the FastJet plugins (default=no)],
+        [  --enable-allplugins     enables all the FastJet plugins [[default=no]]],
        	[ENABLE_ALLPLUGINS="$enableval"],
        	[ENABLE_ALLPLUGINS="not set"])
     if test "x$ENABLE_ALLPLUGINS" = "xyes" ; then
@@ -97,7 +97,7 @@ AC_DEFUN([ACX_CHECK_ALLCXXPLUGINS],
 [
     AC_MSG_CHECKING([whether to build all CXX plugins])
     AC_ARG_ENABLE(allcxxplugins,
-    	[  --enable-allcxxplugins  enables all the CXX FastJet plugins (default=no)],
+    	[  --enable-allcxxplugins  enables all the CXX FastJet plugins [[default=no]]],
     	[ENABLE_ALLCXXPLUGINS="$enableval"],
     	[ENABLE_ALLCXXPLUGINS="not set"])
     if test "x$ENABLE_ALLCXXPLUGINS" = "xyes" ; then

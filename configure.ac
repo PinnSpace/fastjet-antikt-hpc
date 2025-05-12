@@ -116,7 +116,7 @@ dnl-------------------------------------------------------------------
 dnl if the debug flag is set, build with -g
 dnl default is "yes"
 AC_ARG_ENABLE(debug,
-	[  --enable-debug          Turn on debug compiler information [default=yes]],
+	[  --enable-debug          Turn on debug compiler information [[default=yes]]],
 	[ENABLE_DEBUG_FLAG="$enableval"],
 	[ENABLE_DEBUG_FLAG="yes"])
 if test "$ENABLE_DEBUG_FLAG" = "yes" ; then
@@ -141,7 +141,7 @@ fi
 
 dnl check if one wants a high level of warnings
 AC_ARG_ENABLE(extra-warnings,
-	[  --enable-extra-warnings Turn on additional compiler warnings [default=no]],
+	[  --enable-extra-warnings Turn on additional compiler warnings [[default=no]]],
 	[ENABLE_EXTRA_WARNINGS_FLAG="$enableval"],
 	[ENABLE_EXTRA_WARNINGS_FLAG="no"])
 if test "$ENABLE_EXTRA_WARNINGS_FLAG" = "yes" ; then
@@ -157,7 +157,7 @@ dnl This requires the --disable-auto-ptr option
 dnl which is currently not the default but will become in a future
 dnl release (or might disappear altogether)
 AC_ARG_ENABLE(auto-ptr,
-	[  --enable-auto-ptr  compile the deprecated parts of the interface using auto-ptr [default=no]],
+	[  --enable-auto-ptr  compile the deprecated parts of the interface using auto-ptr [[default=no]]],
 	[ENABLE_AUTO_PTR_INTERFACE="$enableval"],
 	[ENABLE_AUTO_PTR_INTERFACE="no"])
 if test "$ENABLE_AUTO_PTR_INTERFACE" = "yes" ; then
@@ -168,7 +168,7 @@ dnl check if one wants to enable c++11 features (required e.g. for thread-safety
 dnl
 dnl This defines a FASTJET_HAVE_CXX11_FEATURES in fastjet/config.h
 AC_ARG_ENABLE(limited-thread-safety,
-	[  --enable-limited-thread-safety   Turn on basic thread-safety features (requires C++11)  [default=no]],
+	[  --enable-limited-thread-safety   Turn on basic thread-safety features (requires C++11)  [[default=no]]],
 	[ENABLE_LIMITED_THREAD_SAFETY_FLAG="$enableval"],
 	[ENABLE_LIMITED_THREAD_SAFETY_FLAG="no"])
 if test "$ENABLE_LIMITED_THREAD_SAFETY_FLAG" = "yes" ; then
@@ -193,7 +193,7 @@ if test "$ENABLE_LIMITED_THREAD_SAFETY_FLAG" = "yes" ; then
 fi
 
 AC_ARG_ENABLE(thread-safety,
-	[  --enable-thread-safety           Turn on thread-safety features (requires C++11)  [default=no]],
+	[  --enable-thread-safety           Turn on thread-safety features (requires C++11)  [[default=no]]],
 	[ENABLE_THREAD_SAFETY_FLAG="$enableval"],
 	[ENABLE_THREAD_SAFETY_FLAG="no"])
 if test "$ENABLE_THREAD_SAFETY_FLAG" = "yes" ; then
@@ -343,7 +343,7 @@ dnl default value is "no"
 dnl Note that CGAL compilation flags are considered as required
 dnl so we do store them in "AM_CXXFLAGS"
 AC_ARG_ENABLE(cgal,
-       [  --enable-cgal           enables link with the CGAL library [default=no]],
+       [  --enable-cgal           enables link with the CGAL library [[default=no]]],
        [ENABLE_CGAL_FLAG="$enableval"],
        [ENABLE_CGAL_FLAG="no"])
 dnl if asked for, check if the CGAL library can be used
@@ -393,7 +393,7 @@ dnl only do it if we have execinfo!
 if test "x${ac_cv_header_execinfo_h}" = "xyes" ; then
     dnl check if demangling is enabled
     AC_ARG_ENABLE(demangling,
-        [  --enable-demangling     enables demangling in backtrace (if supported) [default=no]],
+        [  --enable-demangling     enables demangling in backtrace (if supported) [[default=no]]],
         [enable_demangling_flag="$enableval"],
         [enable_demangling_flag="no"])
 
@@ -436,7 +436,7 @@ LIST_ALL_PLUGINS=""
 
 dnl allow to build all plugins in the same lib
 AC_ARG_ENABLE(monolithic,
-[  --enable-monolithic  Build all the (compiled) plugins in a single lib [default=yes]],
+[  --enable-monolithic  Build all the (compiled) plugins in a single lib [[default=yes]]],
 [case "${enableval}" in
   yes) monolithic=yes ;;
   no)  monolithic=no ;;
@@ -620,7 +620,7 @@ dnl python interface
 dnl-------------------------------------------------------------------
 AC_MSG_CHECKING([whether to build the python interface])
 AC_ARG_ENABLE(pyext,
-	[  --enable-pyext          Enable the python interface [default=no]],
+	[  --enable-pyext          Enable the python interface [[default=no]]],
 	[ENABLE_PYEXT_FLAG="$enableval"],
 	[ENABLE_PYEXT_FLAG="no"])
 AC_MSG_RESULT(${ENABLE_PYEXT_FLAG})
@@ -649,7 +649,7 @@ if test "$ENABLE_PYEXT_FLAG" = "yes" ; then
     # option to run swig automatically
     AC_MSG_CHECKING([whether to run swig])
     AC_ARG_ENABLE(swig,
-                  [  --enable-swig          Runs swig to update the python interface [default=no]],
+                  [  --enable-swig          Runs swig to update the python interface [[default=no]]],
                   [ENABLE_SWIG_FLAG="$enableval"],
                   [ENABLE_SWIG_FLAG="no"])
     AC_MSG_RESULT(${ENABLE_SWIG_FLAG})

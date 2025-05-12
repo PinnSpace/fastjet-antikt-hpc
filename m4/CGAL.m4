@@ -30,7 +30,7 @@ AC_ARG_WITH(cgal_mpfrdir,
 
 dnl allows one to say that the CGAL build is header-only
 AC_ARG_ENABLE(cgal-header-only,
-              [  --enable-cgal-header-only  enable build with header-only install of CGAL, as appropriate for CGAL v5 or later; only relevant if --enable-cgal is on [default=yes]],
+              [  --enable-cgal-header-only  enables builds with header-only installs of CGAL (v5 or later). Since it defaults to 'yes', only --disable-cgal-header-only is relevant (CGAL v4 or earlier) if --enable-cgal is used. [[default=yes]]],
               [ENABLE_CGAL_HEADER_ONLY_FLAG="$enableval"],
               [ENABLE_CGAL_HEADER_ONLY_FLAG="yes"])
 
