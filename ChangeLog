@@ -2,6 +2,10 @@
 
 2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
         * regression-tests/nightly-check.pl:
+        added gcc 12.2 and 15.1 to the tests
+
+2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
+        * regression-tests/nightly-check.pl:
         updated the CGAL tests: 
         - v4.1 moved to v4.14.3 (last v4) and to 10 events
         - added setup for v5.6.2 (installation from package manager, 1000 events)
