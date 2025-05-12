@@ -1,4 +1,14 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
+
+        * INSTALL
+        * configure.ac
+        * m4/CGAL.m4
+        * m4/plugin.m4
+        * doc/fastjet-doc.tex
+        reworded comments to better reflect the working of --enable-cgal-header-only,
+        and tidied up output of default values of configure options
+
 2025-05-12  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
 
 	* NEWS:
