@@ -1,4 +1,9 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-05-12  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
+
+	* NEWS:
+	first draft for 3.4.4 release
+
 2025-03-29 Sat  <gavin.salam@physics.ox.ac.uk>
 
 	* include/fastjet/internal/ClusterSequence_N2.icc:
