@@ -1,4 +1,10 @@
+
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-05-14  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
+
+	* NEWS:
+	update for latest D0RunIICone fix
+	
 2025-05-14  Alexander Puck Neuwirth (reviewed by Gavin)
 
 	* plugins/D0RunIICone/D0RunIIcone/hh/energycluster/ProtoJet.hpp: 

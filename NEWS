@@ -7,11 +7,14 @@ Summary of changes from v3.4.3 -> v3.4.4: 2025-05-XX
 
 Bug fixes:
 
-* fix of compilation error in D0RunIICone/ProtoJet.hpp
-  (thanks to Andre Sailer and others for reporting)
+* fix of compilation errors in D0RunIICone that emerged
+  with recent compilers (thanks to Andre Sailer,
+  Alexander Puck Neuwirth and others for reporting and providing
+  fixes)
 
 * autotools build system: small fixes to make tests more
-  independent of the shell being used.
+  independent of the shell being used (thanks to Eli Schwartz
+  for reporting & providing fixes)
 
 * autotools build system: --enable-cgal-header-only now
   defaults to yes, as appropriate with modern CGAL versions
