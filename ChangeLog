@@ -1,4 +1,9 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-05-14  Alexander Puck Neuwirth (reviewed by Gavin)
+
+	* plugins/D0RunIICone/D0RunIIcone/hh/energycluster/ProtoJet.hpp: 
+	fixed another _Et -> _pT, issue #4, MR !17
+
 2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
 
         * INSTALL
