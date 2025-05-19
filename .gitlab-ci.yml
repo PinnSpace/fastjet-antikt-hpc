@@ -39,7 +39,7 @@ build_and_test_autoconf:
     - git clone https://gitlab.com/fastjet/fastjet-validation/data.git
     - ./regression-tests/test-all-algs.pl -datadir data -nev 100
 
-# a more extensiveCMake test with all plugins and python 
+# a more extensive CMake test with all plugins and python 
 build_and_test_cmake:
   extends: .linux_gcc_runner
   stage: build
@@ -70,6 +70,34 @@ build_and_test_cmake:
     - python3 -c "import fastjet; print(fastjet)"
     - python3 -c "import fastjet as fj; jetdef=fj.JetDefinition(fj.antikt_algorithm, 0.4); jets=jetdef([fj.PtYPhiM(100.0, 0.1, 0.1),fj.PtYPhiM(100.0, 0.2, 0.2)]); print(jets[0])"
 
+# check cmake from a distribution
+dist_build_and_test_cmake:
+  extends: .linux_gcc_runner
+  stage: build
+  before_script:
+    - apt update && apt install -y cmake python3 python3-dev swig
+  script:
+    # first get the tarball
+    - NOCONFIGURE=true ./autogen.sh
+    # and runs configure with the given flags
+    # NB: CGAL has problems as of 2024
+    #- ./configure --enable-allcxxplugins --enable-cgal
+    - ./configure --enable-allcxxplugins --enable-pyext --enable-swig
+    - make dist
+
+    # then unpack and build it
+    - tar -xzf fastjet-3*.tar.gz
+    - cd fastjet-3*
+    - cmake -DCMAKE_INSTALL_PREFIX=${HOME}/fastjet-install -DPython_EXECUTABLE=$(which python3) -DFASTJET_ENABLE_PYTHON=ON -DFASTJET_ENABLE_ALLPLUGINS=ON -S . -B build
+    - cmake -LH build
+    - cmake --build build --clean-first --parallel=6
+    - ctest --test-dir build -V
+    - cmake --install build
+
+    # Basic python test
+    - export PYTHONPATH="$(${HOME}/fastjet-install/bin/fastjet-config --pythonpath):${PYTHONPATH}"
+    - python3 -c "import fastjet; print(fastjet)"
+    - python3 -c "import fastjet as fj; jetdef=fj.JetDefinition(fj.antikt_algorithm, 0.4); jets=jetdef([fj.PtYPhiM(100.0, 0.1, 0.1),fj.PtYPhiM(100.0, 0.2, 0.2)]); print(jets[0])"
 
 
 build_and_test_macos_cmake:
