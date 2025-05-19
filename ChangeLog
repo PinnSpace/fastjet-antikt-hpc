@@ -1,10 +1,11 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
-2025-05-19 Gavin Salam  <gavin.salam@physics.ox.ac.uk>:
+2025-05-19 Gavin Salam  <gavin.salam@physics.ox.ac.uk> + Gregory
 
 	* plugins/SISCone/siscone:
-	updated SISCone to 3.1.0-devel
+	updated SISCone to 3.1.0, with CMake support (thanks to Lindsey Gray for 
+	contributions) and autotools fixes.
 
 2025-05-14  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
 
