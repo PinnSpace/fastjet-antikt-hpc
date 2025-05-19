@@ -58,6 +58,7 @@
 #include "fastjet/TrackJetPlugin.hh"
 
 // other stuff
+#include <algorithm>
 #include <list>
 #include <memory>
 #include <cmath>

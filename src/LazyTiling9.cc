@@ -32,6 +32,7 @@
 #include <iomanip>
 #include <limits>
 #include <cmath>
+#include <algorithm>
 #include "fastjet/internal/LazyTiling9.hh"
 #include "fastjet/internal/TilingExtent.hh"
 using namespace std;

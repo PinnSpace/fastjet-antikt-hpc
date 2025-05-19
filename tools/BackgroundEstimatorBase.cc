@@ -29,6 +29,7 @@
 //FJENDHEADER
 
 
+#include <algorithm>
 #include "fastjet/tools/BackgroundEstimatorBase.hh"
 
 using namespace std;

@@ -31,6 +31,7 @@
 #include "fastjet/internal/LazyTiling9SeparateGhosts.hh"
 #include "fastjet/internal/TilingExtent.hh"
 #include <iomanip>
+#include <algorithm>
 using namespace std;
 
 FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
