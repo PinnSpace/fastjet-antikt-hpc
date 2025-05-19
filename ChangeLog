@@ -3,7 +3,7 @@
 2025-05-19 Gavin Salam
 
 	* .gitlab-ci.yml:
-	MacOS jobs now run only is RUN_MACOS variable is set to true. 
+	MacOS jobs now run only if RUN_MACOS variable is set to true. 
 	This can be configured in Settings > CI/CD > Variables and
 	gitlab.com/fastjet/fastjet has it set to true; but people 
 	who fork will generally not, avoiding problems where CI fails
