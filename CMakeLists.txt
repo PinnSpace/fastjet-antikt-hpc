@@ -56,9 +56,10 @@ cmake_minimum_required(VERSION 3.7.0..3.27.0)
 include(CMakePrintHelpers)
 
 # set the project name
-project(FastJet VERSION 3.5.0)
+project(FastJet VERSION 3.5.0 LANGUAGES CXX)
 # set a pre-release version if relevant, e.g. "-beta1"
 set(PROJECT_VERSION_PRERELEASE "-devel")
+include(GNUInstallDirs)
 
 #----------------------------------------------------------------------
 # version information
@@ -364,7 +365,7 @@ if (FASTJET_ENABLE_PLUGIN_SISCONE)
 endif()
 configure_file(fastjet-config.in fastjet-config)
 
-install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/fastjet-config DESTINATION bin)
+install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/fastjet-config DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 
 #--------------------------------------------------------------------------
@@ -388,12 +389,12 @@ export(EXPORT FastjetTargets
 install(EXPORT FastjetTargets
   NAMESPACE fastjet::
   FILE fastjetTargets.cmake
-  DESTINATION lib/cmake/fastjet
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
 )
 
 configure_package_config_file(${CMAKE_CURRENT_SOURCE_DIR}/Config.cmake.in
   "${CMAKE_CURRENT_BINARY_DIR}/fastjetConfig.cmake"
-  INSTALL_DESTINATION "lib/cmake/fastjet"
+  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
   NO_SET_AND_CHECK_MACRO
   NO_CHECK_REQUIRED_COMPONENTS_MACRO
   )
@@ -407,7 +408,7 @@ write_basic_package_version_file(
 install(FILES
   ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfig.cmake
   ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake
-  DESTINATION lib/cmake/fastjet
+  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
   )
 
 
