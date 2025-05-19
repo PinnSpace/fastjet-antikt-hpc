@@ -342,7 +342,7 @@ to calculate and search for minima among a much smaller set of
 distances.
 %
 This is sufficiently powerful that with the help of the external
-Computational Geometry Algorithms Library (CGAL)~\cite{CGAL}
+Computational Geometry Algorithms Library (\ttt{CGAL})~\cite{CGAL}
 (specifically, its Delaunay triangulation modules), \fastjet achieves
 expected $N\ln N$ timing for many sequential recombination algorithms.
 %
@@ -4660,24 +4660,26 @@ $N^{3/2}$ performance for anti-$k_t$ (whose sequence for jet
 clustering triggers a worst-case scenario for the underlying
 computational geometry methods.)
 %
-CGAL can be enabled with the \verb|--enable-cgal| at the
+\ttt{CGAL} can be enabled with the \verb|--enable-cgal| option at the
 \ttt{configure} stage.\footnote{Since version 4.9, \ttt{CGAL} can
   be used as a header-only library (this is the default from version
-  5.0 of \ttt{CGAL}). In this case, \fastjet requires an installed
-  version of CGAL as well as the \ttt{--enable-cgal-header-only}
-  configure argument, see e.g.\ \href{https://doc.cgal.org/latest/Manual/usage.html\#section_headeronly}{section 4} of the \ttt{CGAL} manual.}
+  5.0 of \ttt{CGAL}),
+%In this case, \fastjet requires an installed version of CGAL.
+%as well as the \ttt{--enable-cgal-header-only}
+%configure argument, 
+see e.g.\ \href{https://doc.cgal.org/latest/Manual/usage.html\#section_headeronly}{section 4} of the \ttt{CGAL} manual.}
 %
 \ttt{CGAL} may be obtained in source form from
-\url{http://www.cgal.org/} and is also available in binary form for
+\url{http://www.cgal.org/} and is also available from package managers for
 many common Linux distributions.
 %
-For CGAL versions 3.4 and higher, the user can specify
-\verb|--with-cgaldir=...| if the CGAL files are not installed in a
+For \ttt{CGAL} versions 3.4 and higher, the user can specify
+\verb|--with-cgaldir=...| if the \ttt{CGAL} files are not installed in a
 standard location.\footnote{For events with near degeneracies in their
   Delaunay triangulation, issues have been found with versions 3.7 and
-  3.8 of CGAL. We recommend the use of earlier or later versions.}
+  3.8 of \ttt{CGAL}. We recommend the use of earlier or later versions.}
 
-The \ttt{NlnNCam} strategy does not require CGAL, since it is based on
+The \ttt{NlnNCam} strategy does not require \ttt{CGAL}, since it is based on
 a considerably simpler computational-geometry structure~\cite{Chan}.
 
 \subsection{With CMake}
@@ -4924,7 +4926,7 @@ Instead, it does \emph{not} provide:
   \item jet-area functionality
   \item background estimation
   \item access to other algorithms via plugins
-  \item interface to CGAL
+  \item interface to \ttt{CGAL}
   \item fastjet tools, e.g. filters, taggers
 \end{itemize}
 %
@@ -5129,7 +5131,7 @@ a $5\times 5$ set of tiles of size at least $R/2$.
 %
 All the lazy algorithms are new in \fastjet 3.1.
 %
-The \ttt{NlnN} strategy uses CGAL's Delaunay Triangulation
+The \ttt{NlnN} strategy uses \ttt{CGAL}'s Delaunay Triangulation
 \cite{CGAL} for the maintenance of the nearest-neighbour graph.
 %
 Note that $N \ln N$ performance is an \emph{expected} result, and

@@ -1,4 +1,47 @@
+
 ========== CHANGELOG FILE FOR FastJet =================================
+
+2025-05-19 Gavin Salam  <gavin.salam@physics.ox.ac.uk>:
+
+	* plugins/SISCone/siscone:
+	updated SISCone to 3.1.0-devel
+
+2025-05-14  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
+
+	* NEWS:
+	update for latest D0RunIICone fix
+	
+2025-05-14  Alexander Puck Neuwirth (reviewed by Gavin)
+
+	* plugins/D0RunIICone/D0RunIIcone/hh/energycluster/ProtoJet.hpp: 
+	fixed another _Et -> _pT, issue #4, MR !17
+
+2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
+
+	* INSTALL:
+	* configure.ac:
+	* m4/CGAL.m4:
+	* m4/plugin.m4:
+	* doc/fastjet-doc.tex:
+    reworded comments to better reflect the working of --enable-cgal-header-only,
+    and tidied up output of default values of configure options
+
+2025-05-12  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
+
+	* NEWS:
+	first draft for 3.4.4 release
+
+2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
+        * regression-tests/nightly-check.pl:
+        added gcc 12.2 and 15.1 to the tests
+
+2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
+        * regression-tests/nightly-check.pl:
+        updated the CGAL tests: 
+        - v4.1 moved to v4.14.3 (last v4) and to 10 events
+        - added setup for v5.6.2 (installation from package manager, 1000 events)
+        - added setup for v6.0.1 (local individual installation, 10 events)
+        removed tests of compilers that fail on anubis
 
 2025-05-01 Thu  <gavin.salam@physics.ox.ac.uk>
 
@@ -282,7 +325,8 @@
 	* plugins/D0RunIICone/ProtoJet.hpp:
 	merged in merge-request !8 from Andre Sailer in a printing routine
 	to replace output of inexistant member _Et with member _pT, 
-	which broke compilation with clang 19. (Raised also by Dmitri Konstantinov). 
+	which broke compilation with clang 19. (Raised also by
+	Dmitri Konstantinov, Paul Gessinger and Marek Schonherr). 
 
 2024-12-03 Tue  <gavin.salam@physics.ox.ac.uk>
 

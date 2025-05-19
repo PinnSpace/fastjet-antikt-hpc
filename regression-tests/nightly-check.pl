@@ -5,6 +5,7 @@
 #    -mail        sends mail to all authors, otherwise output goes to screen
 #    -mailgavin   sends mail to just gavin
 #    -mailgregory sends mail to just gregory
+#    -mailmatteo  sends mail to just matteo
 #    -verbose     output goes to screen even if we also ask for mail
 #    -only index  runs only the setup corresponding to the index that's 
 #                 requested (can also take a comma-separated list of indices)
@@ -70,7 +71,8 @@ $mailAddr='salam@lpthe.jussieu.fr cacciari@lpthe.jussieu.fr soyez@lpthe.jussieu.
 #$CGAL_DIR='/ada3/anciens/soyez/jets/utils/CGAL-3.6.1_gcc46_install';
 #$CGAL_DIR='/ada3/anciens/soyez/jets/utils/CGAL-3.8_gcc46_install';
 # GPS: updated this 2013-04-27 to point to new build by Matteo
-$CGAL_DIR='/ada1/lpthe/cacciari/lib/CGAL-4.1';
+#$CGAL_DIR='/ada1/lpthe/cacciari/lib/CGAL-4.1';
+$CGAL_DIR='/ada1/lpthe/cacciari/lib/CGAL-4.14.3';
 #$CGAL_DIR='/ada2/visit/soyez/work/HEP-software/install/CGAL-4.11';
 
 @setups = ();
@@ -91,7 +93,7 @@ $CGAL_DIR='/ada1/lpthe/cacciari/lib/CGAL-4.1';
 
 # basic checks without and with CGAL (by default all 64 bit)
 push @setups, ["","", "", 10, ""]; # out of the box
-push @setups, ["","--enable-allcxxplugins --enable-cgal --disable-cgal-header-only --with-cgaldir=".$CGAL_DIR, "", 1000, ""]; # with CGAL & all plugins
+push @setups, ["","--enable-allcxxplugins --enable-cgal --disable-cgal-header-only --with-cgaldir=".$CGAL_DIR, "", 10, ""]; # with CGAL & all plugins
 
 # checks of the library system variants (shared/static/monolithic)
 push @setups, ["","--enable-allplugins --disable-shared", "", 10, ""]; # with static libs, and pxcone
@@ -102,19 +104,26 @@ push @setups, ["","--enable-allcxxplugins --enable-shared", "--shared=no", 10, "
 #push @setups, ["themis","--enable-allcxxplugins", "", 1000, ""]; # a 32 bit SLC6 machine (added 2013-05-01) (themis is out of order, MC 2015-06-15)
 #GPS2022-12-08: next line commented out because of icpc licence problems; but it is also an extremely old version of the intel compiler (v10)
 # push @setups, ["",'--enable-allcxxplugins CC=icc CXX=icpc --disable-debug', "", 1000, ""]; # with the intel compiler (v10)
-push @setups, ["",'--enable-allcxxplugins CC=/opt/intel/bin/icc CXX=/opt/intel/bin/icpc LDFLAGS=-Wl,-rpath,/opt/intel/lib/intel64  --disable-debug', ":-Wl,-rpath -Wl,/opt/intel/lib/intel64", 1000, ""]; # with the new intel compiler (v14) (only few evts)
+# MC 2025-05-11 icpc in next line failing on anubis
+#push @setups, ["",'--enable-allcxxplugins CC=/opt/intel/bin/icc CXX=/opt/intel/bin/icpc LDFLAGS=-Wl,-rpath,/opt/intel/lib/intel64  --disable-debug', ":-Wl,-rpath -Wl,/opt/intel/lib/intel64", 1000, ""]; # with the new intel compiler (v14) (only few evts)
 push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-4.6 CXX=/ada1/lpthe/cacciari/local/bin/g++-4.6", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 4.6 (only few evts)
 push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-4.7 CXX=/ada1/lpthe/cacciari/local/bin/g++-4.7", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 4.7 (only few evts)
-push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-4.8 CXX=/ada1/lpthe/cacciari/local/bin/g++-4.8", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 1000, ""]; # with gcc 4.8
-push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-4.9 CXX=/ada1/lpthe/cacciari/local/bin/g++-4.9", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 4.9 (only few evts)
-push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-5.1 CXX=/ada1/lpthe/cacciari/local/bin/g++-5.1", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 5.1 (only few evts)
-push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-5.2 CXX=/ada1/lpthe/cacciari/local/bin/g++-5.2", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 5.2 (only few evts)
-push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-5.3 CXX=/ada1/lpthe/cacciari/local/bin/g++-5.3", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 5.3 (only few evts)
+# MC 2025-05-11 gcc-4.8 in next line failing on anubis
+#push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-4.8 CXX=/ada1/lpthe/cacciari/local/bin/g++-4.8", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 1000, ""]; # with gcc 4.8
+# MC 2025-05-11 gcc-4.9 in next line failing on anubis
+#push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-4.9 CXX=/ada1/lpthe/cacciari/local/bin/g++-4.9", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 4.9 (only few evts)
+# MC 2025-05-11 gcc-5.1 in next line failing on anubis
+#push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-5.1 CXX=/ada1/lpthe/cacciari/local/bin/g++-5.1", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 5.1 (only few evts)
+# MC 2025-05-11 gcc-5.2 in next line failing on anubis
+#push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-5.2 CXX=/ada1/lpthe/cacciari/local/bin/g++-5.2", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 5.2 (only few evts)
+# MC 2025-05-11 gcc-5.3 in next line failing on anubis
+#push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-5.3 CXX=/ada1/lpthe/cacciari/local/bin/g++-5.3", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 5.3 (only few evts)
 push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-5.3 CXX=/ada1/lpthe/cacciari/local/bin/g++-5.3 CXXFLAGS=\"-O2 -Wall -std=c++11\"", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 5.3 and c++11 (only few evts)
 push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-5.3 CXX=/ada1/lpthe/cacciari/local/bin/g++-5.3 CXXFLAGS=\"-O2 -Wall -std=c++14\"", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 5.3 and c++14 (only few evts)
 push @setups, ["","--enable-allcxxplugins CC=/ada1/lpthe/cacciari/local/bin/gcc-6.1 CXX=/ada1/lpthe/cacciari/local/bin/g++-6.1 CXXFLAGS=\"-O2 -Wall\"", ":-Wl,-rpath -Wl,/ada1/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 6.1 (automatically c++14) (only few evts)
-
 push @setups, ["","--enable-allcxxplugins CC=/ada4/lpthe/cacciari/local/bin/gcc-10.2 CXX=/ada4/lpthe/cacciari/local/bin/g++-10.2 CXXFLAGS=\"-O2 -Wall\"", ":-Wl,-rpath -Wl,/ada4/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 10.2 (automatically c++??) (only few evts)
+push @setups, ["","--enable-allcxxplugins CC=/ada4/lpthe/cacciari/local/gcc-12.2/bin/gcc-12.2 CXX=/ada4/lpthe/cacciari/local/gcc-12.2/bin/g++-12.2 CXXFLAGS=\"-O2 -Wall\"", ":-Wl,-rpath -Wl,/ada4/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 12.2 (only few evts)
+push @setups, ["","--enable-allcxxplugins CC=/ada4/lpthe/cacciari/local/bin/gcc-15.1 CXX=/ada4/lpthe/cacciari/local/bin/g++-15.1 CXXFLAGS=\"-O2 -Wall\"", ":-Wl,-rpath -Wl,/ada4/lpthe/cacciari/local/lib64", 10, ""]; # with gcc 15.1 (only few evts)
 
 # temporary disabled because zetes is down, MC 31/8/2013
 #push @setups, ["zetes","--enable-allcxxplugins", "", 10, ""]; # out of the box + all plugins on zetes (SLC4, gcc 3.4.6, 64 bit)
@@ -155,6 +164,13 @@ push @setups, ["","--disable-static --enable-thread-safety CXX=/ada1/lpthe/cacci
 #push @setups, ["orphee","--enable-allcxxplugins", "", 10, ""]; # out of the box + all plugins on orphee (FC17, gcc 4.7.0, 64 bit)
 #push @setups, ["tycho","--enable-allcxxplugins", "", 1000, ""]; # tycho: standard SCL6 machine, 64 bits, gcc 4.4.7 [2013-05-01: no longer needed since tycho is identical to others]
 
+# MC 2025-05-11 Added checks with headers-only CGAL v5 and v6
+push @setups, ["","--enable-allcxxplugins --enable-cgal", "", 1000, ""]; # with CGAL & all plugins package manager installation of CGAL (v5.6.2 on 2025-05-11)
+# NB the following line relies on GMP and MPFR to be findable in standard locations. They are provided by the CGAL installation 
+# via a  package manager.
+# If they are not in a standard location, one needs to also point to them explicitly with --with-cgal-gmpdir and  --with-cgal-mpfrdir
+push @setups, ["","--enable-allcxxplugins --enable-cgal --with-cgaldir=/ada4/lpthe/cacciari/lib/CGAL-6.0.1", "", 10, ""]; # personal installation of CGAL
+
 
 # process command-line
 $mail=0;
@@ -171,6 +187,7 @@ while ($arg = shift @ARGV) {
   if    ($arg eq "-mail")      {$mail = 1;}
   elsif ($arg eq "-mailgavin") {$mail = 1; $mailAddr='salam@lpthe.jussieu.fr';}
   elsif ($arg eq "-mailgregory"){$mail = 1; $mailAddr='soyez@lpthe.jussieu.fr';}
+  elsif ($arg eq "-mailmatteo"){$mail = 1; $mailAddr='cacciari@lpthe.jussieu.fr';}
   elsif ($arg eq "-verbose")   {$verbose = 1;}
   elsif ($arg eq "-only")      {
     $only = shift @ARGV;
@@ -577,7 +594,7 @@ sub build_and_check($$$$) {
 
     #--- run make -------------------
     &message("* running make\n");
-    $make=`make -j2 2>&1`;
+    $make=`make -j 2>&1`;
     # be careful about how we check for errors in case we trigger
     # intel warnings
     if ($make =~ /^[Ee]rror[: ]/ || $make =~ / [Ee]rror[: ]/ || $?) {

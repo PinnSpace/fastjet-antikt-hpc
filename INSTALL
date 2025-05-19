@@ -42,6 +42,20 @@ Some useful ones include:
                     For CGAL >= 3.4 tells it where to look for CGAL, if
                     it's not in a standard place.
 
+   --with-cgal-boostdir=dir
+   --with-cgal-gmpdir=dir
+   --with-cgal-mpfrdir=dir
+                    specifies user-defined locations for CGAL
+                    dependencies (Boost, GMP and MPFR)
+
+   --enable-cgal-header-only  (default=yes)
+                    specifies that one is working with a header-only
+                    version of CGAL. Since it defaults to 'yes', using 
+                    --enable-cgal is sufficient with CGAL v5 or later.
+                    Use --disable-cgal-header-only with CGAL v4 or earlier.
+                    This will hopefully be auto-detected in a future
+                    version of FastJet.
+   
    --with-cgalmakefile=makefile
                     For CGAL <= 3.3.x specify location of CGAL
                     Makefile (which contains info on correct
@@ -51,19 +65,6 @@ Some useful ones include:
                     Makefile. If this is absent too, the default
                     location (/usr/share/cgal/cgal.mk) is used.
 
-   --with-cgal-boostdir=dir
-   --with-cgal-gmpdir=dir
-   --with-cgal-mpfrdir=dir
-                    specifies user-defined locations for CGAL
-                    dependencies (Boost, GMP and MPFR)
-
-   --enable-cgal-header-only
-                    specified that one is working with a header-only
-                    version of CGAL. Use this (instead of
-                    --enable-cgal) if you have CGAL v5.
-                    This will hopefully be auto-detected in a future
-                    version of FastJet. 
-   
    --enable-allcxxplugins    (default=no)
                     enable all C++ plugins, but not the Fortran ones
 
