@@ -94,5 +94,5 @@ if (FASTJET_ENABLE_PLUGIN_SISCONE)
    target_link_libraries(fastjetplugins PUBLIC siscone::siscone siscone::siscone_spherical)
 endif()
 
-install(TARGETS fastjetplugins EXPORT FastjetTargets DESTINATION lib)
+install(TARGETS fastjetplugins EXPORT FastjetTargets DESTINATION ${CMAKE_INSTALL_LIBDIR})
 

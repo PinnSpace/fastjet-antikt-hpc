@@ -35,4 +35,4 @@ else()
   set_target_properties(fastjettools PROPERTIES INSTALL_RPATH "$ORIGIN")
 endif()
 
-install(TARGETS fastjettools EXPORT FastjetTargets DESTINATION lib)
+install(TARGETS fastjettools EXPORT FastjetTargets DESTINATION ${CMAKE_INSTALL_LIBDIR})

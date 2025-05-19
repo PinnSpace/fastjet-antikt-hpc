@@ -60,4 +60,4 @@ target_include_directories(fastjet
 
 add_library(fastjet::fastjet ALIAS fastjet)
 
-install(TARGETS fastjet EXPORT FastjetTargets DESTINATION lib)
+install(TARGETS fastjet EXPORT FastjetTargets DESTINATION ${CMAKE_INSTALL_LIBDIR})
