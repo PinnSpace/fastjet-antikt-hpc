@@ -1,5 +1,14 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-05-19 Gavin Salam
+
+	* .gitlab-ci.yml:
+	MacOS jobs now run only is RUN_MACOS variable is set to true. 
+	This can be configured in Settings > CI/CD > Variables and
+	gitlab.com/fastjet/fastjet has it set to true; but people 
+	who fork will generally not, avoiding problems where CI fails
+	because they don't have access to MacOS runners. If they want
+	to test on MacOS, they can set the variable in their fork.
 
 2025-05-19 Gavin Salam  <gavin.salam@physics.ox.ac.uk> + Gregory
 
