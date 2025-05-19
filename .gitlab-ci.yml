@@ -87,7 +87,7 @@ dist_build_and_test_cmake:
 
     # then unpack and build it
     - tar -xzf fastjet-3*.tar.gz
-    - cd fastjet-3*
+    - cd fastjet-3*/
     - cmake -DCMAKE_INSTALL_PREFIX=${HOME}/fastjet-install -DPython_EXECUTABLE=$(which python3) -DFASTJET_ENABLE_PYTHON=ON -DFASTJET_ENABLE_ALLPLUGINS=ON -S . -B build
     - cmake -LH build
     - cmake --build build --clean-first --parallel=6
