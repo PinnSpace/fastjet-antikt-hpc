@@ -10,6 +10,11 @@
     - saas-macos-medium-m1
   #image: macos-15-xcode-16
   #before_script:
+  only:
+    # forks sometimes have trouble running the MacOS jobs, so enable
+    # them only for the main repo
+    variables:
+      - $CI_PROJECT_PATH =~ /^fastjet\/fastjet\//      
   variables:
     HOMEBREW_NO_AUTO_UPDATE: 1
   #rules:
