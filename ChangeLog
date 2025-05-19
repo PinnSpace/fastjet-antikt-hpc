@@ -1,7 +1,7 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
-2025-05-19 Andrii Verbyitskyi
+2025-05-19 Andrii Verbytskyi
 
 	* plugins/TrackJet/TrackJetPlugin.cc    :
 	* src/LazyTiling25.cc                   :
