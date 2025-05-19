@@ -1,6 +1,18 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-19 Andrii Verbyitskyi
+
+	* plugins/TrackJet/TrackJetPlugin.cc    :
+	* src/LazyTiling25.cc                   :
+	* src/LazyTiling9.cc                    :
+	* src/LazyTiling9Alt.cc                 :
+	* src/LazyTiling9SeparateGhosts.cc      :
+	* tools/BackgroundEstimatorBase.cc      :
+	* tools/GridMedianBackgroundEstimator.cc:
+	inclusion of <algorithm> for files that use std::sort. 
+	MR!19, reviewed by Gavin
+
 2025-05-19 Gavin Salam  <gavin.salam@physics.ox.ac.uk> + Gregory
 
 	* plugins/SISCone/siscone:

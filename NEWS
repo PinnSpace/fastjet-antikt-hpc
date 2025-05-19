@@ -21,6 +21,10 @@ Bug fixes:
   (Modern CGAL versions can be be enabled with just
   `--enable-cgal`)
 
+* fix of missing <algorithm> header in some files using std::sort.
+  Does not affect build on gnu/clang compilers. Thanks to
+  Andrii Verbytskyi for submitting this.
+
 ================================================================
 Summary of changes from v3.4.2 -> v3.4.3: 2024-07-05
 ================================================================
