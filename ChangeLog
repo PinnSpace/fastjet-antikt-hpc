@@ -10,6 +10,16 @@
 	because they don't have access to MacOS runners. If they want
 	to test on MacOS, they can set the variable in their fork.
 
+2025-05-19 Andrii Verbytskyi
+
+	* CMakeLists.txt:
+	* plugins/CMakeLists.txt:
+	* pyinterface/CMakeLists.txt:
+	* src/CMakeLists.txt:
+	* tools/CMakeLists.txt:
+	merged in MR!18 from Andrii Verbytskyi, which adds use of 
+	GNUInstallDirs for more standard installation locations.
+
 2025-05-19 Gavin Salam  <gavin.salam@physics.ox.ac.uk> + Gregory
 
 	* plugins/SISCone/siscone:
