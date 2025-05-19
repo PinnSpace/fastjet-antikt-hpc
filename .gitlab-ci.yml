@@ -33,6 +33,7 @@ build_and_test_autoconf:
   extends: .linux_gcc_runner
   stage: build
   before_script:
+    - echo $RUN_MACOS
     #- apt update && apt install -y libcgal-dev
   script:
     # this line sets up autotools pieces in both FJ and SISCone
