@@ -11,9 +11,13 @@
   #image: macos-15-xcode-16
   before_script:
     - echo "started by ${GITLAB_USER_NAME} / @${GITLAB_USER_LOGIN}"
+    - echo "CI project path is $CI_PROJECT_PATH"
   variables:
     HOMEBREW_NO_AUTO_UPDATE: 1
-
+  #rules:
+  #  - if: '$RUN_MACOS == "true"'
+  #    when: always
+  #  - when: never
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive
