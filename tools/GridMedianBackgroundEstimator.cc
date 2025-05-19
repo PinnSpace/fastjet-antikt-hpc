@@ -29,6 +29,7 @@
 //FJENDHEADER
 
 
+#include <algorithm>
 #include "fastjet/tools/GridMedianBackgroundEstimator.hh"
 using namespace std;
 

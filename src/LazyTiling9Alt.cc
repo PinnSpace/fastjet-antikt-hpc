@@ -29,6 +29,7 @@
 //FJENDHEADER
 
 #include <iomanip>
+#include <algorithm>
 #include "fastjet/internal/LazyTiling9Alt.hh"
 #include "fastjet/internal/TilingExtent.hh"
 using namespace std;
