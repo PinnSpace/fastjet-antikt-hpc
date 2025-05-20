@@ -321,6 +321,7 @@ template<class BJ, class I> void NNFJN2Plain<BJ,I>::merge_jets(int iA, int iB,
         diJ[jetI-head] = compute_diJ(jetI); // update diJ...
       }
     }
+    // and check whether jetI is potentially jetB's NN
     if (dist < jetB->NN_dist) { // we need to update B
       if (jetI != jetB) {
         jetB->NN_dist = dist;

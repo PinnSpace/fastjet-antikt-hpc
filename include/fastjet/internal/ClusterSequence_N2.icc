@@ -212,6 +212,7 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
             diJ[jetI-head] = _bj_diJ(jetI); // update diJ...
           }
         }
+        // and check whether jetI is potentially jetB's NN
         if (dist < jetB->NN_dist) {
           if (jetI != jetB) {
             jetB->NN_dist = dist;
@@ -222,8 +223,9 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
       }
       diJ[jetB-head] = _bj_diJ(jetB);
     } else {
+      // case where jetB == NULL
       for (BJ * jetI = head; jetI != tail; jetI++) {
-        // see if jetI had jetA or jetB as a NN -- if so recalculate the NN
+        // see if jetI had jetA as a NN -- if so recalculate the NN
         if (jetI->NN == jetA) {
           _bj_set_NN_nocross(jetI, head, tail);
           diJ[jetI-head] = _bj_diJ(jetI); // update diJ 
@@ -264,6 +266,7 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
 #else
 #error "unknown N2 update strategy"
 #endif
+#undef FJ_N2_UPDATE_STRATEGY
   }
   
 

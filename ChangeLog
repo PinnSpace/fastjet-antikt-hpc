@@ -1,5 +1,12 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
+
+2025-05-20 Matteo & Gavin
+
+	* include/fastjet/NNFJN2Plain.hh:
+	* include/fastjet/internal/ClusterSequence_N2.icc:
+	small fixes to comments
+	
 2025-05-19 Gavin Salam
 
 	* .gitlab-ci.yml:
