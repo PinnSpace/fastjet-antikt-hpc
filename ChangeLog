@@ -10,6 +10,11 @@
 	* include/fastjet/ClusterSequence.hh:
 	replaced tabs with spaces
 
+2025-05-20 Gavin Salam
+
+	* many files:
+	updated copyright range to 2025
+
 2025-05-19 Gavin Salam
 
 	* .gitlab-ci.yml:
