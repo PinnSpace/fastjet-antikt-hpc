@@ -300,7 +300,7 @@ foreach $alg (@algs) {
           if (! (-e $depfile || -e "$depfile.gz")) {
             print "          > $depfile\n";
             if (! -e $deposit) {mkdir $deposit || die "Could not create directory $deposit";}
-            open (DEP, "> $depfile") || die "Could not open $depfile";
+            open (DEP, "> $depfile.gz") || die "Could not open $depfile";
             print DEP $res;
             close DEP;
             system("gzip -f $depfile");
