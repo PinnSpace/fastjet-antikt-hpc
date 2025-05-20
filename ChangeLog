@@ -3,6 +3,22 @@
 
 2025-05-20 Matteo & Gavin
 
+	* CMakeLists.txt:
+
+	Cleaned up compiler flag handling. We no longer set -O2 v. -O3,
+	leaving that to CMake build type (RelWithDebInfo v Release), also in
+	light of observations that on mac OS with M2Pro+clang, -O3 is 10%
+	faster for N2Plain, so our old procedure of setting O2 except for
+	Intel was not always the best. Users who need to last ounce of speed
+	are encouraged to adapt the the compiler flags themselves.
+	
+	Various other compiler options are now set in a FLAG_LIST, and the
+	compiler is tested for each one before including it. This should
+	avoid breakages with compilers other than those we use for tests.
+
+	Also added output of a single consolidated list of compiler flags
+	and removed some other redundant output.	
+
 	* include/fastjet/internal/ClusterSequence_N2.icc:
 
 	Added basic documentation of inner algorithm choice in N2Plain
@@ -91,16 +107,18 @@
 	first draft for 3.4.4 release
 
 2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
-        * regression-tests/nightly-check.pl:
-        added gcc 12.2 and 15.1 to the tests
+
+	* regression-tests/nightly-check.pl:
+    added gcc 12.2 and 15.1 to the tests
 
 2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
-        * regression-tests/nightly-check.pl:
-        updated the CGAL tests: 
-        - v4.1 moved to v4.14.3 (last v4) and to 10 events
-        - added setup for v5.6.2 (installation from package manager, 1000 events)
-        - added setup for v6.0.1 (local individual installation, 10 events)
-        removed tests of compilers that fail on anubis
+
+	* regression-tests/nightly-check.pl:
+    updated the CGAL tests: 
+    - v4.1 moved to v4.14.3 (last v4) and to 10 events
+    - added setup for v5.6.2 (installation from package manager, 1000 events)
+    - added setup for v6.0.1 (local individual installation, 10 events)
+    removed tests of compilers that fail on anubis
 
 2025-05-01 Thu  <gavin.salam@physics.ox.ac.uk>
 

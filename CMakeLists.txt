@@ -190,25 +190,18 @@ option(FASTJET_ENABLE_PYTHON "Enable building of swig-based fastjet python bindi
 
 #-------------------------------------------------------------------------
 # compile-time options
-set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -DNDEBUG")
-if (CMAKE_CXX_COMPILER_ID STREQUAL "IntelLLVM") # Intel compilers are used with -O3
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O3 -Wall -Wshadow")
-else()
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -O2 -Wall -Wshadow")
-endif()
-
-
-# check compiler support
+# add modules to help check compiler support
 include(CheckCXXCompilerFlag)
 include(CheckIncludeFileCXX)
+
+# for every flag in FLAG_LIST, we will check if the compiler supports it
+# and if so, add it to the list of compile options
 set (FLAG_LIST "")
+list(APPEND FLAG_LIST -Wall -Wshadow)
 
 
 if (FASTJET_ENABLE_DEBUG)
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -g")
-  
-  # check if the compiler supports the -Woverloaded-virtual flag
-  # if yes, add if to the compiler flags
+  list(APPEND FLAG_LIST -g)
   list(APPEND FLAG_LIST -Woverloaded-virtual)
 endif()
 
@@ -219,7 +212,8 @@ endif()
 foreach(flag  ${FLAG_LIST})
   check_cxx_compiler_flag(${flag} FLAG_SUPPORTED)
   if (FLAG_SUPPORTED)
-    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${flag}")
+    add_compile_options(${flag})  
+    #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${flag}")
     message(STATUS "Checking if the compiler supports ${flag}: supported")
   else()
     message(STATUS "Checking if the compiler supports ${flag}: not supported")
@@ -250,12 +244,16 @@ find_library(LIBM_LIBRARIES m)
 #
 # See https://doc.cgal.org/latest/Manual/devman_create_and_use_a_cmakelist.html
 if (FASTJET_ENABLE_CGAL)
-  # without this, CGAL warns about potential poor performance
-  set(CMAKE_BUILD_TYPE "Release")
+  # Note that CGAL will complain about potential performance issues if
+  # the build type is anything other than Release
   find_package(CGAL REQUIRED)
 endif()
 
-message(STATUS "CMAKE_CXX_FLAGS = ${CMAKE_CXX_FLAGS}")
+# try to output the list of compiler options for this build
+get_directory_property(EXTRA_OPTIONS COMPILE_OPTIONS)
+# use an upper case BUILD_TYPE_UPPER to deduce the build flags for this kind of build
+string(TOUPPER "${CMAKE_BUILD_TYPE}" BUILD_TYPE_UPPER)
+message(STATUS "FastJet compiler options: ${CMAKE_CXX_FLAGS} ${CMAKE_CXX_FLAGS_${BUILD_TYPE_UPPER}} ${EXTRA_OPTIONS} (add -DCMAKE_EXPORT_COMPILE_COMMANDS=ON and see output json file to be sure)")
 
 #-------------------------------------------------------------------------
 # python Support (off by default)
@@ -266,7 +264,6 @@ endif()
 set(FASTJET_PYTHON_PACKAGE_NAME "fastjet" CACHE STRING "The name of the installed fastjet python package.")
 set(FASTJET_USE_PYTHON_SITEARCH OFF CACHE BOOL "Force the usage of ${Python_SITEARCH} if CMAKE_INSTALL_PREFIX was defined.")
 set(FASTJET_CUSTOM_PYTHON_INSTALL "" CACHE STRING "Specify a custom python install path, can be absolute or relative to lib.")
-message("-- Compiling with the following C++ flags: ${CMAKE_CXX_FLAGS}")
 
 
 # Decide where we get SISCone from and run a few checks
@@ -303,7 +300,7 @@ if (FASTJET_HAVE_THREAD_SAFETY)
 endif()
 
 set(CONFIGURE_INVOCATION "[Unavailable when using CMake]")
-set(CONFIG_SUMMARY "Configuration summary:
+set(CONFIG_SUMMARY "FastJet configuration summary:
 ----------------------
   Installation directory     ${CMAKE_INSTALL_PREFIX}
   Debug flag                 ${FASTJET_ENABLE_DEBUG}
@@ -345,7 +342,7 @@ add_subdirectory(example)  # for examples (gets built after all the rest)
 
 # generate the configure file
 configure_file(config-cmake.hh.in include/fastjet/config_auto.h)
-message(STATUS "Plugins that are enabled = ${LIST_ALL_PLUGINS}")
+
 
 
 
