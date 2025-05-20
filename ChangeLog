@@ -1,6 +1,11 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-20 Gavin Salam
+
+	* many files:
+	updated copyright range to 2025
+
 2025-05-19 Andrii Verbytskyi
 
 	* plugins/TrackJet/TrackJetPlugin.cc    :
