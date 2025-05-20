@@ -6,6 +6,15 @@
 	* many files:
 	updated copyright range to 2025
 
+2025-05-20 Andrii Verbytskyi
+
+	* src/BasicRandom.cc:
+
+	MR!22: Added a missing symbol. Linux is not sensitive to missing unused
+	symbols, but on Windows the linking process fails.
+
+	Merged by Matteo & Gavin	
+
 2025-05-19 Andrii Verbytskyi
 
 	* plugins/TrackJet/TrackJetPlugin.cc    :
