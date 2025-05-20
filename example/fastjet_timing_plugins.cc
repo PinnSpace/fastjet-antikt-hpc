@@ -177,7 +177,7 @@
 ///
 ///   -cmsiterativecone   switch to the CMSIterativeCone plugin
 ///
-///   -gridjet     switch to the GridJet plugin
+///   -gridjet            switch to the GridJet plugin
 ///
 ///  end of plugins (don't delete this line)
 ///
