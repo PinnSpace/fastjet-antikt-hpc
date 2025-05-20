@@ -12,7 +12,7 @@
 #  . include/fastjet/config_auto.h is generated from config-cmake.hh.in
 #
 # TODO:
-# - [ ] fastjet-config script
+# - [x] fastjet-config script
 #   - [x] support for --list-plugins
 #   - [x] correct list of libraries when --plugins requested
 #   - [x] --pythonpath
@@ -30,12 +30,12 @@
 # - [x] add Python support
 # - [x] make sure we use shared libs# 
 # - [x] specific compilation flags for the D0RunIICone
-# - [ ] print config summary
+# - [x] print config summary
 # - [x] scripts/set-version.sh should set the version info also in this file
 # - [x] ctest to reproduce what make check does
 #   - [x] and add it to CI
 # - [ ] have the option of building the testsuite
-# - [ ] check autotools tarball for cmake in CI
+# - [x] check autotools tarball for cmake in CI
 # - [ ] CI also for cmake
 #   - [x] basic functionality
 #   - [ ] address comments from M Feickert in !10 on test-all-algs and on python library path
@@ -52,7 +52,7 @@
 #   - [x] are we happy with Python arrangement (needing swig) -> Yes
 # - [ ] make sure out-of-source autotools build is (still?) working
 
-cmake_minimum_required(VERSION 3.7.0..3.27.0)
+cmake_minimum_required(VERSION 3.10.0..4.0.1)
 include(CMakePrintHelpers)
 
 # set the project name
