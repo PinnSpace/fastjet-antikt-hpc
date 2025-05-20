@@ -127,15 +127,25 @@ template<class BJ> void ClusterSequence::_simple_N2_cluster() {
 
     // Initialise jetB's NN distance as well as updating it for 
     // other particles.
-    // NB: by having different loops for jetB == or != NULL we could
-    //     perhaps save a few percent (usually avoid one if inside loop),
-    //     but will not do it for now because on laptop fluctuations are
-    //     too large to reliably measure a few percent difference...
 
-    // 0: original
-    // 1: modify the test
-    // 2: two independent loops
-    // 3: proxy jetB_or_A to avoid null test
+    // There are several potential variants of the algorithm below for
+    // updating the NN info and diJ table. Differences affect cases
+    // where jetB is null. Numbers below are for antikt, R=0.4,
+    // Nparticles=50, cf. top-level/development-notes/2025-03-speed and
+    // the percent number indicates the change in runtime relative to
+    // "original" (more negative is better)
+    //
+    // 0: original, i.e. up to FJ version 3.4.3, good compromise in normal conditions, pathological for very small R (cf. 2503.08146)
+    // 1: add extra non-null jetB test in loop             intel/linux:+1%, M2Pro/mac:+2%
+    // 2: two independent loops                            intel/linux:-3%, M2Pro/mac:+2%
+    // 3: proxy jetB_or_A to avoid null test               intel/linux:-1%, M2Pro/mac:-1%
+    //
+    // Note that on intel/linux/gcc(14.2) -O2 v. -O3 tends to be a small difference
+    // while on M2Pro/mac/clang(17) -O3 is about 10% faster than -O2, while gcc is 7% faster and less sensitive to -O2 v. -O3
+    // 
+    // We settle on strategy 2 for the 3.5.X series, starting 2025-05, on the
+    // assumption that intel/linux is the dominant platform for most
+    // very long runs with FJ.
 #define FJ_N2_UPDATE_STRATEGY 2
 
 #if   FJ_N2_UPDATE_STRATEGY==0

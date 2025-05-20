@@ -3,6 +3,18 @@
 
 2025-05-20 Matteo & Gavin
 
+	* include/fastjet/internal/ClusterSequence_N2.icc:
+
+	Added basic documentation of inner algorithm choice in N2Plain
+	explaining why choice 2 (two separate loops) has been settled on.
+
+	Relative to FJ up to 3.4.3, this alleviates the bad behaviour of the
+	small-R N2Plain algorithm that was noted at high multiplicity in
+	2503.08146. Note, however that for typical running (R=0.4) and max
+	multiplicity (~50) where N2Plain is the default algorithm, the speed
+	change is a few % (faster on linux/intel/gcc, slower on
+	macos/arm64/clang).
+
 	* include/fastjet/NNFJN2Plain.hh:
 	* include/fastjet/internal/ClusterSequence_N2.icc:
 	small fixes to comments
