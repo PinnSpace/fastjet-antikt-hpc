@@ -12,53 +12,57 @@
 #
 #
 # Various command-line options are available:
-#
-#  -datadir DIR      location of the directory containing the data with the
-#                    events that will be clustered. It is available from
-#                    https://gitlab.com/fastjet/fastjet-validation/data.git
-#
-#
-#  -fjtp-exec EXEC   location of the fastjet_timing_plugins executable
-#
-#  -nev NEV          sets the number of events to use (default = 10)
-#
-#  -alg ALGNAME      sets the alg name and all parameters other than R
-#                    [things separated by a : become separated by a
-#                    space in the final command]
-#
-#  -R   R            sets R
-#
-#  -strat STRAT      use only this strategy [1 == best]; multiple
-#                    colon-separated strategies may also be specified
-#                    (or comma-separated)
-#
-#  -deposit DIR      puts the (unfiltered) output in a directory DIR
-#                    together with the sum
-#
-#  -newdeposit DIR   the same but only deposits the file if it doesn't
-#                    already exist (whether as such or with a .gz)
-#
-#  -perl             writes md5 output such that it can be pasted into
-#                    this program for future reference
-#
-#  -newperl          similar, but only for things that we don't yet have
-#
-#  -verbose          writes out a few extra details (e.g. the command
-#  being run). 
-#
-#  -areas            run area configurations
-#
-#  -bkgds            run background estimations
-#
-#  -fjcore           uses fastjet_timing_plugins_fjcore, a version of
-#                    fastjet_timing_plugins built with fjcore rather
-#                    than the full fastjet 
-#
-# Full (non-md5) results of a 1000 event run are to be found in the
-# following git 
-#
-#     https://gitlab.com/fastjet/fastjet-validation/validation-ref
-#
+
+$usage= <<'END_USAGE';
+
+  Usage: ./test-all-algs.pl [options]
+
+  -datadir DIR      location of the directory containing the data with the
+                    events that will be clustered. It is available from
+                    https://gitlab.com/fastjet/fastjet-validation/data.git
+
+  -fjtp-exec EXEC   location of the fastjet_timing_plugins executable
+
+  -nev NEV          sets the number of events to use (default = 10)
+
+  -alg ALGNAME      sets the alg name and all parameters other than R
+                    [things separated by a : become separated by a
+                    space in the final command]
+
+  -R   R            sets R
+
+  -strat STRAT      use only this strategy [1 == best]; multiple
+                    colon-separated strategies may also be specified
+                    (or comma-separated)
+
+  -deposit DIR      puts the (unfiltered) output in a directory DIR
+                    together with the sum
+
+  -newdeposit DIR   the same but only deposits the file if it doesn't
+                    already exist (whether as such or with a .gz)
+
+  -perl             writes md5 output such that it can be pasted into
+                    this program for future reference
+
+  -newperl          similar, but only for things that we don't yet have
+
+  -verbose          writes out a few extra details (e.g. the command
+  being run). 
+
+  -areas            run area configurations
+
+  -bkgds            run background estimations
+
+  -fjcore           uses fastjet_timing_plugins_fjcore, a version of
+                    fastjet_timing_plugins built with fjcore rather
+                    than the full fastjet 
+
+ Full (non-md5) results of a 1000 event run are to be found in the
+ following git 
+
+     https://gitlab.com/fastjet/fastjet-validation/validation-ref
+
+END_USAGE
 # Or alternatively on tycho in
 #
 #     ~salam/work/fastjet/validation-ref-2008-10-30
@@ -148,6 +152,10 @@ while ($arg = shift @ARGV) {
   elsif ($arg eq "-bkgds"     ) {$bkgds   = 1; $areas=0;} # bkgd superseeds areas
   elsif ($arg eq "-strat" || $arg eq "-strategy")    {$defstrat = shift @ARGV;}
   elsif ($arg eq "-fjcore"    )  {$fjcore="_fjcore"; }
+  elsif ($arg eq "-h" || $arg =~ /^--?help$/) {
+    print $usage;
+    exit 0;
+  }
   else  {die "unrecognized argument $arg";}
 }
 

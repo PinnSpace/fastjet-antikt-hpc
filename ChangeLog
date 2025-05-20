@@ -1,6 +1,11 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-20 Gavin Salam
+
+	* regression-tests/test-all-algs.pl:
+	this now has a -h option to print a help message
+
 2025-05-20 Matteo & Gavin
 
 	* NEWS:
