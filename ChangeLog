@@ -6,7 +6,10 @@
 	* include/fastjet/NNFJN2Plain.hh:
 	* include/fastjet/internal/ClusterSequence_N2.icc:
 	small fixes to comments
-	
+
+	* include/fastjet/ClusterSequence.hh:
+	replaced tabs with spaces
+
 2025-05-19 Gavin Salam
 
 	* .gitlab-ci.yml:
