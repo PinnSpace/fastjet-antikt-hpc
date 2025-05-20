@@ -34,6 +34,7 @@
 FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
 
 #ifdef FASTJET_HAVE_LIMITED_THREAD_SAFETY
+std::mutex BasicRandom<int>::_multiple_number_generation_mutex;
 std::mutex BasicRandom<double>::_multiple_number_generation_mutex;
 #endif
 
