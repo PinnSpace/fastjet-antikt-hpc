@@ -3,6 +3,9 @@
 
 2025-05-20 Matteo & Gavin
 
+	* NEWS:
+	more preparation for the 3.5.0 release
+
 	* CMakeLists.txt:
 
 	Cleaned up compiler flag handling. We no longer set -O2 v. -O3,
@@ -100,6 +103,9 @@
 	* plugins/D0RunIICone/D0RunIIcone/hh/energycluster/ProtoJet.hpp: 
 	fixed another _Et -> _pT, issue #4, MR !17
 
+	NB: related issues raised also by Andre Sailer (see below) Dmitri
+	Konstantinov, Paul Gessinger and Marek Schonherr
+
 2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
 
 	* INSTALL:
@@ -113,7 +119,8 @@
 2025-05-12  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
 
 	* NEWS:
-	first draft for 3.4.4 release
+	first draft for 3.4.4 release -> later update, we will are skipping 3.4.4
+	in favour of a quicker 3.5.0 release.
 
 2025-05-11 Matteo Cacciari <cacciari@lpthe.jussieu.fr>
 
@@ -411,8 +418,7 @@
 	* plugins/D0RunIICone/ProtoJet.hpp:
 	merged in merge-request !8 from Andre Sailer in a printing routine
 	to replace output of inexistant member _Et with member _pT, 
-	which broke compilation with clang 19. (Raised also by
-	Dmitri Konstantinov, Paul Gessinger and Marek Schonherr). 
+	which broke compilation with clang 19.
 
 2024-12-03 Tue  <gavin.salam@physics.ox.ac.uk>
 

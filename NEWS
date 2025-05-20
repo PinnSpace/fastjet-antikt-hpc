@@ -2,24 +2,28 @@ Release Notes for FastJet
 -------------------------
 
 ================================================================
-Summary of changes from v3.4.3 -> v3.5.0-devel 2025-MM-DD
+Summary of changes from v3.4.3 -> v3.5.0 2025-MM-DD
 ================================================================
 
 New features:
+
 * CMake build system added, with major contributions from Lindsey Gray
   and input also from Matthew Feickert, Henry Schreiner and Andrii
   Verbytskyi.
 
-================================================================
-Summary of changes from v3.4.3 -> v3.4.4: 2025-05-XX
-================================================================
+Improvements to existing features:
+
+* The N2Plain strategy now avoids a pathology for small-R and
+  high multiplicities, noted in 2503.08146. Note that typical running at
+  the relevant multiplicities does not use N2Plain, but instead tiled
+  strategies which are not affected by this issue.
 
 Bug fixes:
 
 * fix of compilation errors in D0RunIICone that emerged
-  with recent compilers (thanks to Andre Sailer,
-  Alexander Puck Neuwirth and others for reporting and providing
-  fixes)
+  with gcc 15 (thanks to Andre Sailer, Alexander Puck Neuwirth, Dmitri
+  Konstantinov, Paul Gessinger and Marek Schonherr for reporting and
+  providing fixes)
 
 * autotools build system: small fixes to make tests more
   independent of the shell being used (thanks to Eli Schwartz
@@ -33,6 +37,10 @@ Bug fixes:
 * fix of missing <algorithm> header in some files using std::sort.
   Does not affect build on gnu/clang compilers. Thanks to
   Andrii Verbytskyi for submitting this.
+
+Other changes:
+
+* SISCone updated to 3.1.1, with CMake support and some autotool fixes.
 
 ================================================================
 Summary of changes from v3.4.2 -> v3.4.3: 2024-07-05
