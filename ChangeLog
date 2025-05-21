@@ -3,6 +3,11 @@
 
 2025-05-21 Matteo, Gregory, Gavin
 
+	* CMakeLists.txt:
+	replaced `add_compile_options(${flag})` with `set(CMAKE_CXX_FLAGS ...)`
+	to avoid sending potentially conflicting flags to fortran as well
+	as C++.
+
 	* plugins/D0RunIICone/CMakeLists.txt:
 	Included MR!20 from Andrii Verbytskyi around logic of D0RunIICone
 	no-inlining flags. 

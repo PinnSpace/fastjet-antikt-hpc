@@ -212,9 +212,12 @@ endif()
 foreach(flag  ${FLAG_LIST})
   check_cxx_compiler_flag(${flag} FLAG_SUPPORTED)
   if (FLAG_SUPPORTED)
-    add_compile_options(${flag})  
-    #set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${flag}")
     message(STATUS "Checking if the compiler supports ${flag}: supported")
+    # add_compile_options(...) would potentially apply to all languages, i.e. maybe 
+    # also Fortran (PxCone) even though we have tested flags only for C++
+    # so we use CMAKE_CXX_FLAGS here.
+    set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${flag}")
+    #add_compile_options(${flag})  
   else()
     message(STATUS "Checking if the compiler supports ${flag}: not supported")
   endif()
