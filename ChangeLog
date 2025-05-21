@@ -8,6 +8,9 @@
 	that the difference is in a single line, where the number differs
 	at the 10^{-11} level, but rounding makes the difference look larger.
 
+	* plugins/TrackJet/TrackJetPlugin.cc:
+	tabs -> spaces
+
 2025-05-21 Gavin
 
 	* regression-tests/test-all-algs.pl:
