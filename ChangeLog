@@ -3,6 +3,11 @@
 
 2025-05-21 Matteo, Gavin
 
+	* README.md:
+	* INSTALL-CMake.md:
+	added better formatting, a few links and provided basic download
+	instructions.
+
 	* doc/fastjet-doc.tex:
 	simplified some details around the use CGAL with autotools.
 

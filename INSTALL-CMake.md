@@ -1,11 +1,30 @@
 Installation instructions for FastJet with CMake
 ================================================
 
+## Downloading FastJet
+
+FastJet can be obtained as a tarball (replace `X.Y.Z` with the version number you want)
+
+```
+wget https://fastjet.fr/repo/fastjet-X.Y.Z.tar.gz
+tar zxvf fastjet-X.Y.Z.tar.gz
+cd fastjet-X.Y.Z/
+```
+
+or from git
+
+```
+git clone --recursive https://gitlab.com/fastjet/fastjet.git
+cd fastjet/
+```
+
+## Basic build instructions
+
 To configure, build, test and install using a directory called `build/`,
 do the following
 ```
 cmake -S . -B build
-cmake --build build
+cmake --build build -j
 ctest --test-dir build -V
 cmake --install build
 ```
