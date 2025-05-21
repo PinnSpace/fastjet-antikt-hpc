@@ -354,6 +354,8 @@ int main (int argc, char ** argv) {
   bool   add_dense_coverage = cmdline.present("-dense");
   double ghost_maxrap = cmdline.value("-ghost-maxrap",5.0);
   bool   all_algs = cmdline.present("-all-algs");
+  int    prec = cmdline.int_val("-prec",-1);  
+  if (prec > 0) cout.precision(prec);
   // have the option of comparing the clustering results to those
   // obtained with a different clustering strategy; the misuse the
   // "plugin_strategy" to indicate that no comparison is needed.

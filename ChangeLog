@@ -2,9 +2,13 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
 2025-05-21 Gavin
+
 	* regression-tests/test-all-algs.pl:
 	improved output when using -deposit flag
 
+	* example/fastjet_timing_plugins.cc:
+	added `-prec N` argumennt to set output precision
+	
 2025-05-21 Matteo, Gavin
 
 	* README.md:
