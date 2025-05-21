@@ -1,6 +1,10 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-21 Gavin
+	* regression-tests/test-all-algs.pl:
+	improved output when using -deposit flag
+
 2025-05-21 Matteo, Gavin
 
 	* README.md:
