@@ -57,6 +57,11 @@ target_include_directories(fastjet
                             $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>
                             $<INSTALL_INTERFACE:include>
                            )
+target_include_directories(fastjet 
+                           PUBLIC
+                            $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include/fastjet>
+                            $<INSTALL_INTERFACE:include/fastjet>
+                           )
 
 add_library(fastjet::fastjet ALIAS fastjet)
 
