@@ -1,6 +1,13 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-21 Gavin + Matteo
+
+	* regression-tests/test-all-algs.pl:
+	added alternative hash for trackjet 1k M2Pro results, after checking
+	that the difference is in a single line, where the number differs
+	at the 10^{-11} level, but rounding makes the difference look larger.
+
 2025-05-21 Gavin
 
 	* regression-tests/test-all-algs.pl:
@@ -8,7 +15,7 @@
 
 	* example/fastjet_timing_plugins.cc:
 	added `-prec N` argumennt to set output precision
-	
+
 2025-05-21 Matteo, Gavin
 
 	* README.md:
