@@ -1,5 +1,13 @@
-
 ========== CHANGELOG FILE FOR FastJet =================================
+
+2025-05-22  Gregory Soyez  <soyez@fastjet.fr>
+
+	* include/fastjet/config.h:
+	removed "fastjet/" path in config_auto.h inclusion (was causing
+	failures in autonconf VPATH build)
+
+	* src/CMakeLists.txt:
+	added <BINDIR>/include/fastjet in include dirs
 
 2025-05-21 Gavin + Matteo
 
