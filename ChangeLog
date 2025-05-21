@@ -1,6 +1,12 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-21 Matteo, Gregory, Gavin
+
+	* plugins/D0RunIICone/CMakeLists.txt:
+	Included MR!20 from Andrii Verbytskyi around logic of D0RunIICone
+	no-inlining flags. 
+
 2025-05-20 Gavin Salam
 
 	* regression-tests/test-all-algs.pl:
