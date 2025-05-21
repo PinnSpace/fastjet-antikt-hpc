@@ -3,6 +3,9 @@
 
 2025-05-21 Gavin + Matteo
 
+	* NEWS:
+	gave today's date for the 3.5.0 release
+	
 	* plugins/SISCone/siscone:
 	updated SISCone to 3.1.1, with small fixes to CMake support.
 
