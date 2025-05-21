@@ -1,6 +1,16 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-21 Matteo, Gavin
+
+	* plugins/SISCone/siscone:
+	updated to latest 3.1.1-devel (CMake and CI improvements)
+
+	* CMakeLists.txt:
+	added warning that MSVC is not currently supported, but in case
+	people want to try a minimal version, added the -D_USE_MATH_DEFINES
+	flag mentioned by Andrii and Lindsey.
+
 2025-05-21 Matteo, Gregory, Gavin
 
 	* CMakeLists.txt:

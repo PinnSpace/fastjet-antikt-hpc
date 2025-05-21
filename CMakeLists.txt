@@ -194,6 +194,13 @@ option(FASTJET_ENABLE_PYTHON "Enable building of swig-based fastjet python bindi
 include(CheckCXXCompilerFlag)
 include(CheckIncludeFileCXX)
 
+if (MSVC)
+  message(WARNING "Compilation with MSVC/Windows is not supported in this version of FastJet.")
+  # This flags has been requested in some MRs. While it is included here
+  # it has not been tested by the FastJet authors.
+  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_USE_MATH_DEFINES")
+endif()
+
 # for every flag in FLAG_LIST, we will check if the compiler supports it
 # and if so, add it to the list of compile options
 set (FLAG_LIST "")
