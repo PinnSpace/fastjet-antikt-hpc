@@ -2,7 +2,7 @@
 Installation instructions for FastJet
 ------------------------------------- 
 
-These instructions for installation from an untarred FastJet release
+These instructions are for installation from an untarred FastJet release
 tarball. For additional steps needed from a git clone, see below.
 
 FastJet can be configured, built and installed using the standard

@@ -1,7 +1,34 @@
 
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-21 Gavin
+	* regression-tests/test-all-algs.pl:
+	improved output when using -deposit flag
+
+2025-05-21 Matteo, Gavin
+
+	* README.md:
+	* INSTALL-CMake.md:
+	added better formatting, a few links and provided basic download
+	instructions.
+
+	* doc/fastjet-doc.tex:
+	simplified some details around the use CGAL with autotools.
+
+	* plugins/SISCone/siscone:
+	updated to latest 3.1.1-devel (CMake and CI improvements)
+
+	* CMakeLists.txt:
+	added warning that MSVC is not currently supported, but in case
+	people want to try a minimal version, added the -D_USE_MATH_DEFINES
+	flag mentioned by Andrii and Lindsey.
+
 2025-05-21 Matteo, Gregory, Gavin
+
+	* CMakeLists.txt:
+	replaced `add_compile_options(${flag})` with `set(CMAKE_CXX_FLAGS ...)`
+	to avoid sending potentially conflicting flags to fortran as well
+	as C++.
 
 	* plugins/D0RunIICone/CMakeLists.txt:
 	Included MR!20 from Andrii Verbytskyi around logic of D0RunIICone
