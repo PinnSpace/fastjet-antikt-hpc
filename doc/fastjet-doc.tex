@@ -4661,23 +4661,27 @@ clustering triggers a worst-case scenario for the underlying
 computational geometry methods.)
 %
 \ttt{CGAL} can be enabled with the \verb|--enable-cgal| option at the
-\ttt{configure} stage.\footnote{Since version 4.9, \ttt{CGAL} can
-  be used as a header-only library (this is the default from version
-  5.0 of \ttt{CGAL}),
-%In this case, \fastjet requires an installed version of CGAL.
-%as well as the \ttt{--enable-cgal-header-only}
-%configure argument, 
-see e.g.\ \href{https://doc.cgal.org/latest/Manual/usage.html\#section_headeronly}{section 4} of the \ttt{CGAL} manual.}
+\ttt{configure} stage.
+% \footnote{Since version 4.9, \ttt{CGAL} can
+%   be used as a header-only library (this is the default from version
+%   5.0 of \ttt{CGAL}),
+% %In this case, \fastjet requires an installed version of CGAL.
+% %as well as the \ttt{--enable-cgal-header-only}
+% %configure argument, 
+% see e.g.\ \href{https://doc.cgal.org/latest/Manual/usage.html\#section_headeronly}{section 4} of the \ttt{CGAL} manual.}
 %
 \ttt{CGAL} may be obtained in source form from
 \url{http://www.cgal.org/} and is also available from package managers for
 many common Linux distributions.
 %
-For \ttt{CGAL} versions 3.4 and higher, the user can specify
+%For \ttt{CGAL} versions 3.4 and higher,
+The user can specify
 \verb|--with-cgaldir=...| if the \ttt{CGAL} files are not installed in a
-standard location.\footnote{For events with near degeneracies in their
-  Delaunay triangulation, issues have been found with versions 3.7 and
-  3.8 of \ttt{CGAL}. We recommend the use of earlier or later versions.}
+standard location.
+%
+% \footnote{For events with near degeneracies in their
+%   Delaunay triangulation, issues were found with versions 3.7 and
+%   3.8 of \ttt{CGAL}. }
 
 The \ttt{NlnNCam} strategy does not require \ttt{CGAL}, since it is based on
 a considerably simpler computational-geometry structure~\cite{Chan}.

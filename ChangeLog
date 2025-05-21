@@ -3,6 +3,9 @@
 
 2025-05-21 Matteo, Gavin
 
+	* doc/fastjet-doc.tex:
+	simplified some details around the use CGAL with autotools.
+
 	* plugins/SISCone/siscone:
 	updated to latest 3.1.1-devel (CMake and CI improvements)
 
