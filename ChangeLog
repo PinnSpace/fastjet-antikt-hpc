@@ -3,6 +3,9 @@
 
 2025-05-21 Gavin + Matteo
 
+	* plugins/SISCone/siscone:
+	updated SISCone to 3.1.1, with small fixes to CMake support.
+
 	* regression-tests/test-all-algs.pl:
 	added alternative hash for trackjet 1k M2Pro results, after checking
 	that the difference is in a single line, where the number differs
