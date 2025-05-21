@@ -12,13 +12,16 @@
 #  . include/fastjet/config_auto.h is generated from config-cmake.hh.in
 #
 # TODO:
+# - [ ] incorporate build from cmake-installed version also into CI
+# - [ ] have the option of building the testsuite
+# - [ ] web page cmake documentation (e.g. quick-start) -> not for 3.5.0, wait until it's been used for a while
 # - [x] fastjet-config script
 #   - [x] support for --list-plugins
 #   - [x] correct list of libraries when --plugins requested
 #   - [x] --pythonpath
 #   - [x] it is correctly installed
 #   - [x] --config option?
-# - [ ] we are manually setting various compile flags, e.g. -g, -O2, etc.
+# - [x] we are manually setting various compile flags, e.g. -g, -O2, etc.
 #       which is not compatible with standard CMake build types
 # - [x] checks
 #   - [x] that siscone submodule is there 
@@ -34,23 +37,20 @@
 # - [x] scripts/set-version.sh should set the version info also in this file
 # - [x] ctest to reproduce what make check does
 #   - [x] and add it to CI
-# - [ ] have the option of building the testsuite
 # - [x] check autotools tarball for cmake in CI
 # - [ ] CI also for cmake
 #   - [x] basic functionality
-#   - [ ] address comments from M Feickert in !10 on test-all-algs and on python library path
+#   - [x] address comments from M Feickert in !10 on test-all-algs and on python library path
 #   - [x] check build from installed system, including fastjet-config and cmake routes
 #         (see internal )
-#   - [ ] incorporate build from installed version also into CI
-# - [ ] Add instructions for CMake usage to documentation
+# - [x] Add instructions for CMake usage to documentation
 #   - [x] for build & installation, and compilation as a text file
-#   - [ ] similarly in fastjet-doc.tex -> not for 3.5.0
-#   - [x] web page as well? -> not for 3.5.0, wait until it's been used for a while
+#   - [x] similarly in fastjet-doc.tex 
 # - [x] make some decisions
 #   - [x] what plugins turned on by default -> aim for same list as in autotools + enable-all, enable-allcxx
 #   - [x] will we deprecate auto-tools? Schedule for removal when? -> not for 3.5.0
 #   - [x] are we happy with Python arrangement (needing swig) -> Yes
-# - [ ] make sure out-of-source autotools build is (still?) working
+# - [x] make sure out-of-source autotools build is (still?) working
 
 cmake_minimum_required(VERSION 3.10.0..4.0.1)
 include(CMakePrintHelpers)

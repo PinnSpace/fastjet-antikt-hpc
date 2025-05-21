@@ -6,6 +6,9 @@
 	* NEWS:
 	gave today's date for the 3.5.0 release
 
+	* CMakeLists.txt:
+	updated todo, and put future items at the top
+
 	* scripts/set-version.sh:
 	fixed issue where it was removing the part of the CMake project Line
 	after the version number, specifically "LANGUAGES CXX"
