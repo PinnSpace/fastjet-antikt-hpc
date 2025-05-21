@@ -38,7 +38,7 @@
 # - [x] ctest to reproduce what make check does
 #   - [x] and add it to CI
 # - [x] check autotools tarball for cmake in CI
-# - [ ] CI also for cmake
+# - [x] CI also for cmake
 #   - [x] basic functionality
 #   - [x] address comments from M Feickert in !10 on test-all-algs and on python library path
 #   - [x] check build from installed system, including fastjet-config and cmake routes
