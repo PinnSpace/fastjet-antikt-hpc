@@ -619,8 +619,8 @@ sub setRefResults {
   #"Pythia-PtMin50-LHC-10kev.dat,nev1000,eegenkt:0,R0.60" => "48cb5d5a8a5f636d07569745e5be29e4",
   #"Pythia-PtMin50-LHC-10kev.dat,nev1000,eegenkt:-1,R0.60" => "e54ecd5d535f2f3d7ddffc1bfd43462c",
   "Pythia-PtMin50-LHC-10kev.dat,nev1000,trackjet,R0.60" => [
-    "6ece27a60cc0f49071fd534ddc7de7b2", #< for Intel output with "630: 197 with 301; y = 0.0927494" = 0.0927494499636188
-    "4392b58deff6e965751186ce60cd852b"  #< for M2Pro output with "630: 197 with 301; y = 0.0927495" = 0.0927494500156269
+    "6ece27a60cc0f49071fd534ddc7de7b2", #< for Intel output with "630: 197 with 301; y = 0.0927494" = 0.0927494499636188 | gitlab issue #6: this comes from a rounding
+    "4392b58deff6e965751186ce60cd852b"  #< for M2Pro output with "630: 197 with 301; y = 0.0927495" = 0.0927494500156269 | error in mass of a rap=7.8 particle
   ],
   #    ["865e8763a52f63e43bb5ac781a8087f1","ac8025d4f4a0349f3f9af6538ace8cbb"], # plain 'sort'
   "Pythia-PtMin50-LHC-10kev.dat,nev1000,atlascone,R0.60" => "d9cdb2a3ad52496fc5a1a4b6bfc7a363",
