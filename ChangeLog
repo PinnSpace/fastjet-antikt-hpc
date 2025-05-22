@@ -1,5 +1,10 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-22 Gavin Salam
+
+	* .gitlab-ci.yml:
+	in the dist_build_and_test_cmake job, changed "make dist" -> "make distcheck"
+
 2025-05-22  Gregory Soyez  <soyez@fastjet.fr>
 
 	* include/fastjet/config.h:

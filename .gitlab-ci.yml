@@ -91,7 +91,7 @@ dist_build_and_test_cmake:
     # NB: CGAL has problems as of 2024
     #- ./configure --enable-allcxxplugins --enable-cgal
     - ./configure --enable-allcxxplugins --enable-pyext --enable-swig
-    - make dist
+    - make distcheck
 
     # then unpack and build it
     - tar -xzf fastjet-3*.tar.gz
