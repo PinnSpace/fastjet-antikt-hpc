@@ -58,7 +58,7 @@ include(CMakePrintHelpers)
 # set the project name
 project(FastJet VERSION 3.5.0 LANGUAGES CXX)
 # set a pre-release version if relevant, e.g. "-beta1"
-set(PROJECT_VERSION_PRERELEASE "-devel")
+set(PROJECT_VERSION_PRERELEASE "")
 include(GNUInstallDirs)
 
 #----------------------------------------------------------------------
