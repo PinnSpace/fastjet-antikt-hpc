@@ -1,4 +1,4 @@
-/* config.h.in.  Generated from configure.ac by autoheader.  */
+/* config-cmake.hh.in -- manually adapted from the config.h.in generated from configure.ac by autoheader. */
 
 //----------------------------------------------------------------------------
 // basic information
