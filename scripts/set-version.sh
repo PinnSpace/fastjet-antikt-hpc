@@ -29,7 +29,7 @@ echo "versionPreRelease = $versionPreRelease"
 
 echo
 echo "------------ Setting it in CMakeLists.txt -------------------"
-sed -i.bak 's/^project.FastJet VERSION .*/project(FastJet VERSION '$versionNumber')/' CMakeLists.txt
+sed -i.bak 's/^project.FastJet VERSION [0-9.]*/project(FastJet VERSION '$versionNumber'/' CMakeLists.txt
 sed -i.bak 's/^set.PROJECT_VERSION_PRERELEASE.*/set(PROJECT_VERSION_PRERELEASE "'$versionPreRelease'")/' CMakeLists.txt
 diff CMakeLists.txt.bak CMakeLists.txt
 
