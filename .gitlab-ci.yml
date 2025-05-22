@@ -52,9 +52,9 @@ build_and_test_cmake:
   extends: .linux_gcc_runner
   stage: build
   before_script:
-    - apt update && apt install -y cmake python3 python3-dev swig
+    - apt update && apt install -y cmake python3 python3-dev swig libcgal-dev
   script:
-    #- cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DFASTJET_ENABLE_CGAL=ON -DFASTJET_ENABLE_PYTHON=ON -DFASTJET_ENABLE_ALLPLUGINS=ON -S . -B build
+    - cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DFASTJET_ENABLE_CGAL=ON -DFASTJET_ENABLE_PYTHON=ON -DFASTJET_ENABLE_ALLPLUGINS=ON -S . -B build
     - cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DFASTJET_ENABLE_PYTHON=ON -DFASTJET_ENABLE_ALLPLUGINS=ON -S . -B build
     - cmake -LH build
     - cmake --build build --clean-first --parallel=4
@@ -78,19 +78,6 @@ build_and_test_cmake:
     - export PYTHONPATH="$(fastjet-config --pythonpath):${PYTHONPATH}"
     - python3 -c "import fastjet; print(fastjet)"
     - python3 -c "import fastjet as fj; jetdef=fj.JetDefinition(fj.antikt_algorithm, 0.4); jets=jetdef([fj.PtYPhiM(100.0, 0.1, 0.1),fj.PtYPhiM(100.0, 0.2, 0.2)]); print(jets[0])"
-
-# simple cmake test with CGAL
-build_cmake_cgal:
-  extends: .linux_gcc_runner
-  stage: build
-  before_script:
-    - apt update && apt install -y cmake python3 python3-dev swig libcgal-dev
-  script:
-    - cmake -DCMAKE_INSTALL_PREFIX=/usr/local -DFASTJET_ENABLE_CGAL=ON -S . -B build
-    - cmake -LH build
-    - cmake --build build --clean-first --parallel=4
-    - ctest --test-dir build -V
-    - cmake --install build
 
 # check cmake from a distribution
 distcheck_build_and_test_cmake:

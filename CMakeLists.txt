@@ -95,6 +95,7 @@ include(GNUInstallDirs)
 # specify the C++ standard
 set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)  # <--- GPS 2025-05-22: disable GNU extensions, which cause problems with CGAL on amd64
 set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
 
 if(NOT CMAKE_BUILD_TYPE)

@@ -7,6 +7,10 @@
 	changing "make dist" -> "make distcheck" and added a CGAL check in
 	build_and_test_cmake
 
+	* CMakeLists.txt:
+	set(CMAKE_CXX_EXTENSIONS OFF), because on the CI machine CGAL's
+	default gnu++14 standard does not work well with Boost.
+
 2025-05-22  Gregory Soyez  <soyez@fastjet.fr>
 
 	* include/fastjet/config.h:
