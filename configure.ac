@@ -25,8 +25,8 @@ dnl Notes:
 dnl  - the first macro needs to place the files in the correct
 dnl    dir in order to have the correct -I options for the remote build
 dnl  - see Makefile.am for distcleaning AX_PREFIX_CONFIG_H leftovers
-AC_CONFIG_HEADERS(include/fastjet/config_raw.h:config.h.in)
-AX_PREFIX_CONFIG_H(include/fastjet/config_auto.h,FASTJET,include/fastjet/config_raw.h)
+AC_CONFIG_HEADERS(include/config_raw.h:config.h.in)
+AX_PREFIX_CONFIG_H(include/fastjet/config_auto.h,FASTJET,include/config_raw.h)
 
 dnl check autoconf version
 dnl
