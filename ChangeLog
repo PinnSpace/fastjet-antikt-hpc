@@ -13,6 +13,17 @@
 
 2025-05-22  Gregory Soyez  <soyez@fastjet.fr>
 
+	* src/CMakeLists.txt:
+	undid last change which is now no longer needed following the
+	autoconf fix below
+
+	* include/fastjet/config.h:
+	* configure.ac:
+	Worked things so that config.h can include "fastjet/config_auto.h"
+	instead of "config_auto.h"
+
+2025-05-22  Gregory Soyez  <soyez@fastjet.fr>
+
 	* include/fastjet/config.h:
 	removed "fastjet/" path in config_auto.h inclusion (was causing
 	failures in autonconf VPATH build)
