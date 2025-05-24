@@ -1,5 +1,10 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-05-24  Gavin SALAM
+
+	* regression-tests/nightly-check.pl:
+	added git restore steps at the end, if all went smoothly
+
 2025-05-22 Gavin Salam
 
 	* .gitlab-ci.yml:
