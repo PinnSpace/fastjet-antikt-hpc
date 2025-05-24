@@ -441,10 +441,10 @@ sub finish () {
   # clean up
   if ($tmpDir && !$fail && !$remote) { 
     &message("* removing $tmpDir\n");
-    system("rm -rf $tmpDir")
-    &message("* restoring git state, in case of any modified files (e.g. config.h.in)")
-    system("git restore .")
-    system("pushd plugins/SISCone/siscone; git restore .; popd")        
+    system("rm -rf $tmpDir");
+    &message("* restoring git state, in case of any modified files (e.g. config.h.in)");
+    system("git restore .");
+    system("pushd plugins/SISCone/siscone; git restore .; popd");
   };
 
   # send mail if relevant, or deposit a message for the program that called us
