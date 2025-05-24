@@ -1,4 +1,16 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-05-22 Lindsey Gray
+
+	* pyinterface/CMakeLists.txt:
+	In certain unix environments the ${CMAKE_INSTALL_LIBDIR} is lib64
+	rather than lib, and the RPATH must be adjusted accordingly.
+	To be merged by Gavin, MR!24
+
+
+2025-05-22  FastJet team <fastjet@projects.hepforge.org>
+
+	Release of FastJet fastjet-3.5.0
+
 
 2025-05-24  Gavin SALAM
 
