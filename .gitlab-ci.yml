@@ -3,6 +3,8 @@
 # define a main runner
 .linux_gcc_runner:
   image: gcc:latest
+  rules:
+  - when: always
 
 # define a MacOS runner
 .macos_saas_runner:
@@ -12,14 +14,14 @@
   #before_script:
   variables:
     HOMEBREW_NO_AUTO_UPDATE: 1
-  rules:
-    # forks sometimes have trouble running the MacOS jobs. So MacOS jobs run only
-    # if this variable is set to true. Set it up in Settings > CI/CD > Variables.
-    # Make sure you uncheck "Protect variables" so that it is not restricted
-    # to protected branches
-    - if: '$RUN_MACOS == "true"'
-      when: always
-    - when: never
+  # rules:
+  #   # forks sometimes have trouble running the MacOS jobs. So MacOS jobs run only
+  #   # if this variable is set to true. Set it up in Settings > CI/CD > Variables.
+  #   # Make sure you uncheck "Protect variables" so that it is not restricted
+  #   # to protected branches
+  #   - if: '$RUN_MACOS == "true"'
+  #     when: always
+  #   - when: never
 
 variables:
   GIT_SUBMODULE_STRATEGY: recursive

@@ -1,4 +1,10 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-05-28  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
+
+	* .gitlab-ci.yml:
+	tried removing use of MacOS-specific variable to see if this resolves issue of
+	MRs not running non-MacOS jobs
+
 2025-05-22 Lindsey Gray
 
 	* pyinterface/CMakeLists.txt:
