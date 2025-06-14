@@ -1,4 +1,16 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+
+2025-06-14  Matteo Cacciari <cacciari@lpthe.jussieu.fr>
+
+	* src/ClusterSequence.cc
+	added explicit references to classes so that they are picked up
+	by a recent version of Doxygen (v1.14)
+
+	* Doxyfile.new 
+	new version of Doxygen configuration file, created by v1.14.
+ 	Started configuring it like the old one.
+	
+
 2025-05-28  Gavin Salam  <gavin.salam@physics.ox.ac.uk>
 
 	* .gitlab-ci.yml:
