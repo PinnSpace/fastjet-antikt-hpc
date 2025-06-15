@@ -1,5 +1,18 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-06-15 Sun  <gavin.salam@physics.ox.ac.uk>
+
+	* mkfjcore.sh:
+	update this to use a local CMake configuration rather than autotools, 
+	to help reproducibility. Also added some more checks for errors, and
+	some extra formatting of output.
+
+	* preamble-fjcore.txt:
+	small changes to examples of tools that might use fjcore
+
+	* Makefile-fjcore.txt:
+	fixed typo in comment
+
 2025-06-14  Matteo Cacciari <cacciari@lpthe.jussieu.fr>
 
 	* src/ClusterSequence.cc

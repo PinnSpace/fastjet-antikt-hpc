@@ -3,10 +3,51 @@
 # Script to create fjcore from the current (configured) version
 # of the code
 # It must be run from the scripts/ directory inside the main fastjet directory
+#
+# 
 
 scriptsdir=$PWD
+cmakebuild=$scriptsdir/build-fjcore
 fjdir=$PWD/..
-version=$(grep "AC_INIT" $fjdir/configure.ac | sed 's/^AC_INIT(\[.*\],\[//;s/\])$//')
+
+# set up some colours for headers, errors
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+BOLD='\033[1m'
+YELLOW='\033[0;33m'
+BLUE='\033[0;34m'
+NC='\033[0m' # No Color
+ERROR="${RED}ERROR:${NC}"
+function header() { 
+  echo -e "\n======================================================================"
+  echo -e "${BOLD}$1${NC}\n";
+  }
+function error()  { echo -e "\n${ERROR} $1 ${NC}\n"; exit 1;}
+
+
+# check that we are in the scripts directory by looking to see if the the
+# mkfjcore.sh script is in this directory
+if [[ ! -f $scriptsdir/mkfjcore.sh ]]; then
+  error "This script must be run from the scripts/ directory of a fastjet clone"
+fi
+
+# run cmake with specific options so as to generate the config file
+header "Using cmake to generate config file"
+if [[ -d ${cmakebuild} ]]; then
+  error "A previous ${cmakebuild} directory exists. Exiting."
+fi
+cmake -S .. -B build-fjcore -DFASTJET_HAVE_THREAD_SAFETY=OFF -DFASTJET_HAVE_LIMITED_THREAD_SAFETY=OFF
+
+# extra info we need from the cmake build
+configauto=${cmakebuild}/include/fastjet/config_auto.h
+version=$(grep "FASTJET_PACKAGE_VERSION" ${configauto} | sed 's/.*VERSION "//;s/".*$//') \
+ || error "could not deduce FastJet version"
+cxxstd=c++$(grep "set.CMAKE_CXX_STANDARD " $fjdir/CMakeLists.txt | sed 's/.*CXX_STANDARD *//;s/[^0-9]$//') \
+ || error "could not deduce C++ standard used by FastJet"
+
+echo -e "${BOLD}FastJet version: ${YELLOW}$version${NC}, to be built with C++ standard: ${YELLOW}${cxxstd}${NC}"
+buildflags="-std=$cxxstd -Wall -Woverloaded-virtual -pedantic -Wextra -Wshadow -O2 -g"
+#-Wl,--enable-new-dtags 
 
 # directory where to create the fjcore directory and the tarball at 
 # the end of the extraction process, passed as first argument from
@@ -17,12 +58,12 @@ if [[ ! x$1 = 'x' ]]; then
 fi
 
 # create fjcore directory, move into it
-mkdir fjcore-$version || { echo "A previous fjcore-$version exists. Exiting."; exit 1; }
+mkdir fjcore-$version || { error "A previous fjcore-$version exists. Exiting."; }
 cd fjcore-$version
 
 # 2016-03-03: GS Note: we could in principle simply add these as
 # internal/whatever.hh to the "fastjet_headers" list below
-fastjet_headers="config_auto.h\
+fastjet_headers="\
   config.h\
   internal/base.hh\
   internal/thread_safety_helpers.hh\
@@ -85,27 +126,28 @@ mkdir include/fastjet/internal
 mkdir src
 
 # copy the internal headers, headers and sources
-echo "======================================================================"
-echo "copying internal headers"
+header "Copying FastJet headers and sources"
+cp $configauto include/fastjet/ || error "Could not copy config_auto.h"
+
+echo "copying internal headers" 
 # for hh in $internal_headers; do
 #     cp $fjdir/include/fastjet/internal/$hh include/fastjet/internal/
 # done
 # echo "copying FastJet headers"
 for hh in $fastjet_headers; do
-    cp $fjdir/include/fastjet/$hh include/fastjet/$hh
+    cp $fjdir/include/fastjet/$hh include/fastjet/$hh || error "Could not copy $hh"
 done
 echo "copying internal sources"
 for icc in $internal_sources; do
-    cp $fjdir/include/fastjet/$icc include/fastjet/$icc
+    cp $fjdir/include/fastjet/$icc include/fastjet/$icc || error "Could not copy $icc"
 done
 echo "copying FastJet sources"
 for cc in $fastjet_sources; do
-    cp $fjdir/src/$cc src/
+    cp $fjdir/src/$cc src/ || error "Could not copy $cc"
 done
 
 # create a rough Makefile (for testing)
-echo "======================================================================"
-echo "creating a temporary Makefile"
+header "creating a temporary Makefile for testing"
 TAB="$(printf '\t')"
 
 cat >Makefile <<EOF
@@ -118,7 +160,7 @@ EOF
 cat >src/Makefile <<EOF
 SRCS = $fastjet_sources
 OBJS =  \$(patsubst %.cc,%.o,\$(SRCS))
-CFLAGS = -Wall -Woverloaded-virtual -ansi -pedantic -Wextra -Wshadow -O2 -g -DDROP_CGAL -D__FJCORE__ -Wl,--enable-new-dtags -I../include
+CFLAGS = ${buildflags} -D__FJCORE__ -I../include
 
 %.o: %.cc
 ${TAB}g++ -c \$(CFLAGS) \$<
@@ -132,12 +174,12 @@ ${TAB}rm -f *~ *.o
 EOF
 
 # try to build the library
-echo; echo "building the extracted code"
-make || { echo "Failed"; exit 1; }
+header "building the extracted code"
+make -j || error "Failed to build" 
     
 
 # then, for each header, try to include it and build it against the lib
-echo; echo "checking individual headers"
+header "checking individual headers"
 for hh in $fastjet_headers; do
     echo $hh
     if [[ "$hh" == "version.hh" ]]; then
@@ -151,13 +193,14 @@ int main(){
   return 0;
 }
 EOF
-    g++ -Lsrc -lfjcore -I. -Iinclude -Wall -ansi -pedantic -Wshadow -Wextra -DDROP_CGAL -D__FJCORE__ tmp.cc  || { echo "Failed"; exit 1; }
+    g++ -Lsrc -lfjcore -I. -Iinclude ${buildflags} -D__FJCORE__ tmp.cc  || error "Failed to build with $hh"
 done
-rm tmp.cc a.out
+rm -r tmp.cc a.out*
 
 # now merge everything in a single header and a single source
-echo "======================================================================"
-echo "Merging all the headers into fjcore.hh"
+#echo "======================================================================"
+header "Merging all the files into fjcore.hh and fjcore.cc"
+echo "Creating basic header"
 cat >fjcore.hh <<EOF
 #ifndef __FJCORE_HH__
 #define __FJCORE_HH__
@@ -171,8 +214,11 @@ EOF
 #     cat include/fastjet/internal/$hh >> fjcore.hh
 # done
 
+echo "Merging the headers into fjcore.hh"
+cat $configauto >> fjcore.hh || error "Could not copy config_auto.h to fjcore.hh"
+rm -rf ${cmakebuild} # should no longer be needed
 for hh in $fastjet_headers; do
-    cat include/fastjet/$hh >> fjcore.hh
+    cat include/fastjet/$hh >> fjcore.hh || error "Could not copy $hh to fjcore.hh"
 done
 
 echo "#endif" >> fjcore.hh
@@ -184,11 +230,11 @@ cat >fjcore.cc <<EOF
 EOF
 
 for icc in $internal_sources; do
-    cat include/fastjet/$icc >> fjcore.cc
+    cat include/fastjet/$icc >> fjcore.cc || error "Could not copy $icc to fjcore.cc"
 done
 
 for cc in $fastjet_sources; do
-    cat src/$cc >> fjcore.cc
+    cat src/$cc >> fjcore.cc || error "Could not copy $cc to fjcore.cc"
 done
 
 # add the string "[fjcore]" to fastjet version number in function
@@ -291,10 +337,9 @@ rm tmp$$
 sed "s/--FJVERSION--/$version/" $scriptsdir/preamble-fjcore.txt > README
 
 # now testing the final product by compiling the examples
-echo "======================================================================"
-echo "Now compiling and running examples for checking:"
+header "Now compiling and running examples for checking:"
 echo "  CC [fjcore.cc]"
-time g++ -c -Wall -Woverloaded-virtual -ansi -pedantic -Wextra -Wshadow -O2 -g fjcore.cc
+time g++ -c ${buildflags} fjcore.cc
 echo
 for idx in 01 02 04 05 08 09 10; do
     fname=$(ls $fjdir/example/$idx-*.cc)
@@ -307,7 +352,7 @@ for idx in 01 02 04 05 08 09 10; do
 	     sed 's/\/\/FJENDHEADER/#include "fjcore.hh"/;s/^#include "fastjet\/.*$//g' > $fname
 
     echo "  CC   [$fname]"
-    g++ -c -Wall -Woverloaded-virtual -ansi -pedantic -Wextra -Wshadow -O2 -g $fname || { echo "Failed."; exit 1; }
+    g++ -c ${buildflags} $fname || { echo "Failed."; exit 1; }
     echo "  LD   [${fname%.cc}]"
     # GPS: removed -g from the following line, which was generating .dSYM 
     #      debugging symbol directories on a mac
@@ -326,8 +371,7 @@ done
     
 
 # remove the temporary files
-echo "======================================================================"
-echo "Cleaning unnecessary files"
+header "Cleaning unnecessary files"
 rm -Rf src include Makefile *.o
 rm -Rf 01-basic # left over from rm above
 
