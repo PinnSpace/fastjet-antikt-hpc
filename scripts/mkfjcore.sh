@@ -195,6 +195,7 @@ int main(){
 EOF
     g++ -Lsrc -lfjcore -I. -Iinclude ${buildflags} -D__FJCORE__ tmp.cc  || error "Failed to build with $hh"
 done
+# a.out* is needed on mac because mac creates a bunch of a.out* directories and files
 rm -r tmp.cc a.out*
 
 # now merge everything in a single header and a single source
