@@ -32,7 +32,7 @@
 #include "fastjet/config.h"
 #include <sstream>
 
-#ifndef __FJCORE__
+#ifndef __FASTJET_ONLY_CORE__
 // printing the stack would need execinfo
 #ifdef FASTJET_HAVE_EXECINFO_H
 #include <execinfo.h>
@@ -42,7 +42,7 @@
 #include <cxxabi.h>
 #endif // FASTJET_HAVE_DEMANGLING_SUPPORT
 #endif // FASTJET_HAVE_EXECINFO_H
-#endif  // __FJCORE__
+#endif  // __FASTJET_ONLY_CORE__
 
 FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
 
@@ -59,12 +59,12 @@ bool Error::_print_backtrace = false;
 ostream * Error::_default_ostr = & cerr;
 #endif  // FASTJET_HAVE_LIMITED_THREAD_SAFETY
 
-#if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FJCORE__)
+#if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FASTJET_ONLY_CORE__)
   LimitedWarning Error::_execinfo_undefined;
 #endif
 
 //----------------------------------------------------------------------
-#ifndef __FJCORE__ 
+#ifndef __FASTJET_ONLY_CORE__ 
 
 // demangling only is included, i.e. --enable-demangling is specified
 // at configure time, execinfo.h is present and the GNU C++ ABI is
@@ -113,7 +113,7 @@ string Error::_demangle(const char* symbol) {
   return symbol;
 }
 #endif  // FASTJET_HAVE_DEMANGLING_SUPPORT && FASTJET_HAVE_EXECINFO_H
-#endif  // __FJCORE__
+#endif  // __FASTJET_ONLY_CORE__
 
 
 //----------------------------------------------------------------------
@@ -129,7 +129,7 @@ Error::Error(const std::string & message_in) {
     ostringstream oss;
     oss << "fastjet::Error:  "<< message_in << endl;
 
-#ifndef __FJCORE__
+#ifndef __FASTJET_ONLY_CORE__
     // only print the stack if execinfo is available and stack enabled
 #ifdef FASTJET_HAVE_EXECINFO_H
     if (_print_backtrace){
@@ -151,7 +151,7 @@ Error::Error(const std::string & message_in) {
       free(messages);
     }
 #endif  // FASTJET_HAVE_EXECINFO_H
-#endif  // __FJCORE__
+#endif  // __FASTJET_ONLY_CORE__
 
 #ifdef FASTJET_HAVE_LIMITED_THREAD_SAFETY
     if (_stream_mutex){
@@ -169,7 +169,7 @@ Error::Error(const std::string & message_in) {
 
 //----------------------------------------------------------------------
 void Error::set_print_backtrace(bool enabled) {
-#if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FJCORE__)
+#if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FASTJET_ONLY_CORE__)
   if (enabled) {
     _execinfo_undefined.warn("Error::set_print_backtrace(true) will not work with this build of FastJet");
   }

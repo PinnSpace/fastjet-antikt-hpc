@@ -37,9 +37,9 @@
 #include "fastjet/internal/LazyTiling9Alt.hh"
 #include "fastjet/internal/LazyTiling9.hh"
 #include "fastjet/internal/LazyTiling25.hh"
-#ifndef __FJCORE__
+#ifndef __FASTJET_ONLY_CORE__
 #include "fastjet/internal/LazyTiling9SeparateGhosts.hh"
-#endif  // __FJCORE__
+#endif  // __FASTJET_ONLY_CORE__
 #include<iostream>
 #include<sstream>
 #include<fstream>
@@ -419,7 +419,7 @@ void ClusterSequence::_initialise_and_run_no_decant () {
     _plugin_activated = false;
 
   } else if (_strategy == N2MHTLazy9AntiKtSeparateGhosts) {
-#ifndef __FJCORE__
+#ifndef __FASTJET_ONLY_CORE__
     // attempt to use an external tiling routine -- it manipulates
     // the CS history via the plugin mechanism
     _plugin_activated = true;
@@ -428,7 +428,7 @@ void ClusterSequence::_initialise_and_run_no_decant () {
     _plugin_activated = false;
 #else 
     throw Error("N2MHTLazy9AntiKtSeparateGhosts strategy not supported with FJCORE");
-#endif  // __FJCORE__
+#endif  // __FASTJET_ONLY_CORE__
 
   } else if (_strategy == NlnN) {
     this->_delaunay_cluster();

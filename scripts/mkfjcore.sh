@@ -160,7 +160,7 @@ EOF
 cat >src/Makefile <<EOF
 SRCS = $fastjet_sources
 OBJS =  \$(patsubst %.cc,%.o,\$(SRCS))
-CFLAGS = ${buildflags} -D__FJCORE__ -I../include
+CFLAGS = ${buildflags} -D__FASTJET_ONLY_CORE__ -I../include
 
 %.o: %.cc
 ${TAB}g++ -c \$(CFLAGS) \$<
@@ -193,7 +193,7 @@ int main(){
   return 0;
 }
 EOF
-    g++ -Lsrc -lfjcore -I. -Iinclude ${buildflags} -D__FJCORE__ tmp.cc  || error "Failed to build with $hh"
+    g++ -Lsrc -lfjcore -I. -Iinclude ${buildflags} -D__FASTJET_ONLY_CORE__ tmp.cc  || error "Failed to build with $hh"
 done
 # a.out* is needed on mac because mac creates a bunch of a.out* directories and files
 rm -r tmp.cc a.out*
@@ -206,7 +206,7 @@ cat >fjcore.hh <<EOF
 #ifndef __FJCORE_HH__
 #define __FJCORE_HH__
 
-#define __FJCORE__   // remove all the non-core code (a safekeeper)
+#define __FJCORE_ONLY_CORE__  // remove all the non-core code (a safekeeper)
 #define DROP_CGAL    // disable CGAL support
 
 EOF
@@ -260,7 +260,7 @@ echo; echo "Cleaning the resulting files:"
 wc -cl fjcore.{hh,cc}
 echo "  - removing ifdef'ed code"
 for fn in fjcore.hh fjcore.cc; do
-    awk 'BEGIN{level=0;outcore=0;elsecore=0}{if (NF==0){next;} if ($1~/^#if/){level=level+1} if ($1=="#ifndef" && $2=="__FJCORE__"){outcore=level} if (outcore==0){print $0} if ($1~/^#endif/){ if (level==outcore){elsecore=0;outcore=0} level=level-1}  if (elsecore==1){ print $0} if ($1~/^#else/ && level==outcore){elsecore=1}}' $fn > tmp
+    awk 'BEGIN{level=0;outcore=0;elsecore=0}{if (NF==0){next;} if ($1~/^#if/){level=level+1} if ($1=="#ifndef" && $2=="__FASTJET_ONLY_CORE__"){outcore=level} if (outcore==0){print $0} if ($1~/^#endif/){ if (level==outcore){elsecore=0;outcore=0} level=level-1}  if (elsecore==1){ print $0} if ($1~/^#else/ && level==outcore){elsecore=1}}' $fn > tmp
     mv tmp $fn
 done
 wc -cl fjcore.{hh,cc}

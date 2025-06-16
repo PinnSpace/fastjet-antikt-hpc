@@ -36,7 +36,7 @@
 #include "fastjet/internal/base.hh"
 #include "fastjet/config.h"
 //#include <exception>
-#if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FJCORE__)
+#if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FASTJET_ONLY_CORE__)
 #include "fastjet/LimitedWarning.hh"
 #endif
 #ifdef FASTJET_HAVE_LIMITED_THREAD_SAFETY
@@ -97,7 +97,7 @@ public:
 
 private:
 
-#ifndef __FJCORE__
+#ifndef __FASTJET_ONLY_CORE__
 #if defined(FASTJET_HAVE_EXECINFO_H) && defined(FASTJET_HAVE_DEMANGLING_SUPPORT)
   /// demangle a given backtrace symbol
   std::string _demangle(const char* symbol);
@@ -118,7 +118,7 @@ private:
 #endif // FASTJET_HAVE_LIMITED_THREAD_SAFETY
 
 
-#if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FJCORE__)
+#if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FASTJET_ONLY_CORE__)
   static LimitedWarning _execinfo_undefined;
 #endif
 };

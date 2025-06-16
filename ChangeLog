@@ -1,5 +1,19 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-06-16 Gregory + Gavin
+
+	* [many files]:
+	replaced __FJCORE__ -> __FASTJET_ONLY_CORE__ everywhere except
+	fastjet_timing_plugins.cc, so that the __FJCORE__ symbol is 
+	no longer used anywhere in the library. This is to address
+	internal issue 2025-06-fjcore-v-fastjet-on-mac, where #include
+	of fjcore followed by fastjet was causing dbus errors, because
+	the vtable in fastjet includes was pbeing presented differently
+	when the __FJCORE__ symbol was defined (as it was in fjcore.hh)
+
+	* mkfjcore.sh:
+	adapted this to use the new __FASTJET_ONLY_CORE__ symbol.
+
 2025-06-15 Sun  <gavin.salam@physics.ox.ac.uk>
 
 	* mkfjcore.sh:
