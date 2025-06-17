@@ -2,6 +2,11 @@
 
 2025-06-17  Gregory Soyez  <soyez@fastjet.fr> + Gavin + Matteo
 
+	* src/ClusterSequence.cc:
+	changed the link to the  "modules" tab to "topics"
+
+2025-06-17  Gregory Soyez  <soyez@fastjet.fr> + Gavin + Matteo
+
 	* Doxyfile:
 	updated to doxygen-1.9.8: removed obsolete tags + restored the
 	inheritance graphs (updated font)

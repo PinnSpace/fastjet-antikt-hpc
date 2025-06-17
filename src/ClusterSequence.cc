@@ -95,7 +95,7 @@ FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
  * \section further_info Further information
  *
  * - Selected classes ordered by topics can be found under the <a
- * href="modules.html">modules</a> tab.
+ * href="topics.html">topics</a> tab.
  *
  * - The complete list of classes is available under the  <a
  * href="annotated.html">classes</a> tab.
