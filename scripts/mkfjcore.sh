@@ -36,7 +36,8 @@ header "Using cmake to generate config file"
 if [[ -d ${cmakebuild} ]]; then
   error "A previous ${cmakebuild} directory exists. Exiting."
 fi
-cmake -S .. -B build-fjcore -DFASTJET_HAVE_THREAD_SAFETY=OFF -DFASTJET_HAVE_LIMITED_THREAD_SAFETY=OFF
+cmake -S .. -B build-fjcore -DFASTJET_HAVE_THREAD_SAFETY=OFF -DFASTJET_HAVE_LIMITED_THREAD_SAFETY=OFF \
+      || error "CMake failed"
 
 # extra info we need from the cmake build
 configauto=${cmakebuild}/include/fastjet/config_auto.h
