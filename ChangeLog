@@ -1,5 +1,11 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-06-17  Gregory Soyez  <soyez@fastjet.fr> + Gavin + Matteo
+
+	* Doxyfile:
+	updated to doxygen-1.9.8: removed obsolete tags + restored the
+	inheritance graphs (updated font)
+
 2025-06-17  Gavin  + Gregory
 
 	* regression-tests/nightly-check.pl:
