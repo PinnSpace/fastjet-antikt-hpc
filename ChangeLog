@@ -1,5 +1,16 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-06-17  Gavin  + Gregory
+
+	* regression-tests/nightly-check.pl:
+	added -no-git-checks options, to facilitate testing of
+	modifications to the nightly-check script itself;
+
+	arranged for initial autotools "make dist" operation
+	to take place in an `autobuild` sub-directory so as to
+	avoid conflicts between the autoconf run (for make dist)
+	and the cmake run (for mkfjcore.sh).
+
 2025-06-16 Gregory + Gavin
 
 	* [many files]:

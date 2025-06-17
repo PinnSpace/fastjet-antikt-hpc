@@ -183,12 +183,14 @@ $tarName="";
 $verbose="";
 %only=(); $only="";
 $listSetups="";
+$dogitchecks=1;
 while ($arg = shift @ARGV) {
   if    ($arg eq "-mail")      {$mail = 1;}
   elsif ($arg eq "-mailgavin") {$mail = 1; $mailAddr='salam@lpthe.jussieu.fr';}
   elsif ($arg eq "-mailgregory"){$mail = 1; $mailAddr='soyez@lpthe.jussieu.fr';}
   elsif ($arg eq "-mailmatteo"){$mail = 1; $mailAddr='cacciari@lpthe.jussieu.fr';}
   elsif ($arg eq "-verbose")   {$verbose = 1;}
+  elsif ($arg eq "-no-git-checks") {$dogitchecks=0;}
   elsif ($arg eq "-only")      {
     $only = shift @ARGV;
     foreach $index (split(",",$only)) {$only{$index} = 1;}
@@ -258,7 +260,9 @@ MAIN: while (1) {
 
 
     $usegit=1;
-    if ($usegit) {
+
+    $dogitchecks=($usegit && $dogitchecks);
+    if ($dogitchecks) {
       # check nothing uncommitted
       $gitstatus=`git status --porcelain --untracked-files=no 2>&1`; chomp $gitstatus;
       if ($gitstatus ne '') {&fail("git status is not clean",$gitstatus);}
@@ -289,7 +293,7 @@ MAIN: while (1) {
       @giturl = split(" ",$giturl);
       $giturl = $giturl[1];
       $summary .= "SUMMARY: $date, git [$giturl] $gitlog ---------------------------------------------------\n\n";
-    } else {
+    } elsif (! $usegit) {
       #--- svn update --------------------------------------------------------
       &message("* running svn update\n");
       $svnup=`svn update 2>&1`;
@@ -337,20 +341,22 @@ MAIN: while (1) {
     }
 
     #--- make dist ------------------------------------------------------
-    &message("* running make dist");
-    $makedist=`make dist 2>&1`;
-    if ($makedist =~ / error[: ]/i || $makedist !~ />(.*?tar.gz)/) {
+    &message("* running configure & make dist");
+    if (! -d "autobuild") {system("mkdir autobuild");}
+    $makedist=`(cd autobuild; ../configure --enable-swig --enable-pyext; make dist; cd .. )2>&1`;
+    if ($makedist =~ /error[: ]/i || $makedist !~ />(.*?tar.gz)/) {
       &message("\n");
       &fail ("make dist", $makedist);
     } else {
       $tarName = $1;
       &message(" -> $tarName\n");
+      system("mv autobuild/$tarName .");
     }
 
     #--- extract fjcore ------------------------------------------------------
     &message("* extracting fjcore");
     $makefjcore=`cd scripts; ./mkfjcore.sh $tmpDir 2>&1; cd ..`;
-    if ($makefjcore =~ / error[: ]/i || $makefjcore !~ /making (.*.tar.gz) tarball/) {
+    if ($makefjcore =~ /error[: ]/i || $makefjcore !~ /making (.*.tar.gz) tarball/) {
       &message("\n");
       &fail ("extracting fjcore", $makefjcore);
     } else {
@@ -442,9 +448,13 @@ sub finish () {
   if ($tmpDir && !$fail && !$remote) { 
     &message("* removing $tmpDir\n");
     system("rm -rf $tmpDir");
-    &message("* restoring git state, in case of any modified files (e.g. config.h.in)");
-    system("git restore .");
-    system("pushd plugins/SISCone/siscone; git restore .; popd");
+    if ($dogitchecks) {
+      # if we checked that the git state was clean at the start, then
+      # we restore the git state at this point
+      &message("* restoring git state, in case of any modified files (e.g. config.h.in)");
+      system("git restore .");
+      system("pushd plugins/SISCone/siscone; git restore .; popd");
+    }
   };
 
   # send mail if relevant, or deposit a message for the program that called us
