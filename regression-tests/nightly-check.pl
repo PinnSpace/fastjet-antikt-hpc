@@ -2,14 +2,16 @@
 #
 # Script to help us perform a nightly check of fastjet
 #
-#    -mail        sends mail to all authors, otherwise output goes to screen
-#    -mailgavin   sends mail to just gavin
-#    -mailgregory sends mail to just gregory
-#    -mailmatteo  sends mail to just matteo
-#    -verbose     output goes to screen even if we also ask for mail
-#    -only index  runs only the setup corresponding to the index that's 
-#                 requested (can also take a comma-separated list of indices)
-#    -list        lists the different setups and the index of each
+#    -mail           sends mail to all authors, otherwise output goes to screen
+#    -mailgavin      sends mail to just gavin
+#    -mailgregory    sends mail to just gregory
+#    -mailmatteo     sends mail to just matteo
+#    -verbose        output goes to screen even if we also ask for mail
+#    -only index     runs only the setup corresponding to the index that's 
+#                    requested (can also take a comma-separated list of indices)
+#    -list           lists the different setups and the index of each
+#    -no-git-checks  don't run git update , checks for clean git, or git restore at end
+#                    (only for development use)
 #
 # Various other options provide access to internals for running checks
 # on remote hosts. The set of configurations that are run is given in
