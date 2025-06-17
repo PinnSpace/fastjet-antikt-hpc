@@ -5,6 +5,9 @@
 	* src/ClusterSequence.cc:
 	changed the link to the  "modules" tab to "topics"
 
+	* src/ClusterSequence.cc:
+	replaced "\ref A A" -> "A" (no longer necessary)
+
 2025-06-17  Gregory Soyez  <soyez@fastjet.fr> + Gavin + Matteo
 
 	* Doxyfile:

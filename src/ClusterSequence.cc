@@ -67,30 +67,30 @@ FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
  * Many of the facilities of FastJet can be accessed through the three
  * following classes:
  *
- * - \ref PseudoJet "PseudoJet:" the basic class for holding the 4-momentum of a
+ * - PseudoJet: the basic class for holding the 4-momentum of a
  *   particle or a jet.
  *
- * - \ref JetDefinition "JetDefinition:" the combination of a #JetAlgorithm and its
+ * - JetDefinition: the combination of a #JetAlgorithm and its
  *   associated parameters. Can also be initialised with a \ref plugins "plugin".  
  *
- * - \ref ClusterSequence "ClusterSequence:" constructed with a vector of input (\ref PseudoJet "PseudoJet")
- *   particles and a \ref JetDefinition "JetDefinition", it computes and stores the
+ * - ClusterSequence: constructed with a vector of input (PseudoJet)
+ *   particles and a JetDefinition, it computes and stores the
  *   information on how the input particles are clustered into jets.
  *
  * \section advanced_classes Selected more advanced classes
  *
- * - \ref ClusterSequenceArea "ClusterSequenceArea:" with the help of an \ref AreaDefinition, provides
+ * - ClusterSequenceArea: with the help of an AreaDefinition, provides
  *   jets that also contain information about their area.
  *
  * \section Tools Selected additional tools
  *
- * - \ref JetMedianBackgroundEstimator "JetMedianBackgroundEstimator:" with the help of a \ref Selector "Selector", a \ref JetDefinition "JetDefinition" and
- *   an \ref AreaDefinition "AreaDefinition", allows one to estimate the background noise density in an event; for a simpler, quicker, effective alternative, use \ref GridMedianBackgroundEstimator "GridMedianBackgroundEstimator".
+ * - JetMedianBackgroundEstimator: with the help of a Selector, a JetDefinition and
+ *   an AreaDefinition, allows one to estimate the background noise density in an event; for a simpler, quicker, effective alternative, use GridMedianBackgroundEstimator.
  *
- * - \ref Transformer "Transformer:" class from which are derived various tools for
+ * - Transformer: class from which are derived various tools for
  *   manipulating jets and accessing their substructure. Examples are
- *   \ref Subtractor "Subtractor", \ref Filter "Filter", \ref Pruner "Pruner" and various taggers (e.g. \ref JHTopTagger "JHTopTagger"
- *   and \ref MassDropTagger "MassDropTagger").
+ *   Subtractor, Filter, Pruner and various taggers (e.g. JHTopTagger
+ *   and MassDropTagger).
  *
  * \section further_info Further information
  *
