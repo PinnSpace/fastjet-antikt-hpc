@@ -50,7 +50,7 @@ build_and_test_autoconf:
     - ./regression-tests/test-all-algs.pl -datadir data -nev 100
 
 # a more extensive CMake test with all plugins and python and CGAL
-build_and_test_cmake:
+build_and_test_cmake_and_fjcore:
   extends: .linux_gcc_runner
   stage: build
   before_script:
