@@ -146,9 +146,9 @@ using namespace std;
 // clause 2c of the GNU Public License (v2), under which
 // FastJet and its plugins are distributed.
 #ifdef FASTJET_HAVE_LIMITED_THREAD_SAFETY
-atomic<ostream *> ClusterSequence::_fastjet_banner_ostr{&cout};
+FASTJET_WINDLL atomic<ostream *> ClusterSequence::_fastjet_banner_ostr{&cout};
 #else
-ostream * ClusterSequence::_fastjet_banner_ostr = &cout;
+FASTJET_WINDLL ostream * ClusterSequence::_fastjet_banner_ostr = &cout;
 #endif  // FASTJET_HAVE_LIMITED_THREAD_SAFETY
 
 

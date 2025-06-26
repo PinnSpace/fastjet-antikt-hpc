@@ -135,6 +135,7 @@ $verbose = "";
 $depositNew = 0;
 $dataDir = "";
 $fjtpExec = "";
+$unzipcmd = "gunzip -c";
 
 # now allow user to play with things
 while ($arg = shift @ARGV) {
@@ -145,6 +146,7 @@ while ($arg = shift @ARGV) {
   elsif ($arg eq "-R"         ) {$R = shift @ARGV;}
   elsif ($arg eq "-deposit"   ) {$deposit = shift @ARGV;}
   elsif ($arg eq "-newdeposit") {$deposit = shift @ARGV; $depositNew = 1;}
+  elsif ($arg eq "-unzipcmd"  ) {$unzipcmd = (shift @ARGV);}
   elsif ($arg eq "-perl"      ) {$perlOut = "Perl Output:\n";}
   elsif ($arg eq "-newperl"   ) {$perlOut = "New Perl Output:\n";}
   elsif ($arg eq "-verbose"   ) {$verbose = 1;}
@@ -236,7 +238,7 @@ foreach $alg (@algs) {
         #$cmdline = "$execName -$algsp $stratcmd -R $R $out -nev $nev 2>\&1 < $localdataFile";
         $cmdline = "$execName -$algsp $stratcmd -R $R $areacmd $bkgdcmd $out -nev $nev 2>\&1";
         if ($localdataFile =~ /\.gz$/) {
-          $cmdline = "gunzip -c $localdataFile | $cmdline";
+          $cmdline = "$unzipcmd $localdataFile | $cmdline";
         } else {
           $cmdline = "$cmdline < $localdataFile ";
         }

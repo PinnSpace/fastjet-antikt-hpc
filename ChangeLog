@@ -2,6 +2,35 @@
 
 2025-06-17  Gregory Soyez  <soyez@fastjet.fr> + Gavin + Matteo
 
+	* scripts/mkfjcore.sh:
+	replaced fastjetjet...EXPORTS by fjcore...EXPORTS
+	and FASTJET...WINDLL by FJCORE...WINDLL.
+	Also resolved some bugs that arose post merge (e.g. include of 
+	fastjet/config_auto.h not being removed).
+
+	* include/fastjet/internal/LazyTiling25.hh:
+	* include/fastjet/internal/LazyTiling9.hh:
+	* src/LazyTiling25.cc:
+	* src/LazyTiling9.cc:
+	replaced INSTRUMENT2 (used for testing) -> FASTJET_INSTRUMENT2 
+
+	* .gitlab-ci.yml:
+	run mkfjcore.sh in the CI
+
+2025-06-17  Gregory Soyez  <soyez@fastjet.fr> + Gavin + Matteo + Lindsey Gray
+
+	* [many files]:
+
+	merged in MR !14 from Lindsey Gray, which supplements all static
+	variables with a FASTJET_WINDLL or FASTJET_TOOLS_WINDLL or similar
+	(was fastjet_VISIBILITY in the MR). That is then defined on Windows
+	only according to separate symbols such as fastjet_EXPORTS symbols,
+	which control whether a static symbol is being exported or imported.
+
+	This then evolved to become https://gitlab.com/fastjet/fastjet/-/merge_requests/25
+
+2025-06-17  Gregory Soyez  <soyez@fastjet.fr> + Gavin + Matteo
+
 	* src/ClusterSequence.cc:
 	changed the link to the  "modules" tab to "topics"
 
