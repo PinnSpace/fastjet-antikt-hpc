@@ -32,8 +32,8 @@ else()
   set_property(TARGET fastjet_swig PROPERTY SUFFIX ".${Python_SOABI}${CMAKE_SHARED_MODULE_SUFFIX}")
 endif()
 
-target_link_libraries(fastjet_swig PUBLIC fastjet)
-target_link_libraries(fastjet_swig PUBLIC fastjettools)
+target_link_libraries(fastjet_swig PUBLIC fastjet::fastjet)
+target_link_libraries(fastjet_swig PUBLIC fastjet::fastjettools)
 target_link_libraries(fastjet_swig PUBLIC Python::Module)
 
 #set_target_properties(fastjet_swig PROPERTIES INSTALL_RPATH "$ORIGIN/../../../../lib")

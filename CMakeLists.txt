@@ -124,6 +124,9 @@ option(FASTJET_ENABLE_CGAL
        "Enable compilation with CGAL (header-only) support, required for most of the NlnN strategies"  
        OFF)
 
+# do we build the examples?
+option(FASTJET_BUILD_EXAMPLES "Build the executables in the examples directory [default=ON]" ON)
+
 # thread safety
 option(FASTJET_HAVE_THREAD_SAFETY         "Turn on thread safety [default=ON]" ON)
 option(FASTJET_HAVE_LIMITED_THREAD_SAFETY "Turn on limited thread safety [default=ON]" ON)
@@ -191,6 +194,7 @@ option(FASTJET_HAVE_EXPLICIT_FOR_OPERATORS  "Compiler supports explicit operator
 
 # support for swig-based python bindings
 option(FASTJET_ENABLE_PYTHON "Enable building of swig-based fastjet python bindings" OFF)
+option(FASTJET_PYINTERFACE_ONLY "Only build the pyinterface model, relying on an external install of fastjet" OFF)
 
 #-------------------------------------------------------------------------
 # compile-time options
@@ -349,19 +353,29 @@ set(CONFIG_SUMMARY "FastJet configuration summary:
 
 #-------------------------------------------------------------------------
 # get into directories:
-add_subdirectory(include)  # for basic FJ headers
-add_subdirectory(src)      # for the main FJ library
-add_subdirectory(tools)    # fastjet toolkit
-add_subdirectory(plugins)  # fastjet clustering plugins
+if (NOT FASTJET_PYINTERFACE_ONLY)
+  add_subdirectory(include)  # for basic FJ headers
+  add_subdirectory(src)      # for the main FJ library
+  add_subdirectory(tools)    # fastjet toolkit
+  add_subdirectory(plugins)  # fastjet clustering plugins
+endif()
 message(STATUS "Installation prefix is ${CMAKE_INSTALL_PREFIX}")
 if (FASTJET_ENABLE_PYTHON)
+  if (FASTJET_PYINTERFACE_ONLY)
+    find_package(fastjet REQUIRED)
+    if(fastjet_FOUND)
+      message(STATUS "Found fastjet for pyinterface-only build: ${fastjet_DIR}")    
+    endif()
+  endif()
   add_subdirectory(pyinterface) # for python interface
   if (NOT IS_ABSOLUTE "${FASTJET_PYTHON_INSTALL_DIR}")
     set(FASTJET_PYTHON_INSTALL_DIR "${CMAKE_INSTALL_PREFIX}/${FASTJET_PYTHON_INSTALL_DIR}")
   endif()
   message(STATUS "Python interface enabled and will be installed to ${FASTJET_PYTHON_INSTALL_DIR}")
 endif()
-add_subdirectory(example)  # for examples (gets built after all the rest)
+if (NOT FASTJET_PYINTERFACE_ONLY AND FASTJET_BUILD_EXAMPLES)
+  add_subdirectory(example)  # for examples (gets built after all the rest)
+endif()
 
 
 # generate the configure file
@@ -391,49 +405,52 @@ install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/fastjet-config DESTINATION ${CMAKE_
 
 #--------------------------------------------------------------------------
 # enable testing functionality
-enable_testing()
-if (UNIX OR (WIN32 AND MINGW))
-  add_test(
-    NAME test_compare
-    COMMAND ${PROJECT_SOURCE_DIR}/test-compare.sh
+if(NOT FASTJET_PYINTERFACE_ONLY)
+  if (FASTJET_BUILD_EXAMPLES)
+    enable_testing()
+    if (UNIX OR (WIN32 AND MINGW))
+      add_test(
+        NAME test_compare
+        COMMAND ${PROJECT_SOURCE_DIR}/test-compare.sh
+      )
+    endif()
+  endif()
+
+  #--------------------------------------------------------------------------
+  # for accessing fastjet from other CMake projects
+  include(CMakePackageConfigHelpers)
+
+  # allow Fastjet to work with find_package
+  export(EXPORT FastjetTargets
+    NAMESPACE fastjet::
+    FILE "${CMAKE_CURRENT_BINARY_DIR}/fastjetTargets.cmake"
+  )
+
+  install(EXPORT FastjetTargets
+    NAMESPACE fastjet::
+    FILE fastjetTargets.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
+  )
+
+  configure_package_config_file(${CMAKE_CURRENT_SOURCE_DIR}/Config.cmake.in
+    "${CMAKE_CURRENT_BINARY_DIR}/fastjetConfig.cmake"
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
+    NO_SET_AND_CHECK_MACRO
+    NO_CHECK_REQUIRED_COMPONENTS_MACRO
+  )
+
+  write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake"
+    VERSION "${PROJECT_VERSION}"
+    COMPATIBILITY AnyNewerVersion
+  )
+
+  install(FILES
+    ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfig.cmake
+    ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
   )
 endif()
-
-#--------------------------------------------------------------------------
-# for accessing fastjet from other CMake projects
-include(CMakePackageConfigHelpers)
-
-# allow Fastjet to work with find_package
-export(EXPORT FastjetTargets
-  NAMESPACE fastjet::
-  FILE "${CMAKE_CURRENT_BINARY_DIR}/fastjetTargets.cmake"
-)
-
-install(EXPORT FastjetTargets
-  NAMESPACE fastjet::
-  FILE fastjetTargets.cmake
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
-)
-
-configure_package_config_file(${CMAKE_CURRENT_SOURCE_DIR}/Config.cmake.in
-  "${CMAKE_CURRENT_BINARY_DIR}/fastjetConfig.cmake"
-  INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
-  NO_SET_AND_CHECK_MACRO
-  NO_CHECK_REQUIRED_COMPONENTS_MACRO
-  )
-
-write_basic_package_version_file(
-  "${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake"
-  VERSION "${PROJECT_VERSION}"
-  COMPATIBILITY AnyNewerVersion
-  )
-
-install(FILES
-  ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfig.cmake
-  ${CMAKE_CURRENT_BINARY_DIR}/fastjetConfigVersion.cmake
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/fastjet
-  )
-
 
 message(STATUS "${CONFIG_SUMMARY}")
 
