@@ -1,4 +1,4 @@
- #ifndef __FASTJET_ERROR_HH__
+#ifndef __FASTJET_ERROR_HH__
 #define __FASTJET_ERROR_HH__
 
 //FJSTARTHEADER
@@ -107,19 +107,19 @@ private:
   std::string _message;                ///< error message
 
 #ifdef FASTJET_HAVE_LIMITED_THREAD_SAFETY
-  static std::atomic<bool> _print_errors;           ///< do we print anything?
-  static std::atomic<bool> _print_backtrace;        ///< do we print the backtrace?
-  static std::atomic<std::ostream *> _default_ostr; ///< the output stream (cerr if not set)
-  static std::atomic<std::mutex *> _stream_mutex; ///< the mutex for the output stream (nullptr if not set)
+  FASTJET_WINDLL static std::atomic<bool> _print_errors;           ///< do we print anything?
+  FASTJET_WINDLL static std::atomic<bool> _print_backtrace;        ///< do we print the backtrace?
+  FASTJET_WINDLL static std::atomic<std::ostream *> _default_ostr; ///< the output stream (cerr if not set)
+  FASTJET_WINDLL static std::atomic<std::mutex *> _stream_mutex; ///< the mutex for the output stream (nullptr if not set)
 #else
-  static bool _print_errors;           ///< do we print anything?
-  static bool _print_backtrace;        ///< do we print the backtrace?
-  static std::ostream * _default_ostr; ///< the output stream (cerr if not set)
+  FASTJET_WINDLL static bool _print_errors;           ///< do we print anything?
+  FASTJET_WINDLL static bool _print_backtrace;        ///< do we print the backtrace?
+  FASTJET_WINDLL static std::ostream * _default_ostr; ///< the output stream (cerr if not set)
 #endif // FASTJET_HAVE_LIMITED_THREAD_SAFETY
 
 
 #if (!defined(FASTJET_HAVE_EXECINFO_H)) || defined(__FASTJET_ONLY_CORE__)
-  static LimitedWarning _execinfo_undefined;
+  FASTJET_WINDLL static LimitedWarning _execinfo_undefined;
 #endif
 };
 

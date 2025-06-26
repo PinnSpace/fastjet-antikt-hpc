@@ -26,8 +26,11 @@ else()
   set_target_properties(fastjet_swig PROPERTIES INSTALL_RPATH "$ORIGIN/../${CMAKE_INSTALL_LIBDIR}:$ORIGIN/../../../../${CMAKE_INSTALL_LIBDIR}")
 endif()
 
-# Unix only, Windows is different
-set_property(TARGET fastjet_swig PROPERTY SUFFIX ".${Python_SOABI}${CMAKE_SHARED_MODULE_SUFFIX}")
+if (MSVC)
+  set_property(TARGET fastjet_swig PROPERTY SUFFIX ".${Python_SOABI}.pyd")
+else()
+  set_property(TARGET fastjet_swig PROPERTY SUFFIX ".${Python_SOABI}${CMAKE_SHARED_MODULE_SUFFIX}")
+endif()
 
 target_link_libraries(fastjet_swig PUBLIC fastjet)
 target_link_libraries(fastjet_swig PUBLIC fastjettools)

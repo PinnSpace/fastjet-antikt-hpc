@@ -19,3 +19,7 @@ target_link_libraries(ATLASConePlugin PUBLIC fastjet)
 
 # directly install the header from here
 install(FILES fastjet/ATLASConePlugin.hh DESTINATION include/fastjet)
+
+if (MSVC)
+  target_compile_definitions(ATLASConePlugin PUBLIC -D_USE_MATH_DEFINES)
+endif()

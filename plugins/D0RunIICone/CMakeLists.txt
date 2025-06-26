@@ -6,6 +6,7 @@ list(APPEND D0RunIIConePlugin_SOURCES
 # build a local library
 add_library(D0RunIIConePlugin OBJECT ${D0RunIIConePlugin_SOURCES})
 set_property(TARGET D0RunIIConePlugin PROPERTY POSITION_INDEPENDENT_CODE ON)
+target_compile_definitions(D0RunIIConePlugin PRIVATE -Dfastjetplugins_EXPORTS)
 
 if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
   target_compile_options(D0RunIIConePlugin PUBLIC /Ob0)

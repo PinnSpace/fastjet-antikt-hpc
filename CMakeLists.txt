@@ -97,6 +97,9 @@ set(CMAKE_CXX_STANDARD 14)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)  # <--- GPS 2025-05-22: disable GNU extensions, which cause problems with CGAL on amd64
 set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
+if (MSVC)
+  set(CMAKE_WINDOWS_EXPORT_ALL_SYMBOLS ON)
+endif()
 
 if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
@@ -181,7 +184,7 @@ option(FASTJET_HAVE_OVERRIDE   "Compiler supports override"  ON)
 option(FASTJET_HAVE_CXX14_DEPRECATED   "Compiler supports [[deprecated]] (C++14)"  ON)
 
 # support for "__attribute__(deprecated)" off by default (use [[deprecated instead]])
-option(FASTJET_HAVE_GNUCXX_DEPRECATED "Compiler supports __attribute__(deprecated) (use [[deprecated]] instaead"  OFF)
+option(FASTJET_HAVE_GNUCXX_DEPRECATED "Compiler supports __attribute__(deprecated) (use [[deprecated]] instead"  OFF)
 
 # support for "explicit operator" comes automatically as part of C++11 (can be manually disabled)
 option(FASTJET_HAVE_EXPLICIT_FOR_OPERATORS  "Compiler supports explicit operator (C++11)"  ON)
@@ -196,25 +199,35 @@ include(CheckCXXCompilerFlag)
 include(CheckIncludeFileCXX)
 
 if (MSVC)
-  message(WARNING "Compilation with MSVC/Windows is not supported in this version of FastJet.")
+  message(WARNING "BUILDING FASTJET ON WINDOWS IS NOT SUPPORTED BY THE FASTJET AUTHORS!!!\nDO NOT EXPECT SUPPORT IF THINGS GO WRONG!!!\nWITHIN SCIKIT-BUILD-CORE, CONTACT SCIKIT DEVELOPERS FOR HELP")
   # This flags has been requested in some MRs. While it is included here
   # it has not been tested by the FastJet authors.
-  set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -D_USE_MATH_DEFINES")
+  add_compile_definitions(-D_USE_MATH_DEFINES)
 endif()
 
 # for every flag in FLAG_LIST, we will check if the compiler supports it
 # and if so, add it to the list of compile options
 set (FLAG_LIST "")
-list(APPEND FLAG_LIST -Wall -Wshadow)
+if (NOT MSVC)
+  list(APPEND FLAG_LIST -Wall -Wshadow)
+endif()
 
 
 if (FASTJET_ENABLE_DEBUG)
-  list(APPEND FLAG_LIST -g)
-  list(APPEND FLAG_LIST -Woverloaded-virtual)
+  if (MSVC)
+    list(APPEND FLAG_LIST /Zi)
+  else()
+    list(APPEND FLAG_LIST -g)
+    list(APPEND FLAG_LIST -Woverloaded-virtual)
+  endif()
 endif()
 
 if (FASTJET_ENABLE_EXTRA_WARNINGS)
-  list(APPEND FLAG_LIST -pedantic -Wextra -Wshadow)
+  if (MSVC)
+    list(APPEND FLAG_LIST /W4)
+  else()
+    list(APPEND FLAG_LIST -pedantic -Wextra -Wshadow)
+  endif()
 endif()
 
 foreach(flag  ${FLAG_LIST})
@@ -379,10 +392,12 @@ install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/fastjet-config DESTINATION ${CMAKE_
 #--------------------------------------------------------------------------
 # enable testing functionality
 enable_testing()
-add_test(
-  NAME test_compare
-  COMMAND ${PROJECT_SOURCE_DIR}/test-compare.sh
-)
+if (UNIX OR (WIN32 AND MINGW))
+  add_test(
+    NAME test_compare
+    COMMAND ${PROJECT_SOURCE_DIR}/test-compare.sh
+  )
+endif()
 
 #--------------------------------------------------------------------------
 # for accessing fastjet from other CMake projects

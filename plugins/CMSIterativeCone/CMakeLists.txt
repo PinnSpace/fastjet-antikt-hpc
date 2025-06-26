@@ -12,3 +12,7 @@ target_link_libraries(CMSIterativeConePlugin PUBLIC fastjet)
 
 # directly install the header from here
 install(FILES fastjet/CMSIterativeConePlugin.hh DESTINATION include/fastjet)
+
+if (MSVC)
+  target_compile_definitions(CMSIterativeConePlugin PUBLIC -D_USE_MATH_DEFINES)
+endif()

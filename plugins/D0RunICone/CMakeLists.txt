@@ -6,6 +6,7 @@ list(APPEND D0RunIConePlugin_SOURCES
 # build a local library
 add_library(D0RunIConePlugin OBJECT ${D0RunIConePlugin_SOURCES})
 set_property(TARGET D0RunIConePlugin PROPERTY POSITION_INDEPENDENT_CODE ON)
+target_compile_definitions(D0RunIConePlugin PRIVATE -Dfastjetplugins_EXPORTS)
 
 target_include_directories(D0RunIConePlugin
                            PUBLIC

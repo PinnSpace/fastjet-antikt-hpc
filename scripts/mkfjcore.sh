@@ -250,7 +250,7 @@ mv fjcore.cc.tmp fjcore.cc
 
 
 echo; echo "Cleaning the #include directives"
-for pattern in $fastjet_headers $internal_sources; do
+for pattern in $fastjet_headers $internal_sources fastjet/config_auto.h ; do
     grep -v "include.*$pattern" fjcore.hh > tmp
     mv tmp fjcore.hh
     grep -v "include.*$pattern" fjcore.cc > tmp
@@ -303,7 +303,7 @@ for fn in fjcore.hh fjcore.cc; do
       -e 's/FASTJET_BEGIN_NAMESPACE/FJCORE_BEGIN_NAMESPACE/g' \
       -e 's/FASTJET_END_NAMESPACE/FJCORE_END_NAMESPACE/g' \
       -e 's/__FASTJET/__FJCORE/g' \
-      -e 's/define FASTJET/ define FJCORE/g' \
+      -e 's/define FASTJET/define FJCORE/g' \
       -e 's/define _FASTJET/define _FJCORE/g' \
       -e 's/ifdef FASTJET/ifdef FJCORE/g' \
       -e 's/ifdef _FASTJET/ifdef _FJCORE/g' \
@@ -318,6 +318,12 @@ for fn in fjcore.hh fjcore.cc; do
       -e 's/FASTJET_DEPRECATED/FJCORE_DEPRECATED/g' \
       -e 's/FASTJET_VERSION/FJCORE_VERSION/g' \
       -e 's/INCLUDE_FASTJET_CONFIG/INCLUDE_FJCORE_CONFIG/g' \
+      -e 's/FASTJET_WINDLL/FJCORE_WINDLL/' \
+      -e 's/FASTJET_TOOLS_WINDLL/FJCORE_WINDLL/' \
+      -e 's/FASTJET_PLUGINS_WINDLL/FJCORE_WINDLL/' \
+      -e 's/fastjet_EXPORTS/fjcore_EXPORTS/g' \
+      -e 's/fastjettools_EXPORTS/fjcore_EXPORTS/g' \
+      -e 's/fastjetplugins_EXPORTS/fjcore_EXPORTS/g' \
        $fn \
        > tmp$$
   mv tmp$$ $fn

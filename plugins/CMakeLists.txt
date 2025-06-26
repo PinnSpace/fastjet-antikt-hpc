@@ -94,5 +94,20 @@ if (FASTJET_ENABLE_PLUGIN_SISCONE)
    target_link_libraries(fastjetplugins PUBLIC siscone::siscone siscone::siscone_spherical)
 endif()
 
-install(TARGETS fastjetplugins EXPORT FastjetTargets DESTINATION ${CMAKE_INSTALL_LIBDIR})
-
+# here we specify that runtime library components (e.g. .dlls, but not .so or .dylib)
+# go into the binary directory (e.g. /bin, rather than the library directory e.g /lib)
+# this is typical organization on windows installs
+install(TARGETS
+          fastjetplugins
+        EXPORT
+          FastjetTargets
+        RUNTIME
+          COMPONENT Runtime
+          DESTINATION ${CMAKE_INSTALL_BINDIR}
+        LIBRARY
+          COMPONENT Runtime
+          DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        ARCHIVE
+          COMPONENT Development
+          DESTINATION ${CMAKE_INSTALL_LIBDIR}
+        )

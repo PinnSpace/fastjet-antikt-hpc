@@ -102,11 +102,22 @@ Example
 #include "FastJetPythonExtensions.hh"
   %}
 
+%pythonbegin %{
+
+import os as _os
+if _os.name == 'nt':
+    module_dir = _os.path.dirname(_os.path.abspath(__file__))
+
+    dll_dir1 = _os.path.abspath(_os.path.join(module_dir, "../../../../bin"))
+
+    if _os.path.exists(dll_dir1):
+        _os.add_dll_directory(dll_dir1)
+%}
 
 %template(vectorPJ) std::vector<fastjet::PseudoJet>;
 
 //----------------------------------------------------------------------
-// handle exceptoins by introducing a FastJetError python class
+// handle exceptions by introducing a FastJetError python class
 // derived from python's Exception class
 //
 // Thanks to Patrick Komiske for the fix
