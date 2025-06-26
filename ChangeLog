@@ -1,5 +1,12 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2025-06-26 Thu  Gregory & Gavin (merging in !26 from Lindsey Gray)
+
+	* CMakeLists.txt:
+	* pyinterface/CMakeLists.txt:
+	!26 from Lindsey Gray: support for building just the python 
+	interface and for turning off the build of the examples
+
 2025-06-17  Gregory Soyez  <soyez@fastjet.fr> + Gavin + Matteo
 
 	* scripts/mkfjcore.sh:
