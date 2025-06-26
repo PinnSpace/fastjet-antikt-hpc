@@ -1,6 +1,9 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 2025-06-26 Gregory + Gavin
 
+	* NEWS:
+	preparing for 3.5.1 release
+
 	* plugins/SISCone/siscone:
 
 	updated SISCone to 3.1.2, with small CMake improvements (windows DLL

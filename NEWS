@@ -2,6 +2,32 @@ Release Notes for FastJet
 -------------------------
 
 ================================================================
+Summary of changes from v3.5.0 -> v3.5.1: 2025-06-XX
+================================================================
+
+Improvements to existing features:
+
+* CMake build system improvements, notably Windows DLL support and new
+  option to turn off build of examples and build just the Python
+  interface (thanks to Lindsey Gray and Andrii Verbytskyi). Note that
+  Windows is _not_ officially supported by the FastJet authors.
+
+Bug fixes:
+
+* resolved issue with fjcore & fastjet coexistence when fjcore header
+  was included before the fastjet one. New fjcore should work with
+  all past or current fastjet versions and vice-versa.
+
+* small fixes for doxygen processing with more recent doxygen versions
+
+* adjustments to use proper ${CMAKE_INSTALL_LIBDIR} (e.g. lib64) also
+  in RPATH
+
+Other changes:
+
+* SISCone updated to 3.1.2, with similar CMake improvements.
+
+================================================================
 Summary of changes from v3.4.3 -> v3.5.0: 2025-05-22
 ================================================================
 
