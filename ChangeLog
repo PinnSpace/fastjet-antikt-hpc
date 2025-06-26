@@ -1,4 +1,11 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2025-06-26 Gregory + Gavin
+
+	* plugins/SISCone/siscone:
+
+	updated SISCone to 3.1.2, with small CMake improvements (windows DLL
+	suppoer and  flag to avoid building examples) as supplied by Lindsey
+	Gray and  Andrii Verbytskyi
 
 2025-06-26 Thu  Gregory & Gavin (merging in !26 from Lindsey Gray)
 
