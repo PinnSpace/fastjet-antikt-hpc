@@ -56,9 +56,9 @@ cmake_minimum_required(VERSION 3.10.0..4.0.1)
 include(CMakePrintHelpers)
 
 # set the project name
-project(FastJet VERSION 3.5.1 LANGUAGES CXX)
+project(FastJet VERSION 3.5.2 LANGUAGES CXX)
 # set a pre-release version if relevant, e.g. "-beta1"
-set(PROJECT_VERSION_PRERELEASE "")
+set(PROJECT_VERSION_PRERELEASE "-devel")
 include(GNUInstallDirs)
 
 #----------------------------------------------------------------------
