@@ -398,6 +398,14 @@ set(CONFIG_LIBS_PLUGINS "-lfastjetplugins")
 if (FASTJET_ENABLE_PLUGIN_SISCONE) 
   set(CONFIG_LIBS_PLUGINS "${CONFIG_LIBS_PLUGINS} -lsiscone -lsiscone_spherical")
 endif()
+
+# Set shared library variables
+if (BUILD_SHARED_LIBS OR NOT DEFINED BUILD_SHARED_LIBS)
+  set(HAS_SHARED "yes")
+else()
+  set(HAS_SHARED "no")
+endif()
+
 configure_file(fastjet-config.in fastjet-config)
 
 install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/fastjet-config DESTINATION ${CMAKE_INSTALL_BINDIR})
