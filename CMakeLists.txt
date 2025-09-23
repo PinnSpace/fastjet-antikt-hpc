@@ -399,7 +399,8 @@ if (FASTJET_ENABLE_PLUGIN_SISCONE)
   set(CONFIG_LIBS_PLUGINS "${CONFIG_LIBS_PLUGINS} -lsiscone -lsiscone_spherical")
 endif()
 
-# Set shared library variables
+# Set HAS_SHARED, which gets used in the fastjet-config script
+# to determine whether it is legitimate to include and rpath
 if (BUILD_SHARED_LIBS OR NOT DEFINED BUILD_SHARED_LIBS)
   set(HAS_SHARED "yes")
 else()

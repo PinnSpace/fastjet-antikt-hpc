@@ -1,4 +1,12 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+
+2025-09-23 Gavin Salam (merging !29 from Alexander Puck Neuwirth)
+
+	* CMakeLists.txt:
+	defines the HAS_SHARED variable, which is used in fastjet-config
+	to determine whether it is legitimate to include an rpath in the 
+	--libs output.
+
 2025-07-01  FastJet team <fastjet@projects.hepforge.org>
 
 	Release of FastJet fastjet-3.5.1
