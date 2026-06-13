@@ -39,9 +39,8 @@ The following options can be added to the `cmake -S . -B build` invocation
   strategy for the pp kt algorithm
 
 * `-DFASTJET_ENABLE_PYTHON=ON`: turns on the build of the Python
-  interface. In contrast with autotools python support, swig is always
-  required, in contrast to the autotools build system, where in standard
-  FastJet release tarballs it is optional.
+  interface. SWIG is always required, in contrast to the autotools build
+  system, where, with standard FastJet release tarballs, SWIG is optional.
 
 * `-DCMAKE_BUILD_TYPE=TYPE` where TYPE is one of `Debug`, `Release`,
   `MinSizeRel` and `RelWithDebInfo`. The default is `Release`. Note that

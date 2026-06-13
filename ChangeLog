@@ -5,6 +5,9 @@
 	* Makefile.am:
 	added INSTALL-CMake.md to the list of files to be included in the tarball
 
+	* INSTALL-CMake.md:
+	clarifying language around SWIG
+
 2025-09-23 Gavin Salam (merging !29 from Alexander Puck Neuwirth)
 
 	* CMakeLists.txt:
