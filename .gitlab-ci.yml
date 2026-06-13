@@ -170,7 +170,7 @@ build_and_test_cmake_windows:
     - cmd.exe /c "call `"C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Auxiliary\Build\vcvars64.bat`" && set > %temp%\vcvars.txt"
     - Get-Content "$env:temp\vcvars.txt" | Foreach-Object { if ($_ -match "^(.*?)=(.*)$") { Set-Content "env:\$($matches[1])" $matches[2] } }
     #- cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE="$(where.exe python.exe)" -DFASTJET_ENABLE_ALLCXXPLUGINS=ON -DFASTJET_ENABLE_PYTHON=ON -Dunofficial-getopt-win32_DIR='C:\vcpkg\packages\getopt-win32_x64-windows\share\unofficial-getopt-win32' -DSWIG_EXECUTABLE="$(where.exe swig.exe)"
-    - cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE="$(where.exe python.exe)" -DFASTJET_ENABLE_ALLCXXPLUGINS=ON -DFASTJET_ENABLE_PYTHON=ON -DSWIG_EXECUTABLE="$(where.exe swig.exe)"
+    - cmake -G Ninja -S . -B build -DCMAKE_BUILD_TYPE=Release -DPython_EXECUTABLE="$(where.exe python.exe)" -DFASTJET_ENABLE_ALLCXXPLUGINS=ON -DFASTJET_ENABLE_PYTHON=ON -DCMAKE_TOOLCHAIN_FILE=C:/vcpkg/scripts/buildsystems/vcpkg.cmake -DSWIG_EXECUTABLE="$(where.exe swig.exe)"
     - cmake -LH build
     - cmake --build build --clean-first --parallel=4
     #- ctest --test-dir build -V
