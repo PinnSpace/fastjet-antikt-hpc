@@ -2,6 +2,9 @@
 
 2026-06-13 Gavin Salam 
 
+	* src/ClusterSequence_TiledN2.cc:
+	replaced tabs with spaces
+
 	* Makefile.am:
 	added INSTALL-CMake.md to the list of files to be included in the tarball
 
