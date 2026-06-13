@@ -8,6 +8,11 @@
 	* INSTALL-CMake.md:
 	clarifying language around SWIG
 
+	* plugins/SISCone/siscone:
+	* .gitlab-ci.yml:
+	updated to SISCone latest master, which fixes CI Windows issues around
+	getopt and adapted FastJet CI to work with it.
+
 2025-09-23 Gavin Salam (merging !29 from Alexander Puck Neuwirth)
 
 	* CMakeLists.txt:
