@@ -2,6 +2,14 @@
 
 2026-06-14 Gavin Salam 
 
+	* scripts/mkfjcore.sh:
+	* scripts/preamble-fjcore.txt:
+	arranged for git commit hash to be added to start of the
+	fjcore.(hh|cc) files and, in the preamble, clarified in that tiled
+	N^2 strategies _are_ included 
+
+2026-06-14 Gavin Salam 
+
 	* plugins/SISCone/siscone:
 	updated to latest SISCone master, which renames LICENSE -> COPYING
 	to avoid a `make dist` error about missing COPYING file.

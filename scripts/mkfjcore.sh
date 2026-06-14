@@ -45,8 +45,11 @@ version=$(grep "FASTJET_PACKAGE_VERSION" ${configauto} | sed 's/.*VERSION "//;s/
  || error "could not deduce FastJet version"
 cxxstd=c++$(grep "set.CMAKE_CXX_STANDARD " $fjdir/CMakeLists.txt | sed 's/.*CXX_STANDARD *//;s/[^0-9]$//') \
  || error "could not deduce C++ standard used by FastJet"
+# get the current git commit hash, replacing it with "unknown" if not in a git repository
+gitcommit=$(git rev-parse --short=8 HEAD 2>/dev/null || echo "unknown")
 
 echo -e "${BOLD}FastJet version: ${YELLOW}$version${NC}, to be built with C++ standard: ${YELLOW}${cxxstd}${NC}"
+echo -e "${BOLD}Git commit hash: ${YELLOW}$gitcommit${NC}"
 buildflags="-std=$cxxstd -Wall -Woverloaded-virtual -pedantic -Wextra -Wshadow -O2 -g"
 #-Wl,--enable-new-dtags 
 
@@ -339,7 +342,7 @@ done
 echo; echo "Including preamble with appropriate version number"
 for i in cc hh; do
   cat $scriptsdir/preamble-fjcore.txt fjcore.$i > tmp$$
-  sed "s/--FJVERSION--/$version/" tmp$$ > fjcore.$i
+  sed "s/--FJVERSION--/$version, git-hash $gitcommit/" tmp$$ > fjcore.$i
 done
 rm tmp$$
 sed "s/--FJVERSION--/$version/" $scriptsdir/preamble-fjcore.txt > README
