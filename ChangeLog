@@ -6,6 +6,16 @@
 	updated to latest SISCone master, which renames LICENSE -> COPYING
 	to avoid a `make dist` error about missing COPYING file.
 
+	* src/TilingExtent.cc:
+	in `TilingExtent::_determine_rapidity_extent`, added handling of
+	special case where _minrap and _maxrap were left unitialised because
+	all particles have E=|pz|, i.e. likely unreliable rapidity values.
+	This led to the tiling not being set up properly, with resulting
+	segfaults. Solution is to give them an initialisation that ensures 
+	some minimal sensible tiling.
+
+	More info at internal issue-tracker/2026-06-tile-segfault
+
 2026-06-13 Gavin Salam 
 
 	* src/ClusterSequence_TiledN2.cc:
