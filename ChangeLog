@@ -1,5 +1,11 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2026-06-14 Gavin Salam 
+
+	* plugins/SISCone/siscone:
+	updated to latest SISCone master, which renames LICENSE -> COPYING
+	to avoid a `make dist` error about missing COPYING file.
+
 2026-06-13 Gavin Salam 
 
 	* src/ClusterSequence_TiledN2.cc:
