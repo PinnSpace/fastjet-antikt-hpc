@@ -2,10 +2,13 @@
 
 2026-06-14 Gavin Salam 
 
+	* NEWS:
+	drafting main parts in view of 3.5.2 release.
+
 	* scripts/mkfjcore.sh:
 	* scripts/preamble-fjcore.txt:
 	arranged for git commit hash to be added to start of the
-	fjcore.(hh|cc) files and, in the preamble, clarified in that tiled
+	fjcore.(hh|cc) files and, in the preamble, clarified that in tiled
 	N^2 strategies _are_ included 
 
 2026-06-14 Gavin Salam 
