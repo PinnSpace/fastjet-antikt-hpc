@@ -1,4 +1,12 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2026-10-11 Gavin
+
+	* src/ClusterSequence.cc:
+	fixed bug where `_Qtot` was not being set in copy and assignment
+	(missing from list in transfer_from_sequence), as reported
+	by Giovanni Stagnitto. Had an impact also on calculations / use
+	of ycut in copied ClusterSequence objects.
+
 2026-09-26  FastJet team <fastjet@projects.hepforge.org>
 
 	Release of FastJet fastjet-3.5.2

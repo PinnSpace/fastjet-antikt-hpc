@@ -860,6 +860,7 @@ void ClusterSequence::transfer_from_sequence(const ClusterSequence & from_seq,
   _strategy                = from_seq._strategy               ;
   _jet_algorithm           = from_seq._jet_algorithm          ;
   _plugin_activated        = from_seq._plugin_activated       ;
+  _Qtot                    = from_seq._Qtot                   ;
 
   // the data
 
