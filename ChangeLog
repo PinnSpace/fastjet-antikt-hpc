@@ -1,4 +1,9 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2026-10-17 Gavin
+
+	* NEWS:
+	prepared NEWS for 3.5.3 release
+	
 2026-10-11 Gavin
 
 	* src/ClusterSequence.cc:

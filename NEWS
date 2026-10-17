@@ -2,6 +2,16 @@ Release Notes for FastJet
 -------------------------
 
 ================================================================
+Summary of changes from v3.5.2 -> v3.5.3: 2026-10-XX
+================================================================
+
+Bug fixes:
+
+* fixed issue where copies of ClusterSequence objects failed to copy
+  underlying value of centre-of-mass energy Q. Relevant for e+e-
+  collisions and use with ycut thresholds. Reported by Giovanni Stagnitto. 
+
+================================================================
 Summary of changes from v3.5.1 -> v3.5.2: 2026-09-26
 ================================================================
 
