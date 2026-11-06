@@ -127,6 +127,9 @@ option(FASTJET_ENABLE_CGAL
 # do we build the examples?
 option(FASTJET_BUILD_EXAMPLES "Build the executables in the examples directory [default=ON]" ON)
 
+# do we build the C++ testsuite?
+option(FASTJET_BUILD_TESTSUITE "Build and register the testsuite programs [default=ON]" ON)
+
 # thread safety
 option(FASTJET_HAVE_THREAD_SAFETY         "Turn on thread safety [default=ON]" ON)
 option(FASTJET_HAVE_LIMITED_THREAD_SAFETY "Turn on limited thread safety [default=ON]" ON)
@@ -169,6 +172,10 @@ endif()
 
 if (FASTJET_ENABLE_ALLPLUGINS)
   set(FASTJET_ENABLE_PLUGIN_PXCONE             ON)
+endif()
+
+if (NOT FASTJET_PYINTERFACE_ONLY)
+  enable_testing()
 endif()
 
 # compile-time debugging info
@@ -376,6 +383,9 @@ endif()
 if (NOT FASTJET_PYINTERFACE_ONLY AND FASTJET_BUILD_EXAMPLES)
   add_subdirectory(example)  # for examples (gets built after all the rest)
 endif()
+if (NOT FASTJET_PYINTERFACE_ONLY AND FASTJET_BUILD_TESTSUITE)
+  add_subdirectory(testsuite)
+endif()
 
 
 # generate the configure file
@@ -416,7 +426,6 @@ install(PROGRAMS ${CMAKE_CURRENT_BINARY_DIR}/fastjet-config DESTINATION ${CMAKE_
 # enable testing functionality
 if(NOT FASTJET_PYINTERFACE_ONLY)
   if (FASTJET_BUILD_EXAMPLES)
-    enable_testing()
     if (UNIX OR (WIN32 AND MINGW))
       add_test(
         NAME test_compare

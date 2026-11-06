@@ -1,4 +1,21 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2026-11-06 Fri  Gavin + GPT-6 Luna medium effort
+
+	* testsuite/CMakeLists.txt: *** ADDED *** 
+	* CMakeLists.txt:
+	* ChangeLog:
+	* Makefile.am:
+	* testsuite/TestGroomerAreas.hh:
+	* testsuite/TestPseudoJet.hh:
+	* testsuite/TestThreadsBase.hh:
+	* testsuite/cs_delete_self.cc:
+	* testsuite/run_tests.cc:
+
+	arranged for testsuite to be built and run as part of the CMake
+	build system, though can be turned off with
+	-DFASTJET_ENABLE_TESTSUITE=OFF. The testsuite is not part of the
+	autotools build system, but the relevant do get distributed in the tarball.. 
+
 2026-10-17  FastJet team <fastjet@projects.hepforge.org>
 
 	Release of FastJet fastjet-3.5.3

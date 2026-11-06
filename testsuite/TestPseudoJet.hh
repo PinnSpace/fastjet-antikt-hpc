@@ -431,11 +431,11 @@ class TestPJCSaccess : public TestBase {
 		 "post CS-deletion, jet validated cluster sequence (=throws)");
     verify_equal(jets[0].has_constituents(), true, 
 		 "post CS-deletion, jet has constituents");
-    VERIFY_THROWS(jets[0].constituents().size(),
+    VERIFY_THROWS((void) jets[0].constituents().size(),
 		  "post CS-deletion, jet has constituents (=throws)");
     VERIFY_THROWS(jets[0].has_pieces(),
 		  "post CS-deletion, jet has pieces (=throws)");
-    VERIFY_THROWS(jets[0].pieces().size(),
+    VERIFY_THROWS((void) jets[0].pieces().size(),
 		 "post CS-deletion, jet has 2 pieces (=throws)");
     VERIFY_THROWS(jets[0].has_parents(dummy1, dummy2),
 		 "post CS-deletion, jet parents (=throws)");

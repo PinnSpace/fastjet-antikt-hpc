@@ -28,3 +28,14 @@ distclean-ax-prefix-config-h:
 
 # things related to CMake
 EXTRA_DIST += CMakeLists.txt Config.cmake.in config-cmake.hh.in 
+EXTRA_DIST += \
+	testsuite/CMakeLists.txt testsuite/CmdLine.cc testsuite/CmdLine.hh \
+	testsuite/PJtiming.cc testsuite/README testsuite/TestBase.hh \
+	testsuite/TestEEDotCross.hh testsuite/TestGrids.hh \
+	testsuite/TestGroomerAreas.hh testsuite/TestPseudoJet.hh \
+	testsuite/TestRecombiners.hh testsuite/TestSpecialEvents.hh \
+	testsuite/TestSubStructure.hh testsuite/TestThreadsBase.hh \
+	testsuite/cs_delete_self.cc testsuite/mkcxx.pl testsuite/mkmk \
+	testsuite/run-all.sh testsuite/run_tests.cc \
+	testsuite/thread_safety_tests.cc \
+	testsuite/special-events/2015-02-infinite-loop-simplified.txt

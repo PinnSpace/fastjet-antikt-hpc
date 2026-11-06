@@ -51,7 +51,11 @@ public:
       // first establish if we will run this round
       bool thr_OK = threaded  .prepare_round(i_round);
       bool seq_OK = sequential.prepare_round(i_round);
-      assert(seq_OK == thr_OK);
+      if (seq_OK != thr_OK) {
+        verify_equal(seq_OK, thr_OK,
+                     short_name() + ": sequential/threaded round availability");
+        return false;
+      }
       if (not seq_OK) break;
 
       threaded  .reset_result();

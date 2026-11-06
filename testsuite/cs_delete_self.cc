@@ -2,6 +2,7 @@
 #include <fastjet/ClusterSequenceArea.hh>
 #include <iostream> // needed for io
 #include <cstdio>   // needed for io
+#include <stdexcept>
 
 using namespace std;
 using namespace fastjet;
@@ -35,8 +36,9 @@ void show_jet(const PseudoJet & jet, bool expected_to_throw = false){
     cerr << "fastjet::Error caught" << endl;
     threw = true;
   }
-  assert(threw == expected_to_throw);
-  //if (threw != expected_to_throw) throw fastjet::Error("unexpected throw");
+  if (threw != expected_to_throw) {
+    throw std::runtime_error("unexpected fastjet::Error behavior");
+  }
 }
 
 /// an example program showing how to use fastjet
