@@ -151,6 +151,15 @@ void TilingExtent::_determine_rapidity_extent(const vector<PseudoJet> & particle
   // ibin_hi is the index of the rightmost bin that should be considered
   int ibin_hi = ibin;
 
+  // 2026-11: when all the particles have (almost) the same rapidity
+  // and it is within rounding error of a bin edge, the rounding in
+  // the bin assignment above can leave us with a minimum that is
+  // larger than the maximum (e.g. a single particle with
+  // y=0.99999999999999978 gets _minrap = 1). That would give the
+  // tiled strategies a tiling with no tiles at all and make them
+  // crash, so make sure that the range is sensible.
+  if (_minrap > _maxrap) _minrap = _maxrap;
+
   // consistency check 
   assert(ibin_hi >= ibin_lo); 
 

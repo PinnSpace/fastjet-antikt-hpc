@@ -98,6 +98,7 @@ internal_sources="version.hh\
   internal/LazyTiling9Alt.hh\
   internal/LazyTiling9.hh\
   internal/LazyTiling25.hh\
+  internal/LazyTilingAdaptive.hh\
   internal/TilingExtent.hh"
 
 fastjet_sources="ClosestPair2D.cc\
@@ -118,6 +119,7 @@ fastjet_sources="ClosestPair2D.cc\
   PseudoJetStructureBase.cc\
   Selector.cc\
   LazyTiling25.cc\
+  LazyTilingAdaptive.cc\
   LazyTiling9.cc\
   LazyTiling9Alt.cc\
   TilingExtent.cc"

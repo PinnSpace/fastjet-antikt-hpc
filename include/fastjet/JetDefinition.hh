@@ -69,6 +69,18 @@ enum Strategy {
   ///
   /// New in FJ3.1
   N2MHTLazy9AntiKtSeparateGhosts   = -10, 
+  /// A tiled N^2 strategy whose tile size adapts to the particle
+  /// density, with contiguous storage of the particles in each tile,
+  /// lazy examination of neighbouring tiles and on-demand repair of
+  /// nearest-neighbour information (cf. LazyTilingAdaptive). The
+  /// smallest d_iJ is tracked with a hierarchy of minima over a table
+  /// of distances. When several of the distances are exactly equal,
+  /// the jet that contains the earliest of the input particles is
+  /// recombined first (with the other strategies the order in such
+  /// cases depends on the details of the strategy).
+  ///
+  /// New in 2026-11 (development version)
+  N2LazyAdaptive   = -11,
   /// only looks into a neighbouring tile for a particle's nearest
   /// neighbour (NN) if that particle's in-tile NN is further than the
   /// distance to the edge of the neighbouring tile. Uses tiles of
@@ -85,11 +97,15 @@ enum Strategy {
   /// production use. To considered deprecated.
   /// New in FJ3.1
   N2MHTLazy9Alt   = -5, 
-  /// faster that N2Tiled above about 500 particles; differs from it
-  /// by retainig the di(closest j) distances in a MinHeap (sort of
-  /// priority queue) rather than a simple vector. 
+  /// differs from N2Tiled by retaining the di(closest j) distances
+  /// in a MinHeap (sort of priority queue) rather than a simple
+  /// vector. Prior to 2026-11 it was faster than N2Tiled above
+  /// about 500 particles; with the newer N2Tiled implementation, the
+  /// two are similar in speed.
   N2MinHeapTiled   = -4, 
-  /// fastest from about 50..500
+  /// tiled N^2 strategy; keeps track of the minimum di(closest j)
+  /// distance by dividing the vector of distances into blocks of size
+  /// ~sqrt(N), each of whose minimum is cached (as of 2026-11).
   N2Tiled     = -3, 
   /// legacy
   N2PoorTiled = -2, 

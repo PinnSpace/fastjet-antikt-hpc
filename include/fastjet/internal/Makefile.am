@@ -7,6 +7,7 @@ fastjetincludeinternal_HEADERS = base.hh ClosestPair2DBase.hh \
   LazyTiling9.hh \
   LazyTiling9Alt.hh \
   LazyTiling25.hh \
+  LazyTilingAdaptive.hh \
   LazyTiling9SeparateGhosts.hh \
   TilingExtent.hh \
   deprecated.hh \

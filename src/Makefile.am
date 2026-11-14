@@ -21,6 +21,7 @@ libfastjet_la_SOURCES = DnnPlane.cc\
 	LazyTiling9.cc \
         LazyTiling9Alt.cc \
         LazyTiling25.cc \
+        LazyTilingAdaptive.cc \
         LazyTiling9SeparateGhosts.cc \
         RectangularGrid.cc
 

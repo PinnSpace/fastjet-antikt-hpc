@@ -37,6 +37,7 @@
 #include<vector>
 #include<cmath>
 #include<algorithm>
+#include<limits>
 #include "fastjet/PseudoJet.hh"
 #include "fastjet/ClusterSequence.hh"
 #include "fastjet/internal/MinHeap.hh"
@@ -45,6 +46,93 @@
 FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
 
 using namespace std;
+
+namespace {
+
+//----------------------------------------------------------------------
+/// \class BlockMinTracker
+/// Helper for tracking the location of the minimum of an array of
+/// doubles that changes a few entries at a time (and can shrink by
+/// removal of its last element). The array is divided into blocks of
+/// size 2^shift and the minimum of each block is cached, so that the
+/// location of the overall minimum can be found in O(n/2^shift +
+/// 2^shift) operations rather than O(n).
+///
+/// The location returned by first_min_location() is always the first
+/// (lowest-index) entry that has the minimal value, i.e. it is
+/// identical to what one obtains from a simple linear scan with a
+/// strict "<" comparison.
+class BlockMinTracker {
+public:
+  /// set up the tracker for the n values pointed to by values (which
+  /// must remain valid for the lifetime of the tracker and must only
+  /// be modified through the tracker)
+  BlockMinTracker(double * values, int n) : _v(values), _n(n) {
+    // choose a block size (a power of 2) between sqrt(n)/2 and
+    // sqrt(n), with a minimum of 8
+    _shift = 3;
+    while ((4 << (2*_shift)) < n) _shift++;
+    _bmin.resize((n >> _shift) + 1);
+    for (unsigned k = 0; k < _bmin.size(); k++) _recompute(k);
+  }
+
+  /// returns the value at location i
+  double operator[](int i) const {return _v[i];}
+
+  /// returns the location of the first entry with the smallest value
+  int first_min_location() const {
+    int nb = (_n + (1 << _shift) - 1) >> _shift;
+    // first block whose minimum is the overall minimum
+    double best = _bmin[0];
+    int kbest = 0;
+    for (int k = 1; k < nb; k++) {
+      if (_bmin[k] < best) {best = _bmin[k]; kbest = k;}
+    }
+    // first entry in that block with that value
+    int i = kbest << _shift;
+    int iend = std::min(_n, i + (1 << _shift));
+    for (; i < iend; i++) {if (_v[i] == best) return i;}
+    // should only be reached with NaN values; fall back to a plain
+    // scan with identical semantics to a linear search
+    return _plain_first_min_location();
+  }
+
+  /// sets the value at location i
+  void set(int i, double value) {
+    double old = _v[i];
+    _v[i] = value;
+    int k = i >> _shift;
+    if (value < _bmin[k]) _bmin[k] = value;
+    else if (old == _bmin[k]) _recompute(k);
+  }
+
+  /// removes the last entry
+  void remove_last() {
+    _n--;
+    int k = _n >> _shift;
+    if (_v[_n] == _bmin[k]) _recompute(k);
+  }
+
+private:
+  void _recompute(int k) {
+    int i = k << _shift;
+    int iend = std::min(_n, i + (1 << _shift));
+    double m = std::numeric_limits<double>::infinity();
+    for (; i < iend; i++) {if (_v[i] < m) m = _v[i];}
+    _bmin[k] = m;
+  }
+  int _plain_first_min_location() const {
+    double m = _v[0]; int imin = 0;
+    for (int i = 1; i < _n; i++) {if (_v[i] < m) {m = _v[i]; imin = i;}}
+    return imin;
+  }
+
+  double * _v;
+  int _n, _shift;
+  std::vector<double> _bmin;
+};
+
+} // anonymous namespace
 
 
 //----------------------------------------------------------------------
@@ -88,7 +176,18 @@ void ClusterSequence::_initialise_tiles() {
 
   // first decide tile sizes (with a lower bound to avoid huge memory use with
   // very small R)
-  double default_size = max(0.1,_Rparam);
+  //
+  // 2026-11: the tiles are made very slightly larger than R. The
+  // clustering relies on any two particles that are closer than R
+  // being in the same tile or in neighbouring ones. With tiles of
+  // size exactly R this could fail, through rounding errors in the
+  // assignment of particles to tiles, for pairs of particles that
+  // are separated by R to within rounding error (as happens for
+  // particles on a regular grid whose spacing is commensurate with
+  // R). The consequences ranged from such a pair not being
+  // recombined to an internal error ("trying to recombine an object
+  // that has previously been recombined").
+  double default_size = max(0.1,_Rparam*(1.0+1e-8));
   _tile_size_eta = default_size;
   // it makes no sense to go below 3 tiles in phi -- 3 tiles is
   // sufficient to make sure all pair-wise combinations up to pi in
@@ -126,10 +225,21 @@ void ClusterSequence::_initialise_tiles() {
   // allocate the tiles
   _tiles.resize((_tiles_ieta_max-_tiles_ieta_min+1)*_n_tiles_phi);
 
-  // now set up the cross-referencing between tiles
-  for (int ieta = _tiles_ieta_min; ieta <= _tiles_ieta_max; ieta++) {
+  // now set up the cross-referencing between tiles. The neighbours
+  // are set up in the same order as in FastJet versions up to
+  // 3.5.x, but the indices are calculated without the (relatively
+  // expensive) integer modulo operation of the _tile_index(ieta,iphi)
+  // function; this matters for small numbers of particles, when the
+  // number of tiles can be larger than the number of particles.
+  int n_ieta = _tiles_ieta_max-_tiles_ieta_min+1;
+  for (int jeta = 0; jeta < n_ieta; jeta++) {
+    // jeta = ieta - _tiles_ieta_min, start of the row of tiles
+    Tile * row = & _tiles[jeta*_n_tiles_phi];
     for (int iphi = 0; iphi < _n_tiles_phi; iphi++) {
-      Tile * tile = & _tiles[_tile_index(ieta,iphi)];
+      // neighbouring phi indices, taking into account periodicity
+      int iphi_m = (iphi == 0) ? _n_tiles_phi-1 : iphi-1;
+      int iphi_p = (iphi == _n_tiles_phi-1) ? 0 : iphi+1;
+      Tile * tile = row + iphi;
       // no jets in this tile yet
       tile->head = NULL; // first element of tiles points to itself
       tile->begin_tiles[0] =  tile;
@@ -138,28 +248,23 @@ void ClusterSequence::_initialise_tiles() {
       //
       // set up L's in column to the left of X
       tile->surrounding_tiles = pptile;
-      if (ieta > _tiles_ieta_min) {
-        // with the itile subroutine, we can safely run tiles from
-        // idphi=-1 to idphi=+1, because it takes care of
-        // negative and positive boundaries
-        for (int idphi = -1; idphi <=+1; idphi++) {
-          *pptile = & _tiles[_tile_index(ieta-1,iphi+idphi)];
-          pptile++;
-        }        
+      if (jeta > 0) {
+        Tile * left_row = row - _n_tiles_phi;
+        *pptile++ = left_row + iphi_m;
+        *pptile++ = left_row + iphi;
+        *pptile++ = left_row + iphi_p;
       }
       // now set up last L (below X)
-      *pptile = & _tiles[_tile_index(ieta,iphi-1)];
-      pptile++;
+      *pptile++ = row + iphi_m;
       // set up first R (above X)
       tile->RH_tiles = pptile;
-      *pptile = & _tiles[_tile_index(ieta,iphi+1)];
-      pptile++;
+      *pptile++ = row + iphi_p;
       // set up remaining R's, to the right of X
-      if (ieta < _tiles_ieta_max) {
-        for (int idphi = -1; idphi <= +1; idphi++) {
-          *pptile = & _tiles[_tile_index(ieta+1,iphi+idphi)];
-          pptile++;
-        }        
+      if (jeta < n_ieta-1) {
+        Tile * right_row = row + _n_tiles_phi;
+        *pptile++ = right_row + iphi_m;
+        *pptile++ = right_row + iphi;
+        *pptile++ = right_row + iphi_p;
       }
       // now put semaphore for end tile
       tile->end_tiles = pptile;
@@ -520,8 +625,7 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
   int n = _jets.size();
   TiledJet * briefjets = new TiledJet[n];
   TiledJet * jetA = briefjets, * jetB;
-  TiledJet oldB;
-  oldB.tile_index=0; // prevents a gcc warning
+  int oldB_tile_index = 0;
 
   // will be used quite deep inside loops, but declare it here so that
   // memory (de)allocation gets done only once
@@ -562,39 +666,38 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
   
   // now create the diJ (where J is i's NN) table -- remember that 
   // we differ from standard normalisation here by a factor of R2
-  // (corrected for at the end). 
-  struct diJ_plus_link {
-    double     diJ; // the distance
-    TiledJet * jet; // the jet (i) for which we've found this distance
-                    // (whose NN will the J).
-  };
-  diJ_plus_link * diJ = new diJ_plus_link[n];
+  // (corrected for at the end). The table is compact (its size is
+  // reduced by one at each step), and diJ_jet[i] gives the jet
+  // corresponding to entry i, while jet->diJ_posn gives the position
+  // of a jet in the table.
+  //
+  // The values are accessed through a BlockMinTracker, which keeps
+  // track of the minimum of each block of the table, so that the
+  // search for the smallest diJ at each step does not need to run
+  // over the whole table. It returns the first location of the
+  // smallest diJ, i.e. exactly what a linear scan of the table
+  // would return.
+  vector<double>     diJ_val(n);
+  vector<TiledJet *> diJ_jet(n);
   jetA = head;
   for (int i = 0; i < n; i++) {
-    diJ[i].diJ = _bj_diJ(jetA); // kt distance * R^2
-    diJ[i].jet = jetA;  // our compact diJ table will not be in             
+    diJ_val[i] = _bj_diJ(jetA); // kt distance * R^2
+    diJ_jet[i] = jetA;  // our compact diJ table will not be in             
     jetA->diJ_posn = i; // one-to-one corresp. with non-compact jets,
                         // so set up bi-directional correspondence here.
     jetA++; // have jetA follow i 
   }
+  BlockMinTracker diJ(&diJ_val[0], n);
 
   // now run the recombination loop
   while (n > 0) {
 
     // find the minimum of the diJ on this round
-    diJ_plus_link * best, *stop; // pointers a bit faster than indices
-    // could use best to keep track of diJ min, but it turns out to be
-    // marginally faster to have a separate variable (avoids n
-    // dereferences at the expense of n/2 assignments).
-    double diJ_min = diJ[0].diJ; // initialise the best one here.
-    best = diJ;                  // and here
-    stop = diJ+n;
-    for (diJ_plus_link * here = diJ+1; here != stop; here++) {
-      if (here->diJ < diJ_min) {best = here; diJ_min  = here->diJ;}
-    }
+    int    diJ_min_posn = diJ.first_min_location();
+    double diJ_min      = diJ[diJ_min_posn];
 
     // do the recombination between A and B
-    jetA = best->jet;
+    jetA = diJ_jet[diJ_min_posn];
     jetB = jetA->NN;
     // put the normalisation back in
     diJ_min *= _invR2; 
@@ -612,7 +715,7 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
       
       // what was jetB will now become the new jet
       _bj_remove_from_tiles(jetA);
-      oldB = * jetB;  // take a copy because we will need it...
+      oldB_tile_index = jetB->tile_index; // we will need it...
       _bj_remove_from_tiles(jetB);
       _tj_set_jetinfo(jetB, nn); // cause jetB to become _jets[nn]
                                  // (also registers the jet in the tiling)
@@ -635,9 +738,9 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
         _add_untagged_neighbours_to_tile_union(jetB->tile_index,
                                                tile_union,n_near_tiles);
       }
-      if (oldB.tile_index != jetA->tile_index && 
-          oldB.tile_index != jetB->tile_index) {
-        _add_untagged_neighbours_to_tile_union(oldB.tile_index,
+      if (oldB_tile_index != jetA->tile_index && 
+          oldB_tile_index != jetB->tile_index) {
+        _add_untagged_neighbours_to_tile_union(oldB_tile_index,
                                                tile_union,n_near_tiles);
       }
     }
@@ -647,8 +750,10 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
     n--;
     // then compactify the diJ by taking the last of the diJ and copying
     // it to the position occupied by the diJ for jetA
-    diJ[n].jet->diJ_posn = jetA->diJ_posn;
-    diJ[jetA->diJ_posn] = diJ[n];
+    diJ_jet[n]->diJ_posn = jetA->diJ_posn;
+    diJ_jet[jetA->diJ_posn] = diJ_jet[n];
+    diJ.set(jetA->diJ_posn, diJ[n]);
+    diJ.remove_last();
 
     // Initialise jetB's NN distance as well as updating it for 
     // other particles.
@@ -674,7 +779,7 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
               }
             }
           }
-          diJ[jetI->diJ_posn].diJ = _bj_diJ(jetI); // update diJ kt-dist
+          diJ.set(jetI->diJ_posn, _bj_diJ(jetI)); // update diJ kt-dist
         }
         // check whether new jetB is closer than jetI's current NN and
         // if jetI is closer than jetB's current (evolving) nearest
@@ -685,7 +790,7 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
             if (jetI != jetB) {
               jetI->NN_dist = dist;
               jetI->NN = jetB;
-              diJ[jetI->diJ_posn].diJ = _bj_diJ(jetI); // update diJ...
+              diJ.set(jetI->diJ_posn, _bj_diJ(jetI)); // update diJ...
             }
           }
           if (dist < jetB->NN_dist) {
@@ -698,12 +803,11 @@ void ClusterSequence::_faster_tiled_N2_cluster() {
     }
 
     // finally, register the updated kt distance for B
-    if (jetB != NULL) {diJ[jetB->diJ_posn].diJ = _bj_diJ(jetB);}
+    if (jetB != NULL) {diJ.set(jetB->diJ_posn, _bj_diJ(jetB));}
 
   }
 
   // final cleaning up;
-  delete[] diJ;
   delete[] briefjets;
 }
 
