@@ -701,7 +701,7 @@ double ClusterSequence::jet_scale_for_algorithm(
 // dijet event and pileup, within |y| < 5, 2.5 and 1.5, and the
 // constituents of the hardest anti-kt jet of radius 0.4, 1 and 1.5
 // in such events; see
-// LLM/2026-11-comparisons-round2/results/best-tuning. What they
+// issue-tracker/2026-11-llm-speedups/2026-11-comparisons-round2/results/best-tuning. What they
 // show is that
 //
 // - N2Tiled is of use only when the particles are spread over many
@@ -967,8 +967,13 @@ void ClusterSequence::transfer_from_sequence(const ClusterSequence & from_seq,
     _jets[i].set_cluster_hist_index(from_seq._jets[i].cluster_hist_index());
 
     // reset the structure pointer
-    _set_structure_shared_ptr(_jets[i]);
+    // (as in _fill_initial_history, this is equivalent to calling
+    // _set_structure_shared_ptr(_jets[i]), except that the associated
+    // update of the structure use count is postponed until the end
+    // of the loop; nothing reads that count in between)
+    _jets[i].set_structure_shared_ptr(_structure_shared_ptr);
   }
+  _update_structure_use_count();
 }
 
 
@@ -985,6 +990,12 @@ void ClusterSequence::plugin_record_ij_recombination(
   int tmp_index = _jets[newjet_k].cluster_hist_index();
   _jets[newjet_k] = newjet;
   _jets[newjet_k].set_cluster_hist_index(tmp_index);
+  // (the assignment above has replaced the structure pointer that the
+  // jet was given in _add_step_to_history, so it is set again. This
+  // concerns a single jet, so there is no loop at the end of which
+  // the update of the structure use count could be made instead; see
+  // _add_step_to_history for why it is not left to the end of the
+  // clustering.)
   _set_structure_shared_ptr(_jets[newjet_k]);
 }
 
@@ -1627,6 +1638,21 @@ void ClusterSequence::_add_step_to_history (
     assert(jetp_index >= 0);
     //cout << _jets.size() <<" "<<jetp_index<<"\n";
     _jets[jetp_index].set_cluster_hist_index(local_step);
+    // Unlike _fill_initial_history and transfer_from_sequence, which
+    // set the structure pointer of many jets in one loop and update
+    // the structure use count once after it, the update is made here
+    // at each call, i.e. once per recombination, even though only
+    // the count at the end of the clustering matters. Making it just
+    // once would need a call to _update_structure_use_count()
+    // wherever a series of recombinations ends, and this function is
+    // reached not only from the native clustering routines, but also
+    // through plugin_record_ij_recombination (used by plugins, and by
+    // the lazy tiling strategies, after which there is no such call)
+    // and directly from derived classes (ClusterSequenceActiveArea::
+    // _transfer_ghost_free_history, and possibly classes outside
+    // FastJet). A missed update would not change any jet, but would
+    // leave delete_self_when_unused() with a wrong count, i.e. with a
+    // ClusterSequence that is deleted too early or not at all.
     _set_structure_shared_ptr(_jets[jetp_index]);
   }
 
