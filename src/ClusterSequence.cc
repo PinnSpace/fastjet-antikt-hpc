@@ -49,6 +49,7 @@
 #include<cassert>
 #include<string>
 #include<set>
+#include<limits>
 
 FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
 
@@ -654,25 +655,82 @@ double ClusterSequence::jet_scale_for_algorithm(
 // returns a suggestion for the best strategy to use on event
 // multiplicity, algorithm, R, etc.
 //
-// As of 2026-11 the choice is among just three strategies:
+// As of 2026-11 the choice is among just three strategies, N2Plain,
+// N2Tiled and N2LazyAdaptive. It depends on the number of particles,
+// N, on R, on whether the algorithm is anti-kt (or generalised kt
+// with p<0) or one of the others (kt, Cambridge/Aachen, generalised
+// kt with p>=0, cambridge_for_passive), and on how the particles are
+// spread out, through
 //
-// - N2Plain at the lowest multiplicities, N <= 45 for R <= 1,
-//   rising linearly to N <= 65 for R >= 2;
+//   n = dy * dphi / min(R,2)^2
 //
-// - N2Tiled in a band of moderate multiplicities and radii,
-//   0.5 <= R <= 1.1 and N < 300 - 150*R. The situation there depends
-//   on the processor: on x86-64 (Intel Xeon, gcc 13) N2Tiled is
-//   10-25% faster than N2LazyAdaptive in this band, while on Apple
-//   silicon (gcc 11) it is up to 10% slower for anti-kt and up to 7%
-//   faster for Cambridge/Aachen;
+// where dy is the difference between the largest and the smallest
+// rapidity of the particles and dphi the size of the smallest
+// interval in azimuth that contains them all (to within 2pi/64),
+// each estimated from at most 16 of the particles. So n is the area
+// of the box that contains the particles, in units of R^2 (any R > 2
+// counts as R = 2), i.e. roughly the number of tiles of size R that
+// the particles are spread over. With these estimates it comes out
+// as about 240 for R=0.4 and 40 for R=1 for particles all over
+// |y|<5, and as about 15 for R=0.4 and 2.5 for R=1 for the
+// constituents of a jet of radius 1.
 //
-// - N2LazyAdaptive everywhere else.
+// The choice is
 //
-// The boundaries come from timings with the N hardest particles of
-// events that consist of a hard dijet event and a few pileup events
-// (Pythia-1PtMin50+nMinBias-mansorted.dat, |y|<5), for R between 0.2
-// and 3, see LLM/2026-11-comparisons-round2. They are the same for
-// all the algorithms.
+// - N2Plain if N <= N0 + N1/(1 + n/5), with (N0, N1) = (40, 40) for
+//   anti-kt and (45, 55) for the others: the limit is N0 when the
+//   particles are spread over many tiles and rises to N0+N1 when
+//   they all fit into one;
+//
+// - otherwise N2Tiled if R <= R1, n <= 800 and
+//
+//     max(N2, 0.4*n) <= N < b * sqrt(n)
+//
+//   with (R1, N2, b) = (0.8, 60, 17) for anti-kt and (1.2, 0, 27)
+//   for the others. For n = 240 (particles all over |y|<5, R=0.4)
+//   this is 96 <= N <= 263 for anti-kt and 96 <= N <= 418 for the
+//   others;
+//
+// - otherwise N2LazyAdaptive (in particular for all N above 763, and
+//   for all N above 100 when R > 1.2).
+//
+// This form and its parameters come from timings of the three
+// strategies for N up to 800 and R from 0.1 to 1000 on two machines
+// (Intel Xeon with gcc 13 and Apple silicon with gcc 11) and for two
+// kinds of input: the N hardest particles of events made of a hard
+// dijet event and pileup, within |y| < 5, 2.5 and 1.5, and the
+// constituents of the hardest anti-kt jet of radius 0.4, 1 and 1.5
+// in such events; see
+// LLM/2026-11-comparisons-round2/results/best-tuning. What they
+// show is that
+//
+// - N2Tiled is of use only when the particles are spread over many
+//   tiles of size R (hence the upper limit on N, which grows with n)
+//   and the tiles are not mostly empty (hence N >= 0.4*n and n <=
+//   800). In the region given above it is typically 15-20% faster
+//   than N2LazyAdaptive for kt and Cambridge/Aachen and 10% for
+//   anti-kt on the Xeon, while on Apple silicon the two are equally
+//   fast for kt and Cambridge/Aachen and N2Tiled is 5-10% slower for
+//   anti-kt, which is why the region is smaller for anti-kt. Outside
+//   it N2Tiled can be much slower: for the constituents of a jet
+//   that are clustered with R similar to the radius of the jet or
+//   larger it is typically 25-45% slower, and up to 3 times slower,
+//   than the better of the other two strategies;
+//
+// - the multiplicity up to which N2Plain is the fastest is 35-60 for
+//   particles that are spread over many tiles and 60-130 for the
+//   constituents of a single jet. It tends to be lower for anti-kt
+//   than for the other algorithms and lower on the Xeon than on
+//   Apple silicon (by 10-20 for particles spread over many tiles,
+//   for which the limits used here are closer to those of the Xeon,
+//   so as not to be slower there than earlier versions, which used
+//   N2Tiled).
+//
+// Averaged over the inputs of those timings the strategy returned
+// here is about 1% slower than the fastest of the three on the
+// machine concerned; it is more than 10% slower for a few percent of
+// them, mostly where the two machines disagree about which strategy
+// is the fastest.
 //
 // The strategies that this function used to choose from up to
 // FastJet 3.5 (N2MinHeapTiled, N2MHTLazy9, N2MHTLazy25, NlnN,
@@ -688,12 +746,105 @@ double ClusterSequence::jet_scale_for_algorithm(
 // This routine should be called only if the jet alg is one of kt,
 // antikt, cam, genkt or cambridge_for_passive.
 Strategy ClusterSequence::_best_strategy() const {
-  int N = _jets.size();
+  const int    N = _jets.size();
+  const double R = _Rparam;
 
-  double N_Plain_max = 45.0 + 20.0*min(1.0, max(0.0, _Rparam - 1.0));
-  if (N <= N_Plain_max) return N2Plain;
+  // We have timing studies only for kt, cam and antikt. As in
+  // earlier versions, genkt is taken to behave like antikt for p<0
+  // and like kt otherwise, and cambridge_for_passive like kt.
+  const bool antikt_like = (_jet_algorithm == antikt_algorithm) ||
+    (_jet_algorithm == genkt_algorithm && jet_def().extra_param() < 0.0);
 
-  if (_Rparam >= 0.5 && _Rparam <= 1.1 && N < 300.0 - 150.0*_Rparam) return N2Tiled;
+  // the parameters of the boundaries
+  const double N_Plain_min        = antikt_like ? 40.0 : 45.0;
+  const double N_Plain_extra      = antikt_like ? 40.0 : 55.0;
+  const double R_Tiled_max        = antikt_like ?  0.8 :  1.2;
+  const double N_Tiled_min        = antikt_like ? 60.0 :  0.0;
+  const double N_Tiled_per_sqrt_n = antikt_like ? 17.0 : 27.0;
+  const double n_cells_Plain        = 5.0;
+  const double R_saturation         = 2.0;
+  const double N_Tiled_per_cell_min = 0.4;
+  const double n_cells_Tiled_max    = 800.0;
+
+  // N2Plain is chosen for N <= N_Plain_min + N_Plain_extra/(1+n/5):
+  // up to N_Plain_min there is no need to look at the particles
+  if (N <= N_Plain_min) return N2Plain;
+
+  // nor is there when neither N2Plain nor N2Tiled can be chosen
+  if (N > N_Plain_min + N_Plain_extra &&
+      (R > R_Tiled_max || N >= N_Tiled_per_sqrt_n*sqrt(n_cells_Tiled_max))) {
+    return N2LazyAdaptive;
+  }
+
+  // Estimate the rapidity extent of the particles and their extent
+  // in azimuth. Their rapidities and azimuths are in any case needed
+  // by all of the strategies, and are cached, but each access has a
+  // cost (in thread-safe builds a function call and an atomic
+  // read). To keep the total small compared with the cost of the
+  // clustering, at most 32 of the particles are looked at (every
+  // step-th one), alternately for their rapidity and for their
+  // azimuth.
+  const int step = 1 + (N-1)/32;
+  const int n_phi_bins = 64;
+  unsigned long long phi_bins_occupied = 0; // one bit per bin
+  int first_phi_bin = -1;
+  double minrap = _jets[0].rap(), maxrap = minrap;
+  bool use_rap = true;
+  for (int i = 0; i < N; i += step) {
+    if (use_rap) {
+      double rap = _jets[i].rap();
+      if (rap < minrap) minrap = rap;
+      if (rap > maxrap) maxrap = rap;
+    } else {
+      double x = _jets[i].phi() * (n_phi_bins/twopi);
+      // (anything that is out of range, including a NaN, goes to bin 0)
+      int phi_bin = (x >= 0.0 && x < n_phi_bins) ? int(x) : 0;
+      phi_bins_occupied |= 1ULL << phi_bin;
+      if (first_phi_bin < 0) first_phi_bin = phi_bin;
+    }
+    use_rap = !use_rap;
+  }
+  // (cannot happen for the multiplicities that get here, which are
+  // above N_Plain_min)
+  if (first_phi_bin < 0) {first_phi_bin = 0; phi_bins_occupied = 1;}
+  const double dy = maxrap - minrap;
+
+  // The azimuthal extent is what is left after removing the longest
+  // run of empty bins. The azimuth being periodic, first rotate the
+  // bins so that an occupied one comes first: no run of empty bins
+  // then wraps round. Then each pass through the loop shortens all
+  // runs by one bin, so the number of passes is the length of the
+  // longest one.
+  unsigned long long phi_bins_empty = ~phi_bins_occupied;
+  if (first_phi_bin > 0) {
+    phi_bins_empty = (phi_bins_empty >> first_phi_bin)
+                   | (phi_bins_empty << (n_phi_bins - first_phi_bin));
+  }
+  int max_gap = 0;
+  while (phi_bins_empty) {
+    phi_bins_empty &= phi_bins_empty << 1;
+    max_gap++;
+  }
+  const double dphi = (n_phi_bins - max_gap) * (twopi/n_phi_bins);
+
+  // the number of cells of size R^2 in the box that contains the
+  // particles. It is taken to be huge for R=0 (or absurdly small),
+  // and it is huge if there are particles along the beam (which
+  // FastJet gives rapidities of order 10^5): either way the choice
+  // is then N2Plain up to N_Plain_min and N2LazyAdaptive above.
+  const double R_eff   = min(R, R_saturation);
+  const double n_cells = (R_eff > 1e-100) ? dy*dphi/(R_eff*R_eff)
+                                          : numeric_limits<double>::max();
+
+  if (N <= N_Plain_min + N_Plain_extra/(1.0 + n_cells/n_cells_Plain)) {
+    return N2Plain;
+  }
+
+  if (R <= R_Tiled_max && n_cells <= n_cells_Tiled_max &&
+      N >= N_Tiled_min && N >= N_Tiled_per_cell_min*n_cells &&
+      N < N_Tiled_per_sqrt_n*sqrt(n_cells)) {
+    return N2Tiled;
+  }
 
   return N2LazyAdaptive;
 }
