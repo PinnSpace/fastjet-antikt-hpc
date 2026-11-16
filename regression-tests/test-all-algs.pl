@@ -422,9 +422,9 @@ sub setDefaults {
   # for some algorithms we have multiple strategies to test
   %strategies = 
     (
-     "kt"  => "1:-7:-6:-4:-3:-1:2",
-     "antikt"  => "1:-7:-6:-4:-3:-1:2",
-     "cam" => "1:-7:-6:-4:-3:-1:2:12",
+     "kt"  => "1:-11:-7:-6:-4:-3:-1:2",
+     "antikt"  => "1:-11:-7:-6:-4:-3:-1:2",
+     "cam" => "1:-11:-7:-6:-4:-3:-1:2:12",
      "eekt" => "1:31",
      "eegenkt:0" => "1:31",
      "eegenkt:-1" => "1:31",
