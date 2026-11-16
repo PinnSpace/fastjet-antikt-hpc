@@ -830,7 +830,7 @@ Strategy ClusterSequence::_best_strategy() const {
   // the number of cells of size R^2 in the box that contains the
   // particles. It is taken to be huge for R=0 (or absurdly small),
   // and it is huge if there are particles along the beam (which
-  // FastJet gives rapidities of order 10^5): either way the choice
+  // FastJet gives rapidities of order MaxRap=10^5): either way the choice
   // is then N2Plain up to N_Plain_min and N2LazyAdaptive above.
   const double R_eff   = min(R, R_saturation);
   const double n_cells = (R_eff > 1e-100) ? dy*dphi/(R_eff*R_eff)
