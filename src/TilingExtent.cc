@@ -84,7 +84,7 @@ void TilingExtent::_determine_rapidity_extent(const vector<PseudoJet> & particle
     // initialised tiling and segfaults, so we set things up, with a
     // "pretend" range that effectively puts the particles into two
     // bins, sufficiently distant that that they will usually not
-    // communicate with each other in tiled clutering, but not so
+    // communicate with each other in tiled clustering, but not so
     // distant that we have a huge number of empty tiles.
     _minrap = -2.5;
     _maxrap =  2.5;
