@@ -73,8 +73,8 @@ inline double geometric_distance(double eta_a, double phi_a,
 const double tile_bound_safety_factor = 1.0 - 1e-12;
 
 /// When the tile size is tied to R (see _set_tile_geometry), the
-/// searches assume that anything further than _reach_eta rows or
-/// _reach_phi columns away from a point is further than R from it.
+/// searches assume that anything further than _reach_eta columns or
+/// _reach_phi rows away from a point is further than R from it.
 /// The tile size is given a small margin relative to R/reach so that
 /// this remains true even with rounding errors in the positions of
 /// the tile edges.
@@ -93,9 +93,9 @@ const int    min_n_for_rebuild = 64;
 const int    overflow_capacity = 16;
 
 /// when a search has to examine more than this many adjacent tiles in
-/// a row, it goes through them one by one rather than in one go 
-/// (cf. _scan_columns)
-const int    max_columns_scanned_in_one_go = 4;
+/// a column, it goes through them one by one rather than in one go 
+/// (cf. _scan_rows)
+const int    max_rows_scanned_in_one_go = 4;
 
 /// The smallest of n values, for n a multiple of 8. It is calculated
 /// with 8 independent running minima rather than one, so that the
@@ -301,15 +301,15 @@ LazyTilingAdaptive::LazyTilingAdaptive(ClusterSequence & cs) :
 /// Decides on the size of the tiles for a situation with n_jets jets
 /// and sets up the information about their geometry.
 ///
-/// Rows of tiles (index ieta) are at constant rapidity; the first and
-/// last rows extend out to infinite |rapidity|. Columns (index iphi)
+/// Columns of tiles (index ieta) are at constant rapidity; the first and
+/// last columns extend out to infinite |rapidity|. Rows (index iphi)
 /// are at constant azimuth and are periodic.
 ///
 /// The tile size is chosen so that the tiles contain on average
 /// roughly target_tile_occupancy jets each. A search around a point
-/// examines the tiles within _reach_eta rows and _reach_phi columns
+/// examines the tiles within _reach_eta columns and _reach_phi rows
 /// of the point's tile (for as long as lower bounds on the distance to
-/// them say that this is needed), where the columns on the two sides
+/// them say that this is needed), where the rows on the two sides
 /// must all be distinct, 2*_reach_phi+1 <= _n_phi. There are two
 /// regimes:
 ///
@@ -317,16 +317,16 @@ LazyTilingAdaptive::LazyTilingAdaptive(ClusterSequence & cs) :
 ///   with reach an integer, so that anything within R of a point is
 ///   within reach tiles of it in each direction;
 ///
-/// - when that would have the columns within reach of a point going
+/// - when that would have the rows within reach of a point going
 ///   all the way round in phi (which happens for R >~ 2, and when
 ///   there are only a few jets), the tile size is instead independent
-///   of R and the searches are allowed to extend over all rows and
-///   all columns (the number of columns is then odd, so that those on
-///   the two sides of a point's column are distinct and together make
-///   up all the other columns). Only the lower bounds on distances
+///   of R and the searches are allowed to extend over all columns and
+///   all rows (the number of rows is then odd, so that those on
+///   the two sides of a point's row are distinct and together make
+///   up all the other rows). Only the lower bounds on distances
 ///   then limit the searches. Without this, a large R (e.g. the
 ///   R=1000 that is often used to recluster the constituents of a
-///   jet) would lead to a few rows of many narrow columns.
+///   jet) would lead to a few columns of many narrow rows.
 void LazyTilingAdaptive::_set_tile_geometry(int n_jets) {
   double R = sqrt(_R2);
 
@@ -355,7 +355,7 @@ void LazyTilingAdaptive::_set_tile_geometry(int n_jets) {
     _reach_eta = _reach_phi = reach;
   } else {
     // tiles of the ideal size (but no more than 2*max_reach+1
-    // columns), and searches that can cover all the tiles
+    // rows), and searches that can cover all the tiles
     tile_size = ideal_size;
     _n_phi = min(int(floor(twopi/tile_size)), 2*max_reach+1);
     if (_n_phi % 2 == 0) _n_phi--;
@@ -363,7 +363,7 @@ void LazyTilingAdaptive::_set_tile_geometry(int n_jets) {
     _reach_phi = (_n_phi-1)/2;
   }
 
-  // rows
+  // columns
   _n_eta = max(1, int(ceil((_tiling_eta_max - _tiling_eta_min)/tile_size)));
   _inv_tile_size_eta = 1.0/tile_size;
   _eta_edge.resize(_n_eta+1);
@@ -372,7 +372,7 @@ void LazyTilingAdaptive::_set_tile_geometry(int n_jets) {
   for (int i = 1; i < _n_eta; i++) _eta_edge[i] = _tiling_eta_min + i * tile_size;
   if (!tile_size_tied_to_R) _reach_eta = _n_eta - 1;
 
-  // columns (in the normal regime they come out slightly wider than
+  // rows (in the normal regime they come out slightly taller than
   // the nominal tile size, since there is a whole number of them)
   double tile_size_phi = twopi / _n_phi;
   _inv_tile_size_phi = 1.0/tile_size_phi;
@@ -428,7 +428,7 @@ void LazyTilingAdaptive::_fill_tiles(int n_jets) {
   _tile_count.assign(_n_tiles, 0);
   _tile_start.resize(_n_tiles+1);
   _tile_max_NN_dist.assign(_n_tiles, 0.0);
-  _row_max_NN_dist.assign(_n_eta, 0.0);
+  _column_max_NN_dist.assign(_n_eta, 0.0);
   _tmp_tile.resize(n_jets);
 
   // work out which tile each jet belongs to and how many jets each
@@ -657,12 +657,12 @@ inline double LazyTilingAdaptive::_di(int islot) const {
 
 //----------------------------------------------------------------------
 /// makes sure that the upper bounds on the NN distances in a tile (and
-/// in the row that it belongs to) are no smaller than NN_dist
+/// in the column that it belongs to) are no smaller than NN_dist
 inline void LazyTilingAdaptive::_raise_max_NN_dist(int ieta, int itile, 
                                                    double NN_dist) {
   if (NN_dist > _tile_max_NN_dist[itile]) {
     _tile_max_NN_dist[itile] = NN_dist;
-    if (NN_dist > _row_max_NN_dist[ieta]) _row_max_NN_dist[ieta] = NN_dist;
+    if (NN_dist > _column_max_NN_dist[ieta]) _column_max_NN_dist[ieta] = NN_dist;
   }
 }
 
@@ -675,58 +675,58 @@ inline void LazyTilingAdaptive::_raise_max_NN_dist(int ieta, int itile,
 // the sum of
 //
 // - the square of the distance in eta from the point to the nearest
-//   edge of the tile's row (zero for the point's own row)
-// - the square of the distance in phi from the point to the nearest
 //   edge of the tile's column (zero for the point's own column)
+// - the square of the distance in phi from the point to the nearest
+//   edge of the tile's row (zero for the point's own row)
 //
 // The edges used are exactly those that determined the assignment of
 // jets to tiles in _tile_coordinates(...). Since floating-point
 // subtraction is monotonic, this ensures that the |deta| (|dphi|)
-// calculated between the point and any jet in that row (column) is
+// calculated between the point and any jet in that column (row) is
 // never smaller than the one calculated to the edge.
 
 //----------------------------------------------------------------------
-/// returns the bound for the row that is "offset" rows (!= 0) away
-/// from the row ieta that contains the point (infinity if there is no
-/// such row)
+/// returns the bound for the column that is "offset" columns (!= 0) away
+/// from the column ieta that contains the point (infinity if there is no
+/// such column)
 inline double LazyTilingAdaptive::_eta_bound(int ieta, double eta, 
                                              int offset) const {
-  int row = ieta + offset;
+  int column = ieta + offset;
   double d;
   if (offset > 0) {
-    if (row >= _n_eta) return numeric_limits<double>::infinity();
-    d = _eta_edge[row] - eta;
+    if (column >= _n_eta) return numeric_limits<double>::infinity();
+    d = _eta_edge[column] - eta;
   } else {
-    if (row < 0)       return numeric_limits<double>::infinity();
-    d = eta - _eta_edge[row+1];
+    if (column < 0)        return numeric_limits<double>::infinity();
+    d = eta - _eta_edge[column+1];
   }
   return d*d*tile_bound_safety_factor;
 }
 
 //----------------------------------------------------------------------
-/// returns the bound for the column that is "offset" columns (!= 0,
-/// and no more than _reach_phi) away from the column iphi that contains
+/// returns the bound for the row that is "offset" rows (!= 0,
+/// and no more than _reach_phi) away from the row iphi that contains
 /// the point, taking into account the periodicity in phi (the two
 /// cases for each direction mirror the two cases in the distance
 /// calculation)
 inline double LazyTilingAdaptive::_phi_bound(int iphi, double phi, 
                                              int offset) const {
-  int column = iphi + offset;
+  int row = iphi + offset;
   double d;
   if (offset > 0) {
-    if (column < _n_phi) d = _phi_edge[column] - phi;
-    else                 d = twopi - (phi - _phi_edge[column - _n_phi]);
+    if (row < _n_phi) d = _phi_edge[row] - phi;
+    else              d = twopi - (phi - _phi_edge[row - _n_phi]);
   } else {
-    if (column >= 0)     d = phi - _phi_edge[column+1];
-    else                 d = twopi - (_phi_edge[column + _n_phi + 1] - phi);
+    if (row >= 0)  d = phi - _phi_edge[row+1];
+    else           d = twopi - (_phi_edge[row + _n_phi + 1] - phi);
   }
   return d*d*tile_bound_safety_factor;
 }
 
 //----------------------------------------------------------------------
-/// The phi bounds for the columns around a point, which get worked
+/// The phi bounds for the rows around a point, which get worked
 /// out only when they are first needed: below(i) and above(i) return
-/// the bound for the column that is i columns (i>=1) below or above
+/// the bound for the row that is i rows (i>=1) below or above
 /// the one that contains the point.
 struct LazyTilingAdaptive::PhiBounds {
   PhiBounds(const LazyTilingAdaptive * tiling_in, int iphi_in, double phi_in) :
@@ -755,41 +755,41 @@ private:
 
 //----------------------------------------------------------------------
 /// calls scan(begin, end) for the range(s) of entries that correspond
-/// to the tiles in the given row, from column_lo to column_hi
-/// inclusive. The columns may be outside the range 0..._n_phi-1 (by
+/// to the tiles in the given column, from row_lo to row_hi
+/// inclusive. The rows may be outside the range 0..._n_phi-1 (by
 /// up to _reach_phi), in which case periodicity in phi is accounted for.
 ///
-/// When there are just a few columns, the entries of all their tiles
+/// When there are just a few rows, the entries of all their tiles
 /// are examined in one go, including any unused entries in those
-/// tiles. With many columns it is instead worth going through the
+/// tiles. With many rows it is instead worth going through the
 /// tiles one by one, so as to skip the unused entries. This is
 /// relevant notably for the anti-kt algorithm at high multiplicities:
 /// a hard jet that has absorbed everything in its vicinity is
 /// surrounded by a large region of tiles that are now empty and that
 /// the search for its next neighbour needs to get across.
 template<class Scan> 
-inline void LazyTilingAdaptive::_scan_columns(int row, int column_lo, 
-                                       int column_hi, Scan & scan) const {
-  const int * start = &_tile_start[row*_n_phi];
-  if (column_hi - column_lo + 1 > max_columns_scanned_in_one_go) {
-    const int * count = &_tile_count[row*_n_phi];
-    for (int i = column_lo; i <= column_hi; i++) {
-      int column = i;
-      if      (column < 0)       column += _n_phi;
-      else if (column >= _n_phi) column -= _n_phi;
-      if (count[column] > 0) scan(start[column], start[column] + count[column]);
+inline void LazyTilingAdaptive::_scan_rows(int column, int row_lo, 
+                                           int row_hi, Scan & scan) const {
+  const int * start = &_tile_start[column*_n_phi];
+  if (row_hi - row_lo + 1 > max_rows_scanned_in_one_go) {
+    const int * count = &_tile_count[column*_n_phi];
+    for (int i = row_lo; i <= row_hi; i++) {
+      int row = i;
+      if      (row < 0)       row += _n_phi;
+      else if (row >= _n_phi) row -= _n_phi;
+      if (count[row] > 0) scan(start[row], start[row] + count[row]);
     }
     return;
   }
-  if (column_lo < 0) {
-    scan(start[column_lo + _n_phi], start[_n_phi]);
-    column_lo = 0;
+  if (row_lo < 0) {
+    scan(start[row_lo + _n_phi], start[_n_phi]);
+    row_lo = 0;
   }
-  if (column_hi >= _n_phi) {
-    scan(start[0], start[column_hi - _n_phi + 1]);
-    column_hi = _n_phi - 1;
+  if (row_hi >= _n_phi) {
+    scan(start[0], start[row_hi - _n_phi + 1]);
+    row_hi = _n_phi - 1;
   }
-  scan(start[column_lo], start[column_hi+1]);
+  scan(start[row_lo], start[row_hi+1]);
 }
 
 //----------------------------------------------------------------------
@@ -826,32 +826,32 @@ void LazyTilingAdaptive::_search_NN(int islot) {
   int itile = ieta*_n_phi + iphi;
   search(_tile_start[itile], _tile_start[itile+1]);
 
-  // then the rest of its row, extending in each direction as far as
+  // then the rest of its column, extending in each direction as far as
   // there are tiles that could hold a jet closer than the best so far
   PhiBounds phi_bounds(this, iphi, phi);
   int n_below = 0, n_above = 0;
   while (n_below < _reach_phi && phi_bounds.below(n_below+1) < search.best) n_below++;
-  if (n_below > 0) _scan_columns(ieta, iphi - n_below, iphi-1, search);
+  if (n_below > 0) _scan_rows(ieta, iphi - n_below, iphi-1, search);
   while (n_above < _reach_phi && phi_bounds.above(n_above+1) < search.best) n_above++;
-  if (n_above > 0) _scan_columns(ieta, iphi+1, iphi + n_above, search);
+  if (n_above > 0) _scan_rows(ieta, iphi+1, iphi + n_above, search);
 
-  // then the other rows, working outwards in each direction for as
-  // long as the rows could hold a jet closer than the best so far
-  bool do_lower_rows = true, do_higher_rows = true;
-  for (int i = 1; i <= _reach_eta && (do_lower_rows || do_higher_rows); i++) {
+  // then the other columns, working outwards in each direction for as
+  // long as the columns could hold a jet closer than the best so far
+  bool do_lower_columns = true, do_higher_columns = true;
+  for (int i = 1; i <= _reach_eta && (do_lower_columns || do_higher_columns); i++) {
     for (int offset = -i; offset <= i; offset += 2*i) {
-      if (offset < 0 ? !do_lower_rows : !do_higher_rows) continue;
+      if (offset < 0 ? !do_lower_columns : !do_higher_columns) continue;
       double deta2 = _eta_bound(ieta, eta, offset);
       if (!(deta2 < search.best)) {
-        if (offset < 0) do_lower_rows = false; else do_higher_rows = false;
+        if (offset < 0) do_lower_columns = false; else do_higher_columns = false;
         continue;
       }
-      // (in what follows, the bounds are never needed for columns
-      // further away than those examined in the jet's own row)
+      // (in what follows, the bounds are never needed for rows
+      // further away than those examined in the jet's own column)
       int below = 0, above = 0;
       while (below < n_below && deta2 + phi_bounds.below(below+1) < search.best) below++;
       while (above < n_above && deta2 + phi_bounds.above(above+1) < search.best) above++;
-      _scan_columns(ieta + offset, iphi - below, iphi + above, search);
+      _scan_rows(ieta + offset, iphi - below, iphi + above, search);
     }
   }
 
@@ -922,54 +922,54 @@ void LazyTilingAdaptive::_scan_for_new_jet(int islot, int ieta, int iphi,
   int itile = ieta*_n_phi + iphi;
   scan(_tile_start[itile], _tile_start[itile+1]);
 
-  // then the rest of its row and the other rows. Each time we
-  // establish the range of columns that contains all the tiles that
-  // need to be examined: for a row whose bound is deta2 these lie
-  // among the columns for which the tile's bound is below the larger
-  // of the best distance so far and the row's max_NN_dist.
+  // then the rest of its column and the other columns. Each time we
+  // establish the range of rows that contains all the tiles that
+  // need to be examined: for a column whose bound is deta2 these lie
+  // among the rows for which the tile's bound is below the larger
+  // of the best distance so far and the column's max_NN_dist.
   PhiBounds phi_bounds(this, iphi, phi);
-  bool do_lower_rows = true, do_higher_rows = true;
-  for (int i = 0; i <= _reach_eta && (do_lower_rows || do_higher_rows); i++) {
+  bool do_lower_columns = true, do_higher_columns = true;
+  for (int i = 0; i <= _reach_eta && (do_lower_columns || do_higher_columns); i++) {
     for (int offset = -i; offset <= i; offset += 2*i) {
       double deta2 = 0.0;
       if (i > 0) {
-        if (offset < 0 ? !do_lower_rows : !do_higher_rows) continue;
+        if (offset < 0 ? !do_lower_columns : !do_higher_columns) continue;
         deta2 = _eta_bound(ieta, eta, offset);
         if (!(deta2 < _R2)) {
-          if (offset < 0) do_lower_rows = false; else do_higher_rows = false;
+          if (offset < 0) do_lower_columns = false; else do_higher_columns = false;
           continue;
         }
       }
-      int row = ieta + offset;
-      double row_limit = max(scan.best, _row_max_NN_dist[row]);
-      const double * max_NN_dist = &_tile_max_NN_dist[row*_n_phi];
-      // find the furthest column in each direction that needs to be examined
+      int column = ieta + offset;
+      double column_limit = max(scan.best, _column_max_NN_dist[column]);
+      const double * max_NN_dist = &_tile_max_NN_dist[column*_n_phi];
+      // find the furthest row in each direction that needs to be examined
       int n_below = 0, n_above = 0;
       for (int j = 1; j <= _reach_phi; j++) {
         double bound = deta2 + phi_bounds.below(j);
-        if (!(bound < row_limit)) break;
-        int column = (iphi - j >= 0) ? iphi - j : iphi - j + _n_phi;
-        if (bound < scan.best || bound < max_NN_dist[column]) n_below = j;
+        if (!(bound < column_limit)) break;
+        int row = (iphi - j >= 0) ? iphi - j : iphi - j + _n_phi;
+        if (bound < scan.best || bound < max_NN_dist[row]) n_below = j;
       }
       for (int j = 1; j <= _reach_phi; j++) {
         double bound = deta2 + phi_bounds.above(j);
-        if (!(bound < row_limit)) break;
-        int column = (iphi + j < _n_phi) ? iphi + j : iphi + j - _n_phi;
-        if (bound < scan.best || bound < max_NN_dist[column]) n_above = j;
+        if (!(bound < column_limit)) break;
+        int row = (iphi + j < _n_phi) ? iphi + j : iphi + j - _n_phi;
+        if (bound < scan.best || bound < max_NN_dist[row]) n_above = j;
       }
       if (i == 0) {
         // (the jet's own tile has already been done)
-        if (n_below > 0) _scan_columns(row, iphi - n_below, iphi-1, scan);
-        if (n_above > 0) _scan_columns(row, iphi+1, iphi + n_above, scan);
+        if (n_below > 0) _scan_rows(column, iphi - n_below, iphi-1, scan);
+        if (n_above > 0) _scan_rows(column, iphi+1, iphi + n_above, scan);
         break;
       } else {
-        // the tile in the same column as the jet must be included if
+        // the tile in the same row as the jet must be included if
         // it needs to be examined itself, or if there are tiles to be
         // examined on both sides of it
         bool centre = deta2 < scan.best || deta2 < max_NN_dist[iphi];
-        if      (centre || (n_below > 0 && n_above > 0)) _scan_columns(row, iphi - n_below, iphi + n_above, scan);
-        else if (n_below > 0)                            _scan_columns(row, iphi - n_below, iphi-1, scan);
-        else if (n_above > 0)                            _scan_columns(row, iphi+1, iphi + n_above, scan);
+        if      (centre || (n_below > 0 && n_above > 0)) _scan_rows(column, iphi - n_below, iphi + n_above, scan);
+        else if (n_below > 0)                            _scan_rows(column, iphi - n_below, iphi-1, scan);
+        else if (n_above > 0)                            _scan_rows(column, iphi+1, iphi + n_above, scan);
       }
     }
   }
@@ -1134,7 +1134,7 @@ void LazyTilingAdaptive::_check_consistency(const char * where) const {
       if (!(NN_dist <= best)) err << "slot " << i << " (out-of-date NN) has NN_dist " << NN_dist << " above true value " << best << "; ";
     }
     if (!in_overflow && NN_dist > _tile_max_NN_dist[itile]) err << "slot " << i << " NN_dist exceeds tile max; ";
-    if (!in_overflow && NN_dist > _row_max_NN_dist[si.ieta]) err << "slot " << i << " NN_dist exceeds row max; ";
+    if (!in_overflow && NN_dist > _column_max_NN_dist[si.ieta]) err << "slot " << i << " NN_dist exceeds column max; ";
     if (_update_flag[i]) err << "slot " << i << " still flagged; ";
   }
   // tiles: counts, and padding of unused entries

@@ -237,13 +237,13 @@ void ClusterSequence::_initialise_tiles() {
   // number of tiles can be larger than the number of particles.
   int n_ieta = _tiles_ieta_max-_tiles_ieta_min+1;
   for (int jeta = 0; jeta < n_ieta; jeta++) {
-    // jeta = ieta - _tiles_ieta_min, start of the row of tiles
-    Tile * row = & _tiles[jeta*_n_tiles_phi];
+    // jeta = ieta - _tiles_ieta_min, start of the column of tiles
+    Tile * column = & _tiles[jeta*_n_tiles_phi];
     for (int iphi = 0; iphi < _n_tiles_phi; iphi++) {
       // neighbouring phi indices, taking into account periodicity
       int iphi_m = (iphi == 0) ? _n_tiles_phi-1 : iphi-1;
       int iphi_p = (iphi == _n_tiles_phi-1) ? 0 : iphi+1;
-      Tile * tile = row + iphi;
+      Tile * tile = column + iphi;
       // no jets in this tile yet
       tile->head = NULL; // first element of tiles points to itself
       tile->begin_tiles[0] =  tile;
@@ -253,22 +253,22 @@ void ClusterSequence::_initialise_tiles() {
       // set up L's in column to the left of X
       tile->surrounding_tiles = pptile;
       if (jeta > 0) {
-        Tile * left_row = row - _n_tiles_phi;
-        *pptile++ = left_row + iphi_m;
-        *pptile++ = left_row + iphi;
-        *pptile++ = left_row + iphi_p;
+        Tile * left_column = column - _n_tiles_phi;
+        *pptile++ = left_column + iphi_m;
+        *pptile++ = left_column + iphi;
+        *pptile++ = left_column + iphi_p;
       }
       // now set up last L (below X)
-      *pptile++ = row + iphi_m;
+      *pptile++ = column + iphi_m;
       // set up first R (above X)
       tile->RH_tiles = pptile;
-      *pptile++ = row + iphi_p;
+      *pptile++ = column + iphi_p;
       // set up remaining R's, to the right of X
       if (jeta < n_ieta-1) {
-        Tile * right_row = row + _n_tiles_phi;
-        *pptile++ = right_row + iphi_m;
-        *pptile++ = right_row + iphi;
-        *pptile++ = right_row + iphi_p;
+        Tile * right_column = column + _n_tiles_phi;
+        *pptile++ = right_column + iphi_m;
+        *pptile++ = right_column + iphi;
+        *pptile++ = right_column + iphi_p;
       }
       // now put semaphore for end tile
       tile->end_tiles = pptile;

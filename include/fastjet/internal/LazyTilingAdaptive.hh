@@ -50,11 +50,11 @@ FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
 ///    that tiles hold a few jets each at any stage of the clustering;
 ///
 ///  - the positions of the jets are stored contiguously, tile after
-///    tile and row after row. A search over a set of adjacent tiles in
-///    a row is then a single tight loop over adjacent memory, rather
+///    tile and column after column. A search over a set of adjacent tiles in
+///    a column is then a single tight loop over adjacent memory, rather
 ///    than a walk along several linked lists;
 ///
-///  - rows of tiles, and tiles within the rows, are examined
+///  - columns of tiles, and tiles within the columns, are examined
 ///    "lazily", i.e. only if a cheap lower bound on the distance to
 ///    them says that they could hold something relevant;
 ///
@@ -98,7 +98,7 @@ public:
   /// runs the clustering
   void run();
 
-  /// the largest number of columns of tiles, on either side of a
+  /// the largest number of rows of tiles, on either side of a
   /// point, that a search can extend over (and, when the tile size is
   /// tied to R, the largest number of tiles that R can correspond to)
   static const int max_reach = 32;
@@ -130,8 +130,8 @@ private:
   double _eta_bound(int ieta, double eta, int offset) const;
   double _phi_bound(int iphi, double phi, int offset) const;
   void _raise_max_NN_dist(int ieta, int itile, double NN_dist);
-  template<class Scan> void _scan_columns(int row, int column_lo,
-                                          int column_hi, Scan & scan) const;
+  template<class Scan> void _scan_rows(int column, int row_lo,
+                                       int row_hi, Scan & scan) const;
   void _search_NN(int slot);
   void _scan_for_new_jet(int slot, int ieta, int iphi, double eta, double phi,
                          double & best, int & best_slot);
@@ -145,18 +145,18 @@ private:
   // Tiling geometry.
   //
   // _tiling_eta_min/max is the rapidity range over which we aim to
-  // have tiles of regular size (the first and last rows of tiles
+  // have tiles of regular size (the first and last columns of tiles
   // extend out to infinity)
   double _tiling_eta_min, _tiling_eta_max;
-  // _reach_eta (_reach_phi) is the number of rows (columns) on either
+  // _reach_eta (_reach_phi) is the number of columns (rows) on either
   // side of a point over which a search may need to extend: either
   // enough of them to cover a distance R, or all those that exist
-  // (see _set_tile_geometry). The columns within _reach_phi on either
-  // side of a given column are all distinct, 2*_reach_phi+1 <= _n_phi.
+  // (see _set_tile_geometry). The rows within _reach_phi on either
+  // side of a given row are all distinct, 2*_reach_phi+1 <= _n_phi.
   int    _reach_eta, _reach_phi, _n_eta, _n_phi, _n_tiles;
-  // _eta_edge[i] is the lower edge of row i (i=0..._n_eta, with
+  // _eta_edge[i] is the lower edge of column i (i=0..._n_eta, with
   // -infinity for i=0 and +infinity for i=_n_eta); _phi_edge[i] is
-  // the lower edge of column i (i=0..._n_phi, with twopi for i=_n_phi)
+  // the lower edge of row i (i=0..._n_phi, with twopi for i=_n_phi)
   std::vector<double> _eta_edge, _phi_edge;
   double _inv_tile_size_eta, _inv_tile_size_phi;
 
@@ -177,8 +177,8 @@ private:
   // dropped sufficiently, or the overflow area is full.
   std::vector<int>    _tile_start, _tile_count;
   // an upper bound on the stored NN distance of any jet in the tile,
-  // and of any jet in a whole row of tiles
-  std::vector<double> _tile_max_NN_dist, _row_max_NN_dist;
+  // and of any jet in a whole column of tiles
+  std::vector<double> _tile_max_NN_dist, _column_max_NN_dist;
   // For each entry: the jet's rapidity and azimuth, and its stored NN
   // distance. The latter is the squared distance to the jet's NN
   // (_R2 if there is no other jet within R), as long as the NN that
