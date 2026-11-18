@@ -70,15 +70,32 @@ inline double geometric_distance(double eta_a, double phi_a,
 /// or may not use a fused multiply-add) and in the case where a tile
 /// is almost exactly as far in one direction round the cylinder as in
 /// the other.
-const double tile_bound_safety_factor = 1.0 - 1e-12;
+///
+/// Each of these rounding effects is at most a few units of epsilon
+/// (the machine epsilon) relative to the squared distance, so a
+/// reduction by 4096*epsilon (about 9e-13 for double) covers them with
+/// a margin of some three orders of magnitude, while its cost (tiles
+/// examined unnecessarily because their bound was reduced) is
+/// negligible. Being expressed in terms of epsilon rather than as a
+/// fixed number, it remains valid if the code is adapted to another
+/// floating-point type (a fixed 1e-12 would, for example, be rounded
+/// away entirely in single precision).
+const double tile_bound_safety_factor = 1.0 - 4096 * numeric_limits<double>::epsilon();
 
 /// When the tile size is tied to R (see _set_tile_geometry), the
 /// searches assume that anything further than _reach_eta columns or
 /// _reach_phi rows away from a point is further than R from it.
-/// The tile size is given a small margin relative to R/reach so that
-/// this remains true even with rounding errors in the positions of
-/// the tile edges.
-const double tile_size_safety_factor = 1.0 + 1e-8;
+/// The tile size is given a small relative margin with respect to
+/// R/reach so that this remains true even with rounding errors in the
+/// positions of the tile edges and in the distances. Those errors
+/// are a few units of epsilon times the larger of |rapidity| and R,
+/// so, relative to R, a few units of epsilon*|rapidity|/R; for any
+/// realistic tiling, sqrt(epsilon) covers that with a wide margin
+/// (about 1.5e-8 for double), while making no measurable difference
+/// to the tile size. Expressing it in terms of epsilon (rather than as
+/// a fixed number) keeps it valid if the code is adapted to another
+/// floating-point type.
+const double tile_size_safety_factor = 1.0 + sqrt(numeric_limits<double>::epsilon());
 
 /// the average number of jets that we aim to have in a tile
 const double target_tile_occupancy = 6.0;
