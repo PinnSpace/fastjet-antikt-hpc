@@ -680,6 +680,10 @@ protected:
   /// returns a suggestion for the best strategy to use on event
   /// multiplicity, algorithm, R, etc.
   Strategy _best_strategy() const;
+
+  /// returns the strategy that was chosen automatically in FastJet
+  /// 3.1 to 3.5 (it is what the BestFJ35 strategy uses)
+  Strategy _best_strategy_FJ35() const;
   
   /// \if internal_doc
   /// \class _Parabola

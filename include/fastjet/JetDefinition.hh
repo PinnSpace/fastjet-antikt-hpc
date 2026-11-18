@@ -79,7 +79,7 @@ enum Strategy {
   /// recombined first (with the other strategies the order in such
   /// cases depends on the details of the strategy).
   ///
-  /// New in 2026-11 (development version)
+  /// New in FJ3.6 (2026-11)
   N2LazyAdaptive   = -11,
   /// only looks into a neighbouring tile for a particle's nearest
   /// neighbour (NN) if that particle's in-tile NN is further than the
@@ -99,13 +99,13 @@ enum Strategy {
   N2MHTLazy9Alt   = -5, 
   /// differs from N2Tiled by retaining the di(closest j) distances
   /// in a MinHeap (sort of priority queue) rather than a simple
-  /// vector. Prior to 2026-11 it was faster than N2Tiled above
+  /// vector. Prior to FJ3.6 (2026-11) it was faster than N2Tiled above
   /// about 500 particles; with the newer N2Tiled implementation, the
   /// two are similar in speed.
   N2MinHeapTiled   = -4, 
   /// tiled N^2 strategy; keeps track of the minimum di(closest j)
   /// distance by dividing the vector of distances into blocks of size
-  /// ~sqrt(N), each of whose minimum is cached (as of 2026-11).
+  /// ~sqrt(N), each of whose minimum is cached (as of FJ3.6, 2026-11).
   N2Tiled     = -3, 
   /// legacy
   N2PoorTiled = -2, 
@@ -113,8 +113,14 @@ enum Strategy {
   N2Plain     = -1, 
   /// worse even than the usual N^3 algorithms
   N3Dumb      =  0, 
-  /// automatic selection of the best (based on N), including 
-  /// the LazyTiled strategies that are new to FJ3.1
+  /// automatic selection of the best strategy, based on the number
+  /// of particles, on R, on the algorithm and, as of FJ3.6 (2026-11), on how
+  /// the particles are spread out in rapidity and azimuth. As of
+  /// FJ3.6 the choice is among N2Plain, N2Tiled and
+  /// N2LazyAdaptive. In events in which some of the distances are
+  /// exactly equal the resulting clustering sequence may differ from
+  /// that of earlier versions; use BestFJ35 to get the choice of
+  /// strategy that was made in FastJet 3.1 to 3.5.
   Best        =  1, 
   /// best of the NlnN variants -- best overall for N>10^4.
   /// (Does not work for R>=2pi)
@@ -139,6 +145,21 @@ enum Strategy {
   /// the automatic strategy choice that was being made in FJ 3.0
   /// (restricted to strategies that were present in FJ 3.0)
   BestFJ30     =  21, 
+  /// the automatic strategy choice that was being made in FJ 3.1 to
+  /// FJ 3.5 (among N2Plain, N2Tiled, N2MinHeapTiled, N2MHTLazy9,
+  /// N2MHTLazy25, NlnN and NlnNCam). It is for users who want the
+  /// same choice of strategy as in those versions, and so the same
+  /// clustering sequences also in events in which some of the
+  /// distances are exactly equal. The strategies themselves are
+  /// those of the current version. The one change in them that is
+  /// known to affect clustering sequences is a FJ3.6.0 bug fix in
+  /// N2Tiled and N2MinHeapTiled, whose tiles are now very slightly
+  /// larger than R: it matters only for events with exactly equal
+  /// distances and particles at the edges of tiles, e.g. particles
+  /// on a regular grid whose spacing is commensurate with R.
+  ///
+  /// New in FJ3.6 (2026-11)
+  BestFJ35     =  22,
   /// a variant of N2Plain strategy for native \f$e^+e^-\f$ algorithms
   /// (eekt, ee_genkt) that uses a more accurate calculation of the
   /// distance measure when angles between PseudoJets are smaller than
