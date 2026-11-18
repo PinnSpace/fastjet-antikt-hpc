@@ -81,6 +81,10 @@ public:
 
   /// returns the location of the first entry with the smallest value
   int first_min_location() const {
+    // compute the ceiling of _n / 2^_shift, using bitwise operations instead of division   
+    // - 1 << _shift shifts 1 left by _shift bits, giving \(2^{\_shift}\).
+    // - _n + (1 << _shift) - 1 adds \(2^{\_shift}-1\) to _n, ensuring the subsequent division rounds up.
+    // - >> _shift shifts right by _shift bits, equivalent to integer division by \(2^{\_shift}\) for nonnegative integers.     
     int nb = (_n + (1 << _shift) - 1) >> _shift;
     // first block whose minimum is the overall minimum
     double best = _bmin[0];
