@@ -49,10 +49,6 @@ using namespace std;
 
 namespace {
 
-/// the relative margin by which the tiles of the tiled strategies are
-/// made larger than R (see _initialise_tiles)
-const double tile_margin = sqrt(numeric_limits<double>::epsilon());
-
 //----------------------------------------------------------------------
 /// \class BlockMinTracker
 /// Helper for tracking the location of the minimum of an array of
@@ -194,18 +190,9 @@ void ClusterSequence::_initialise_tiles() {
   // particles on a regular grid whose spacing is commensurate with
   // R). The consequences ranged from such a pair not being
   // recombined to an internal error ("trying to recombine an object
-  // that has previously been recombined").
-  //
-  // The rounding errors in a particle's position in units of tiles
-  // are a few units of epsilon times the number of tiles in rapidity,
-  // n_eta, so a relative margin of sqrt(epsilon) (about 1.5e-8 for
-  // double) is safe for n_eta up to about 1/(4 sqrt(epsilon)) (about
-  // 10^7 for double), far beyond any practical tiling, while making
-  // no measurable difference to the tile size. It is expressed in
-  // terms of epsilon (rather than as a fixed number) so that it
-  // remains valid if the code is adapted to another floating-point
-  // type.
-  double default_size = max(0.1,_Rparam*(1.0+tile_margin));
+  // that has previously been recombined"). See tile_size_margin in
+  // TilingExtent.hh for the size of the margin.
+  double default_size = max(0.1,_Rparam*(1.0+tile_size_margin));
   _tile_size_eta = default_size;
   // it makes no sense to go below 3 tiles in phi -- 3 tiles is
   // sufficient to make sure all pair-wise combinations up to pi in

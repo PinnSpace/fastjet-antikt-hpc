@@ -2,6 +2,8 @@
 #define __FASTJET_TILINGEXTENT_HH__
 
 #include "fastjet/ClusterSequence.hh"
+#include <cmath>
+#include <limits>
 
 //FJSTARTHEADER
 // $Id$
@@ -34,6 +36,32 @@
 //FJENDHEADER
 
 FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
+
+//----------------------------------------------------------------------
+/// The relative margin by which tiles whose size is tied to R (R, or
+/// R/2 for N2MHTLazy25, or R/n for N2LazyAdaptive) are made larger than
+/// that size.
+///
+/// The tiled strategies rely on any two particles that are closer
+/// than R being within a fixed number of tiles of each other. With
+/// tiles of size exactly R (or R/n) this can fail through rounding
+/// errors in the assignment of particles to tiles, for pairs that are
+/// separated by R to within rounding error, as happens for particles
+/// on a grid whose spacing is commensurate with R. The consequences
+/// range from such a pair not being recombined to an internal error
+/// ("trying to recombine an object that has previously been
+/// recombined").
+///
+/// The rounding errors in a particle's position, in units of tiles,
+/// are a few times epsilon times the number of tiles in rapidity,
+/// n_eta. A margin of sqrt(epsilon) (about 1.5e-8 for double) is
+/// therefore safe for n_eta up to about 1/(4 sqrt(epsilon)) (about
+/// 10^7 for double), far beyond any practical tiling, while making no
+/// measurable difference to the tile size. It is expressed in terms
+/// of epsilon (rather than as a fixed number) so that it remains valid
+/// if the code is adapted to another floating-point type. (Compilers
+/// evaluate it at compile time.)
+const double tile_size_margin = std::sqrt(std::numeric_limits<double>::epsilon());
 
 //----------------------------------------------------------------------
 /// class to perform a fast analysis of the appropriate rapidity range

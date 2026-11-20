@@ -82,7 +82,14 @@ void LazyTiling9::_initialise_tiles() {
 
   // first decide tile sizes (with a lower bound to avoid huge memory use with
   // very small R)
-  double default_size = max(0.1,_Rparam);
+  //
+  // 2026-11: the tiles are made very slightly larger than R (by a
+  // relative tile_size_margin, see TilingExtent.hh), so that rounding
+  // errors in the assignment of particles to tiles cannot put two
+  // particles that are closer than R further apart than neighbouring
+  // tiles (this happened for particles on a grid whose spacing is
+  // commensurate with R).
+  double default_size = max(0.1,_Rparam)*(1.0+tile_size_margin);
   _tile_size_eta = default_size;
   // it makes no sense to go below 3 tiles in phi -- 3 tiles is
   // sufficient to make sure all pair-wise combinations up to pi in
@@ -232,11 +239,18 @@ int LazyTiling9::_tile_index(const double eta, const double phi) const {
     if (ieta > _tiles_ieta_max-_tiles_ieta_min) {
       ieta = _tiles_ieta_max-_tiles_ieta_min;} 
   }
-  // allow for some extent of being beyond range in calculation of phi
-  // as well
-  //iphi = (int(floor(phi/_tile_size_phi)) + _n_tiles_phi) % _n_tiles_phi;
-  // with just int and no floor, things run faster but beware
-  iphi = int((phi+twopi)/_tile_size_phi) % _n_tiles_phi;
+  // 2026-11: phi is in [0,2pi) (it comes from PseudoJet::phi_02pi()).
+  // The tile is now determined from phi itself, with the last tile
+  // taking anything that rounds up to _n_tiles_phi. The earlier
+  // int((phi+twopi)/_tile_size_phi) % _n_tiles_phi could, through
+  // rounding, put phi = 2pi-ulp into the first tile and phi = 0 into
+  // the last one. Since distances within a tile are calculated without
+  // periodicity, such a particle then failed to see its neighbours
+  // across phi=0 (and N2MHTLazy9Alt, which measures distances to the
+  // edges of a jet's own tile, could end with an internal error). Each
+  // tile now holds a range of phi that does not cross phi=0.
+  iphi = int(phi/_tile_size_phi);
+  if (iphi >= _n_tiles_phi) iphi = _n_tiles_phi-1;
   return (iphi + ieta * _n_tiles_phi);
 }
 

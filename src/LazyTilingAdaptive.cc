@@ -87,15 +87,9 @@ const double tile_bound_safety_factor = 1.0 - 4096 * numeric_limits<double>::eps
 /// _reach_phi rows away from a point is further than R from it.
 /// The tile size is given a small relative margin with respect to
 /// R/reach so that this remains true even with rounding errors in the
-/// positions of the tile edges and in the distances. Those errors
-/// are a few units of epsilon times the larger of |rapidity| and R,
-/// so, relative to R, a few units of epsilon*|rapidity|/R; for any
-/// realistic tiling, sqrt(epsilon) covers that with a wide margin
-/// (about 1.5e-8 for double), while making no measurable difference
-/// to the tile size. Expressing it in terms of epsilon (rather than as
-/// a fixed number) keeps it valid if the code is adapted to another
-/// floating-point type.
-const double tile_size_safety_factor = 1.0 + sqrt(numeric_limits<double>::epsilon());
+/// positions of the tile edges and in the distances (see
+/// tile_size_margin in TilingExtent.hh).
+const double tile_size_safety_factor = 1.0 + tile_size_margin;
 
 /// the average number of jets that we aim to have in a tile
 const double target_tile_occupancy = 6.0;
