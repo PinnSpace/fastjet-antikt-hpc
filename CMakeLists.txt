@@ -92,8 +92,13 @@ include(GNUInstallDirs)
 # basic C++ checks
 #----------------------------------------------------------------------
 
-# specify the C++ standard
-set(CMAKE_CXX_STANDARD 14)
+# specify the C++ standard (C++14 minimum); a newer standard can be
+# requested with -DCMAKE_CXX_STANDARD=XX
+if(NOT CMAKE_CXX_STANDARD)
+  set(CMAKE_CXX_STANDARD 14)
+elseif(CMAKE_CXX_STANDARD EQUAL 98 OR CMAKE_CXX_STANDARD LESS 14)
+  message(FATAL_ERROR "FastJet requires at least C++14, but CMAKE_CXX_STANDARD=${CMAKE_CXX_STANDARD}")
+endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)  # <--- GPS 2025-05-22: disable GNU extensions, which cause problems with CGAL on amd64
 set(CMAKE_MODULE_PATH ${PROJECT_SOURCE_DIR})
