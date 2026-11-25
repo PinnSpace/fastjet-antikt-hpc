@@ -1,4 +1,15 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2026-11-25  JMCarcell (MR !31, merge by Gavin)
+
+	* CMakeLists.txt:
+	CMAKE_CXX_STANDARD was set unconditionally to 14, which hides a value
+	given on the command line (e.g. -DCMAKE_CXX_STANDARD=20), so FastJet
+	is always built with -std=c++14. This keeps C++14 as the default and
+	minimum but respects a newer standard requested by the user; values
+	below 14 (including 98) stop the configure step with an error.
+	Tested with the standard unset (C++14), 20 and 23; 11 and 98 stop
+	with the error.
+
 2026-10-17  FastJet team <fastjet@projects.hepforge.org>
 
 	Release of FastJet fastjet-3.5.3
