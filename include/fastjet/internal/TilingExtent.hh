@@ -64,6 +64,40 @@ FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
 const double tile_size_margin = std::sqrt(std::numeric_limits<double>::epsilon());
 
 //----------------------------------------------------------------------
+/// Margins for the lower bounds on distances to tiles in the lazy tiled
+/// strategies (N2MHTLazy9, N2MHTLazy9Alt, N2MHTLazy25,
+/// N2MHTLazy9AntiKtSeparateGhosts).
+///
+/// These strategies skip a neighbouring tile when a lower bound on the
+/// distance from a particle to that tile exceeds the distance to the
+/// particle's current nearest neighbour. The bound is computed from tile
+/// centres (or edges) and half sizes, while particles are assigned to
+/// tiles with a different calculation, so that through rounding the bound
+/// could exceed the distance to a particle in the tile by a few units of
+/// epsilon times the magnitudes of the coordinates involved. Then a pair
+/// could be missed if its distance was that small, or differed from the
+/// nearest-neighbour distance by that little (as happens for particles on
+/// grids). The bounds on |deta| and |dphi| are therefore reduced, before
+/// being squared, by
+///
+///  - tile_edge_rel_margin * (3*E + 2*tile_size + R) in rapidity, where E
+///    is the largest |rapidity| of the tiled range (the bound only matters
+///    for particles within R of the tile, so this covers the magnitudes
+///    of all the coordinates involved), set once per tiling;
+///
+///  - tile_edge_phi_margin = tile_edge_rel_margin * 4pi in azimuth.
+///
+/// The rounding errors are at most about 6 epsilon times those
+/// magnitudes, so the factor 64 leaves an ample margin. Since the
+/// margins are also at least 64 epsilon times any |deta| or |dphi| for
+/// which the bound matters (thanks to the terms in R and 4pi), the
+/// squared bound stays below the distance between two particles despite
+/// the rounding in dphi^2+deta^2 (which may differ between the two, e.g.
+/// through a fused multiply-add), without a further factor.
+const double tile_edge_rel_margin = 64 * std::numeric_limits<double>::epsilon();
+const double tile_edge_phi_margin = tile_edge_rel_margin * 4 * pi;
+
+//----------------------------------------------------------------------
 /// class to perform a fast analysis of the appropriate rapidity range
 /// in which to perform tiling
 class TilingExtent {

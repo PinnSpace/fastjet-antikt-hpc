@@ -110,6 +110,12 @@ void LazyTiling9Alt::_initialise_tiles() {
 
   _tile_half_size_eta = _tile_size_eta * 0.5;
   _tile_half_size_phi = _tile_size_phi * 0.5;
+  // The lower bound on the distance to a tile only matters for particles
+  // within R (in rapidity) of the tile, so the magnitudes that enter its
+  // rounding errors are bounded by those of the tiled range plus a tile
+  // size and R (see tile_edge_rel_margin in TilingExtent.hh).
+  double eta_extent = max(std::abs(_tiles_eta_min), std::abs(_tiles_eta_max));
+  _tile_eta_margin = tile_edge_rel_margin * (3*eta_extent + 2*_tile_size_eta + _Rparam);
 
   // set up information about whether we need to allow for "periodic" 
   // wrapping tests in delta_phi calculations
@@ -192,6 +198,7 @@ void LazyTiling9Alt::_initialise_tiles() {
       tile->eta_max = (ieta+1)*_tile_size_eta;
       tile->phi_min = iphi*_tile_size_phi;
       tile->phi_max = (iphi+1)*_tile_size_phi;
+      tile->eta_margin = _tile_eta_margin;
     }
   }
 

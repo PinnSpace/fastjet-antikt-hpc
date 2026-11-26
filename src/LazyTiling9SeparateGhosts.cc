@@ -116,6 +116,14 @@ void LazyTiling9SeparateGhosts::_initialise_tiles() {
 
   _tile_half_size_eta = _tile_size_eta * 0.5;
   _tile_half_size_phi = _tile_size_phi * 0.5;
+  // The lower bound on the distance to a tile only matters for particles
+  // within R (in rapidity) of the tile, so the magnitudes that enter its
+  // rounding errors are bounded by those of the tiled range plus a tile
+  // size and R (see tile_edge_rel_margin in TilingExtent.hh).
+  double eta_extent = max(std::abs(_tiles_eta_min), std::abs(_tiles_eta_max));
+  _tile_half_size_eta_safe = _tile_half_size_eta + tile_edge_rel_margin
+                           * (3*eta_extent + 2*_tile_size_eta + _Rparam);
+  _tile_half_size_phi_safe = _tile_half_size_phi + tile_edge_phi_margin;
 
   // allocate the tiles
   _tiles.resize((_tiles_ieta_max-_tiles_ieta_min+1)*_n_tiles_phi);
@@ -355,7 +363,10 @@ inline double LazyTiling9SeparateGhosts::_distance_to_tile(const TiledJet3 * bj,
   double deta;
   if (_tiles[bj->tile_index].eta_centre == tile->eta_centre) deta = 0;
   //else   deta = std::abs(bj->eta - tile->eta_centre) - 0.5*_tile_size_eta;
-  else   deta = std::abs(bj->eta - tile->eta_centre) - _tile_half_size_eta;
+  else {
+    deta = std::abs(bj->eta - tile->eta_centre) - _tile_half_size_eta_safe;
+    if (deta < 0) deta = 0;
+  }
   // ------
   //   |
   // A | B
@@ -366,7 +377,7 @@ inline double LazyTiling9SeparateGhosts::_distance_to_tile(const TiledJet3 * bj,
 
   double dphi = std::abs(bj->phi - tile->phi_centre);
   if (dphi > pi) dphi = twopi-dphi;
-  dphi -= _tile_half_size_phi;
+  dphi -= _tile_half_size_phi_safe;
   //dphi -= 0.5*_tile_size_phi;
   if (dphi < 0) dphi = 0;
 

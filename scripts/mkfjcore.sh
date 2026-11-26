@@ -95,11 +95,11 @@ internal_sources="version.hh\
   internal/MinHeap.hh\
   internal/ClosestPair2DBase.hh\
   internal/ClosestPair2D.hh\
+  internal/TilingExtent.hh\
   internal/LazyTiling9Alt.hh\
   internal/LazyTiling9.hh\
   internal/LazyTiling25.hh\
-  internal/LazyTilingAdaptive.hh\
-  internal/TilingExtent.hh"
+  internal/LazyTilingAdaptive.hh"
 
 fastjet_sources="ClosestPair2D.cc\
   ClusterSequence.cc\

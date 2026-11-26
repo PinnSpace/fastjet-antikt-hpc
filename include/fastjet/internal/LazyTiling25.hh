@@ -92,6 +92,9 @@ protected:
   double _tiles_eta_min, _tiles_eta_max;
   double _tile_size_eta, _tile_size_phi;
   double _tile_half_size_eta, _tile_half_size_phi;
+  // half tile sizes enlarged by margins that cover rounding errors in
+  // the lower bounds on distances to tiles (see TilingExtent.hh)
+  double _tile_half_size_eta_safe, _tile_half_size_phi_safe;
   int    _n_tiles_phi,_tiles_ieta_min,_tiles_ieta_max;
 
   std::vector<TiledJet *> _jets_for_minheap;

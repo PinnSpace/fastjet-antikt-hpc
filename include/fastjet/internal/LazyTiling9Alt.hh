@@ -34,6 +34,7 @@
 //#include "fastjet/PseudoJet.hh"
 #include "fastjet/internal/MinHeap.hh"
 #include "fastjet/ClusterSequence.hh"
+#include "fastjet/internal/TilingExtent.hh"
 
 FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
 
@@ -112,42 +113,52 @@ public:
   double max_NN_dist;
   double eta_min, eta_max, phi_min, phi_max;
 
+  /// margin by which the bounds on |deta| below are reduced (see
+  /// tile_edge_rel_margin in TilingExtent.hh), set in _initialise_tiles
+  double eta_margin;
+  /// distances in rapidity and azimuth to an edge, reduced by the
+  /// margins that cover rounding errors (and never negative)
+  double safe_deta(double deta) const {
+    deta = std::abs(deta) - eta_margin; return deta > 0 ? deta : 0;}
+  double safe_dphi(double dphi) const {
+    dphi = std::abs(dphi) - tile_edge_phi_margin; return dphi > 0 ? dphi : 0;}
+
   double distance_to_centre(const TiledJet *) const {return 0;}
   double distance_to_left(const TiledJet * jet) const {
-    double deta = jet->eta - eta_min;
+    double deta = safe_deta(jet->eta - eta_min);
     return deta*deta;
   }
   double distance_to_right(const TiledJet * jet) const {
-    double deta = jet->eta - eta_max;
+    double deta = safe_deta(jet->eta - eta_max);
     return deta*deta;
   }
   double distance_to_bottom(const TiledJet * jet) const {
-    double dphi = jet->phi - phi_min;
+    double dphi = safe_dphi(jet->phi - phi_min);
     return dphi*dphi;
   }
   double distance_to_top(const TiledJet * jet) const {
-    double dphi = jet->phi - phi_max;
+    double dphi = safe_dphi(jet->phi - phi_max);
     return dphi*dphi;
   }
 
   double distance_to_left_top(const TiledJet * jet) const {
-    double deta = jet->eta - eta_min;
-    double dphi = jet->phi - phi_max;
+    double deta = safe_deta(jet->eta - eta_min);
+    double dphi = safe_dphi(jet->phi - phi_max);
     return deta*deta + dphi*dphi;
   }
   double distance_to_left_bottom(const TiledJet * jet) const {
-    double deta = jet->eta - eta_min;
-    double dphi = jet->phi - phi_min;
+    double deta = safe_deta(jet->eta - eta_min);
+    double dphi = safe_dphi(jet->phi - phi_min);
     return deta*deta + dphi*dphi;
   }
   double distance_to_right_top(const TiledJet * jet) const {
-    double deta = jet->eta - eta_max;
-    double dphi = jet->phi - phi_max;
+    double deta = safe_deta(jet->eta - eta_max);
+    double dphi = safe_dphi(jet->phi - phi_max);
     return deta*deta + dphi*dphi;
   }
   double distance_to_right_bottom(const TiledJet * jet) const {
-    double deta = jet->eta - eta_max;
-    double dphi = jet->phi - phi_min;
+    double deta = safe_deta(jet->eta - eta_max);
+    double dphi = safe_dphi(jet->phi - phi_min);
     return deta*deta + dphi*dphi;
   }
 
@@ -174,6 +185,9 @@ protected:
   double _tiles_eta_min, _tiles_eta_max;
   double _tile_size_eta, _tile_size_phi;
   double _tile_half_size_eta, _tile_half_size_phi;
+  // margin that covers rounding errors in the lower bounds on the
+  // distances in rapidity to tile edges (see TilingExtent.hh)
+  double _tile_eta_margin;
   int    _n_tiles_phi,_tiles_ieta_min,_tiles_ieta_max;
 
   std::vector<TiledJet *> _jets_for_minheap;
