@@ -324,9 +324,16 @@ inline void LazyTiling9SeparateGhosts::_add_untagged_neighbours_to_tile_union_us
   
   for (Tile3 ** near_tile = tile.begin_tiles; near_tile != tile.end_tiles; near_tile++){
     if ((*near_tile)->tagged) continue;
-    // here we are not allowed to miss a tile due to some rounding
-    // error. We therefore allow for a margin of security
-    double dist = _distance_to_tile(jet, *near_tile) - tile_edge_security_margin;
+    // No margin is needed here (2026-11): a jet whose NN is "jet" has
+    // NN_dist equal to the computed distance between the two, the
+    // tile's max_NN_dist is at least that, and the lower bound on the
+    // distance to the tile is safe against rounding (see
+    // tile_edge_rel_margin in TilingExtent.hh), so the tile cannot be
+    // missed. (Until 2026-11 an absolute margin of 1e-7,
+    // tile_edge_security_margin, was subtracted here, to cure the
+    // infinite loop reported on 12 February 2015, see
+    // issue-tracker/2015-02-infinite-loop.)
+    double dist = _distance_to_tile(jet, *near_tile);
     // cout << "      max info looked at tile " << *near_tile - &_tiles[0] 
     // 	 << ", dist = " << dist << " " << (*near_tile)->max_NN_dist
     // 	 << endl;
