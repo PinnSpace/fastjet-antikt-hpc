@@ -56,7 +56,7 @@ public:
                      short_name() + ": sequential/threaded round availability");
         return false;
       }
-      if (not seq_OK) break;
+      if (!seq_OK) break;
 
       threaded  .reset_result();
       sequential.reset_result();
