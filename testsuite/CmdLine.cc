@@ -1,1 +1,1 @@
-../example/CmdLine.cc
+#include "../example/CmdLine.cc"

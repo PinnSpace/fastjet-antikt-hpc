@@ -29,7 +29,7 @@ distclean-ax-prefix-config-h:
 # things related to CMake
 EXTRA_DIST += CMakeLists.txt Config.cmake.in config-cmake.hh.in 
 EXTRA_DIST += \
-	testsuite/CMakeLists.txt testsuite/CmdLine.cc testsuite/CmdLine.hh \
+	testsuite/CMakeLists.txt testsuite/CmdLine.cc \
 	testsuite/PJtiming.cc testsuite/README testsuite/TestBase.hh \
 	testsuite/TestEEDotCross.hh testsuite/TestGrids.hh \
 	testsuite/TestGroomerAreas.hh testsuite/TestPseudoJet.hh \

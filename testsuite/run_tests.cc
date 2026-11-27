@@ -14,7 +14,7 @@
 #include "TestSpecialEvents.hh"
 #include "TestEEDotCross.hh"
 #include <iomanip>
-#include "CmdLine.hh"
+#include "../example/CmdLine.hh"
 
 int main(int argc, char** argv) {
   CmdLine cmdline(argc,argv);
