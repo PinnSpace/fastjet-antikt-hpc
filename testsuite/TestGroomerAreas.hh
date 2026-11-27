@@ -23,16 +23,17 @@ class TestGroomerAreas : public TestBase {
     PseudoJet jet = SelectorNHardest(1)(csa.inclusive_jets())[0];
 
     vector<PseudoJet> pieces = jet.pieces();
-    assert(pieces.size() == 2); // if this fails, it's because event is silly
+    _pass_test = true;
+    if (!verify_equal(pieces.size(), static_cast<size_t>(2),
+                      "groomer test jet has two pieces")) return false;
     PseudoJet jet2 = join(jet.pieces());
-    assert(pieces[0].pieces().size() == 2); // if this fails, it's because event is silly
+    if (!verify_equal(pieces[0].pieces().size(), static_cast<size_t>(2),
+                      "first groomer test piece has two pieces")) return false;
     PseudoJet jet3 = join(join(pieces[0].pieces()),pieces[1]);
 
     // cout << jet.has_associated_cluster_sequence() << endl;
     // cout << jet2.has_associated_cluster_sequence() << endl;
     // cout << pieces[0].pieces().size() << endl;
-
-    _pass_test = true;
 
     _correct_area = -1.0;
     Filter filter(0.3,SelectorNHardest(2));
