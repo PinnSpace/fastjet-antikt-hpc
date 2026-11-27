@@ -34,7 +34,7 @@
 ///             (variable length array of non-POD element type 'fastjet::PseudoJet')
 #include "fastjet/PseudoJet.hh"
 #include <iostream>
-#include "CmdLine.hh"
+#include "../example/CmdLine.hh"
 
 using namespace fastjet;
 using namespace std;

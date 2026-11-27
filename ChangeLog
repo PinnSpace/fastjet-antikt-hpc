@@ -1,4 +1,16 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2026-11-27 Matteo, Gregory, Gavin
+
+	* ../testsuite/CmdLine.cc: -> now just include ../example/CmdLine.cc
+	* ../testsuite/CmdLine.hh: -> deleted
+	* ../testsuite/PJtiming.cc: -> includes ../example/CmdLine.hh
+	* ../testsuite/run_tests.cc: -> includes ../example/CmdLine.hh
+	* ../testsuite/thread_safety_tests.cc: -> includes ../example/CmdLine.hh
+	trying to work around a Windows CI issue where it seems Windows
+	cannot handle the symbolic links to the CmdLine.cc and CmdLine.hh
+	files from the testsuite directory.
+
+
 2026-11-25  JMCarcell (MR !31, merge by Gavin)
 
 	* CMakeLists.txt:

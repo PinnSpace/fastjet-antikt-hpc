@@ -12,7 +12,7 @@
 #include "fastjet/tools/Filter.hh"
 #include "fastjet/tools/Pruner.hh"
 #include "TestThreadsBase.hh"
-#include "CmdLine.hh"
+#include "../example/CmdLine.hh"
 
 using namespace fastjet;
 using namespace std;
