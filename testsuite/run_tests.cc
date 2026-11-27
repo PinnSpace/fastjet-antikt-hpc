@@ -8,7 +8,9 @@
 #include "TestSubStructure.hh"
 #include "TestGroomerAreas.hh"
 #include "TestRecombiners.hh"
+#ifdef FASTJET_TESTSUITE_HAVE_GRIDJET
 #include "TestGrids.hh"
+#endif
 #include "TestSpecialEvents.hh"
 #include "TestEEDotCross.hh"
 #include <iomanip>
@@ -19,7 +21,7 @@ int main(int argc, char** argv) {
 
   bool verbose = cmdline.present("-verbose");
   string only = cmdline.value<string>("-only", "");
-  assert(cmdline.all_options_used());
+  if (!cmdline.all_options_used()) return 1;
   
   // simply force the banner to appear at the beginning
   vector<PseudoJet> event;
@@ -37,7 +39,9 @@ int main(int argc, char** argv) {
   tests.push_back(new TestSubStructure());
   tests.push_back(new TestGroomerAreas());
   tests.push_back(new TestRecombiners());
+#ifdef FASTJET_TESTSUITE_HAVE_GRIDJET
   tests.push_back(new TestGrids());
+#endif
   tests.push_back(new TestSpecialEvents());
   tests.push_back(new TestEEDotCross());
   //tests.push_back(new TestGroomerRecombiners()); not for now -- it's empty
@@ -65,5 +69,5 @@ int main(int argc, char** argv) {
     delete tests[i];
   }
   
-  assert(all_pass);
+  return all_pass ? 0 : 1;
 }
