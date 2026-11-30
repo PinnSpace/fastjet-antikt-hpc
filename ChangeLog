@@ -1,5 +1,128 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2026-11-30 Gavin, Matteo, Gregory, with code by Claude (Fable 5.2 and Opus 5.5)
+
+	* include/fastjet/internal/LazyTilingAdaptive.hh: *** ADDED ***
+	* src/LazyTilingAdaptive.cc: *** ADDED ***
+	* include/fastjet/internal/CMakeLists.txt:
+	* include/fastjet/internal/Makefile.am:
+	* src/CMakeLists.txt:
+	* src/Makefile.am:
+	new strategy N2LazyAdaptive (-11): a tiled N^2 strategy whose
+	tile size follows the density of jets (and is revised as the
+	number of jets decreases), with the jets of each tile stored
+	contiguously, lazy examination of neighbouring tiles using lower
+	bounds that are safe against rounding, on-demand repair of
+	nearest-neighbour information and a hierarchy of minima for the
+	smallest d_iJ. At large R (e.g. R=1000 for reclustering) the tile
+	size is no longer tied to R. With exactly equal distances, the jet
+	containing the earliest input particle is recombined first.
+	Despite the name, at high multiplicities, this strategy appears
+	to scale like the NlnN one(s), but with a smaller prefactor.
+
+	* include/fastjet/JetDefinition.hh:
+	* include/fastjet/ClusterSequence.hh:
+	* src/ClusterSequence.cc:
+	new automatic strategy choice (_best_strategy) for Best, among
+	N2Plain, N2Tiled and N2LazyAdaptive, depending on N, R, whether
+	the algorithm is anti-kt-like, and the area in (y,phi) that the
+	particles occupy in units of R^2 (estimated from at most 32 of
+	them). The choice of FastJet 3.1-3.5 is kept, unchanged, as
+	_best_strategy_FJ35() and is used by the new BestFJ35 (22)
+	strategy, for users who want the clustering sequences of those
+	versions also when distances are exactly equal. Documentation of
+	N2Tiled, N2MinHeapTiled and Best updated.
+
+	* src/ClusterSequence.cc:
+	reduced overheads common to all strategies: the update of the
+	structure use count (an atomic read) is done once after the loop
+	over the jets in _fill_initial_history and transfer_from_sequence
+	rather than once per jet, and _do_ij_recombination_step no longer
+	makes an extra PseudoJet copy.
+
+	* src/ClusterSequence_TiledN2.cc:
+	N2Tiled tracks the smallest diJ with blocks of ~sqrt(N) distances
+	whose minima are cached (BlockMinTracker) rather than by a linear
+	scan; neighbouring tiles are set up without the integer modulo
+	operation.
+
+	* src/TilingExtent.cc:
+	fixed crash of N2Tiled, N2MinHeapTiled and N2PoorTiled (and of Best)
+	when all particles have (almost) the same rapidity, within rounding
+	of a bin edge (e.g. y = 0.99999999999999978): minrap could come out
+	larger than maxrap, leaving a tiling with no tiles.
+
+	* include/fastjet/internal/TilingExtent.hh:
+	* src/ClusterSequence_TiledN2.cc:
+	* src/LazyTiling9.cc:
+	* src/LazyTiling9Alt.cc:
+	* src/LazyTiling9SeparateGhosts.cc:
+	* src/LazyTiling25.cc:
+	fixed missed pairs and "trying to recombine an object that has
+	previously been recombined" errors in all tiled strategies for
+	particles on grids whose spacing is commensurate with R: tiles are
+	now larger than R (R/2 for N2MHTLazy25) by a relative
+	tile_size_margin = sqrt(epsilon), defined in TilingExtent.hh.
+
+	* include/fastjet/internal/LazyTiling9.hh:
+	* include/fastjet/internal/LazyTiling9Alt.hh:
+	* include/fastjet/internal/LazyTiling9SeparateGhosts.hh:
+	* include/fastjet/internal/LazyTiling25.hh:
+	* src/LazyTiling9.cc:
+	* src/LazyTiling9Alt.cc:
+	* src/LazyTiling9SeparateGhosts.cc:
+	* src/LazyTiling25.cc:
+	* scripts/mkfjcore.sh:
+	further fixes in the lazy tiled strategies:
+	- particles at phi = 2pi-ulp (or phi = 0) could be put in the tile
+	  on the other side of phi = 0, where distances are computed without
+	  periodicity, so that they missed their neighbours (and
+	  N2MHTLazy9Alt could throw an InternalError); the phi tile is now
+	  int(phi/tile_size_phi), clamped to the last tile;
+	- the lower bounds on the distance to a tile could exceed the true
+	  distance by a few ulps, so that a pair could be missed when two
+	  distances differed by that little; the bounds are now reduced by
+	  margins of 64 epsilon times the magnitudes involved
+	  (tile_edge_rel_margin, tile_edge_phi_margin in TilingExtent.hh);
+	- with those bounds, the fixed tile_edge_security_margin=1e-7 added
+	  for the 2015-02-infinite-loop issue is no longer needed and has
+	  been removed;
+	- mkfjcore.sh now puts TilingExtent.hh before the lazy tiling
+	  headers, which use its constants.
+
+	* tools/RestFrameNSubjettinessTagger.cc:
+	fixed bug where both pieces of the result were taken from
+	subjets[0], so that the tagged jet was the first subjet joined
+	with itself.
+
+	* regression-tests/test-all-algs.pl:
+	strategy -11 (N2LazyAdaptive) added to those tested by default.
+
+	* testsuite/BruteForceCheck.hh: *** ADDED ***
+	* testsuite/TestTilingEdgeCases.hh: *** ADDED ***
+	* testsuite/TestLazyAdaptiveLargeR.hh: *** ADDED ***
+	* testsuite/TestTransferFromSequence.hh: *** ADDED ***
+	* testsuite/special-events/2015-02-out-of-bounds-reduced.txt: *** ADDED ***
+	* testsuite/run_tests.cc:
+	* testsuite/README:
+	* Makefile.am:
+	tests of the above fixes and changes (each verified with a
+	brute-force check of the clustering history), of N2LazyAdaptive at
+	large R and of transfer_from_sequence; added the event file that
+	TestSpecialEvents reads but that was missing.
+
+	* .gitignore:
+	reordered, and added /build/
+
+	NB for the FastJet authors:
+
+	These are the developments of the 2026-11-comparisons-round2 branch,
+	which combines elements of the private 2026-11-claude-speedup,
+	2026-11-fable52-speedup and 2026-11-gpt-6-astra-speedup branches,
+	with further bug fixes and tests. Details, timings and validation in
+	(the private)
+	issue-tracker/2026-11-llm-speedups/2026-11-comparisons-round2.
+
 2026-11-30 Matteo, Gregory, Gavin
 	* configure.ac:
 	* include/fastjet/config_win.h:

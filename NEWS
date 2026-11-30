@@ -2,6 +2,78 @@ Release Notes for FastJet
 -------------------------
 
 ================================================================
+Summary of changes from v3.5.3 -> v3.6.0: 2026-XX-XX
+================================================================
+
+New features:
+
+* the default (Best) strategy for kt, Cambridge/Aachen, anti-kt and
+  generalised-kt clustering is faster: typically by 5-25% for a few
+  tens of particles and by 25-50% for hundreds to thousands of
+  particles, with larger gains at higher multiplicities and at large R
+  (up to about a factor of ten for R=1.2 and N~10^5, and a factor of
+  2-5 for reclustering with R=1000 at N in the thousands). Reclustering
+  the constituents of a jet with R similar to the jet radius can be
+  2.5-4 times faster. Best now chooses among N2Plain, N2Tiled and a
+  new strategy, N2LazyAdaptive, taking into account how the particles
+  are spread in rapidity and azimuth.
+
+* new N2LazyAdaptive strategy, a tiled strategy whose tile size adapts
+  to the density of particles.
+
+* new BestFJ35 strategy, which makes the same choice of strategy as
+  Best in FastJet 3.1-3.5. With Best, the clustering sequence can now
+  differ from that of earlier versions when some distances are exactly
+  equal (common e.g. for the final beam recombinations with
+  Cambridge/Aachen); when no distances are exactly equal the results
+  are identical to those of earlier versions. BestFJ35 is for users
+  who need the earlier sequences also in the presence of such ties.
+
+Improvements to existing features:
+
+* N2Tiled is faster, through a faster search for the smallest
+  distance, and all strategies have slightly lower per-particle and
+  per-recombination overheads.
+
+* the C++ testsuite is built and run as part of the CMake build
+  (ctest), with new tests of the clustering strategies on particles
+  at special positions.
+
+* CMake builds respect a C++ standard given with
+  -DCMAKE_CXX_STANDARD (14 remains the default and minimum; thanks to
+  JMCarcell).
+
+Bug fixes:
+
+* fixed crash of the N2Tiled, N2MinHeapTiled and N2PoorTiled
+  strategies (which Best could select) when all particles have almost
+  the same rapidity, a hair below an integer.
+
+* fixed tiled strategies (N2Tiled, N2MinHeapTiled and the N2MHTLazy
+  strategies) that could miss a pair of particles separated by R to
+  within rounding errors, leading to wrong clustering sequences or to
+  an internal error ("trying to recombine an object that has
+  previously been recombined"). This could happen for particles on a
+  grid whose spacing is commensurate with R (e.g. calorimeter towers
+  0.1 apart, with R=0.4).
+
+* fixed the N2MHTLazy strategies, which could fail to cluster
+  particles across phi=0 when one of them had phi within rounding of
+  0 or 2pi (or, for N2MHTLazy9Alt, end with an internal error), and
+  could miss pairs whose distances differed by a few units of
+  rounding.
+
+* fixed RestFrameNSubjettinessTagger, which built its result from the
+  first subjet twice instead of from the two subjets.
+
+Notes:
+
+* the speed improvements and several of the bug fixes were developed
+  with the help of LLM coding agents (Claude and GPT models), and
+  validated with an independent brute-force check of over a million
+  clusterings; see the issue-tracker/2026-11-llm-speedups directory.
+
+================================================================
 Summary of changes from v3.5.2 -> v3.5.3: 2026-10-17
 ================================================================
 
