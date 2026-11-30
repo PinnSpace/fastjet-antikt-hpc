@@ -1,4 +1,12 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+
+2026-11-30 Matteo, Gregory, Gavin
+	* configure.ac:
+	* include/fastjet/config_win.h:
+	* Doxyfile:
+	* tex/fastjet-doc.tex:
+	  changed version to 3.6.0-devel
+
 2026-11-27 Matteo, Gregory, Gavin
 
 	* testsuite/CmdLine.cc: -> now just include ../example/CmdLine.cc

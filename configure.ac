@@ -1,4 +1,4 @@
-AC_INIT([FastJet],[3.5.4-devel])
+AC_INIT([FastJet],[3.6.0-devel])
 AC_CONFIG_SRCDIR([src/JetDefinition.cc])
 AM_INIT_AUTOMAKE(tar-ustar)
 

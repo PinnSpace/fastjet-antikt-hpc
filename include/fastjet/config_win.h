@@ -1,11 +1,11 @@
-#define FASTJET_PACKAGE_STRING  "FastJet 3.5.4-devel"
-#define FASTJET_PACKAGE_VERSION  "3.5.4-devel"
-#define FASTJET_VERSION  "3.5.4-devel"
+#define FASTJET_PACKAGE_STRING  "FastJet 3.6.0-devel"
+#define FASTJET_PACKAGE_VERSION  "3.6.0-devel"
+#define FASTJET_VERSION  "3.6.0-devel"
 #define FASTJET_VERSION_MAJOR       3
-#define FASTJET_VERSION_MINOR       5
-#define FASTJET_VERSION_PATCHLEVEL  4
+#define FASTJET_VERSION_MINOR       6
+#define FASTJET_VERSION_PATCHLEVEL  0
 #define FASTJET_VERSION_PRERELEASE  "devel"
-#define FASTJET_VERSION_NUMBER      30504
+#define FASTJET_VERSION_NUMBER      30600
 
 /* The ATLASCone plugin is disabled by default*/
 #undef FASTJET_ENABLE_PLUGIN_ATLASCONE 
