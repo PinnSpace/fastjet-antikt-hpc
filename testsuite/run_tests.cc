@@ -13,6 +13,10 @@
 #endif
 #include "TestSpecialEvents.hh"
 #include "TestEEDotCross.hh"
+// tests of the 2026-11 bug fixes and changes (written by Claude, Opus 5.5)
+#include "TestTilingEdgeCases.hh"
+#include "TestLazyAdaptiveLargeR.hh"
+#include "TestTransferFromSequence.hh"
 #include <iomanip>
 #include "../example/CmdLine.hh"
 
@@ -44,6 +48,9 @@ int main(int argc, char** argv) {
 #endif
   tests.push_back(new TestSpecialEvents());
   tests.push_back(new TestEEDotCross());
+  tests.push_back(new TestTilingEdgeCases());
+  tests.push_back(new TestLazyAdaptiveLargeR());
+  tests.push_back(new TestTransferFromSequence());
   //tests.push_back(new TestGroomerRecombiners()); not for now -- it's empty
 
   bool all_pass = true;

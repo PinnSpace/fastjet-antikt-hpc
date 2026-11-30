@@ -19,7 +19,18 @@ your path.
 Details of programs
 -------------------
 
-- run_tests, for running a whole bunch of tests
+- run_tests, for running a whole bunch of tests. Among them (added in
+  November 2026 by Claude, model Claude Opus 5.5, for the FastJet authors):
+  - TestTilingEdgeCases: the tiled strategies on particles at tile edges
+    and at phi = 0 (the bugs M1, M2, M3 and the rounding of the lazy
+    strategies' lower bounds found in November 2026), each clustering
+    verified by a brute-force check (BruteForceCheck.hh), followed by a
+    sweep over generated events of the same kind;
+  - TestLazyAdaptiveLargeR: N2LazyAdaptive and Best at large R, where
+    the tiles are no longer tied to R;
+  - TestTransferFromSequence: transfer_from_sequence and the use count
+    on which delete_self_when_unused() relies.
+  Use "./run_tests -only TilingEdgeCases" etc. to run just one of them.
 
 - PJtiming, for checking timing of PJ creation and deletion (see
   program for detailed options)

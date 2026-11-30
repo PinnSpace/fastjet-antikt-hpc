@@ -38,4 +38,7 @@ EXTRA_DIST += \
 	testsuite/cs_delete_self.cc testsuite/mkcxx.pl testsuite/mkmk \
 	testsuite/run-all.sh testsuite/run_tests.cc \
 	testsuite/thread_safety_tests.cc \
-	testsuite/special-events/2015-02-infinite-loop-simplified.txt
+	testsuite/BruteForceCheck.hh testsuite/TestTilingEdgeCases.hh \
+	testsuite/TestLazyAdaptiveLargeR.hh testsuite/TestTransferFromSequence.hh \
+	testsuite/special-events/2015-02-infinite-loop-simplified.txt \
+	testsuite/special-events/2015-02-out-of-bounds-reduced.txt
