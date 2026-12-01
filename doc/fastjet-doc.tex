@@ -347,11 +347,15 @@ Computational Geometry Algorithms Library (\ttt{CGAL})~\cite{CGAL}
 expected $N\ln N$ timing for many sequential recombination algorithms.
 %
 This $N\ln N$ strategy is supplemented in \fastjet with several other
-implementations, also partially based on geometry, which help optimise
-clustering speed up to moderately large multiplicities, $N \lesssim
-30000$.
+implementations, also partially based on geometry (notably a tiling of
+the rapidity--azimuth plane), which are faster at all multiplicities of
+practical relevance: as of version 3.6 they remain faster than the
+$N\ln N$ strategy up to the largest multiplicities that we have
+studied, $N\sim 10^6$, and the default choice of strategy no longer
+uses the latter.
 %
-The timing for $N=1000$ is thus reduced to a few milliseconds.
+The timing for $N=1000$ and $R=0.4$ is under a millisecond on
+2026 processors.
 %
 The same techniques apply to a range of sequential recombination
 algorithms, described in section~\ref{sec:native-algs}.
@@ -858,14 +862,29 @@ The strategy selects the algorithmic strategy to use while clustering
 and is an \ttt{enum} of type \ttt{Strategy}. The default option of
 \ttt{Best} automatically determines and selects a strategy that
 should be close to optimal in speed for each event, based on its
-multiplicity. 
+multiplicity, on the jet algorithm and $R$ and, as of version 3.6, on
+how the particles are spread out in rapidity and azimuth.
 %
 A discussion of the main available strategies together with their
 performance is given in appendix~\ref{app:strategies}.
 %
 Different strategies give identical clustering results, except
-potentially in the presence of distance degeneracies, where different
-strategies may resolve those degeneracies differently.
+potentially in the presence of distance degeneracies (exactly equal
+distances), where different strategies may resolve those degeneracies
+differently.
+%
+Since the strategies selected by \ttt{Best} changed in version 3.6,
+clustering sequences in events with such degeneracies can differ from
+those of earlier versions (a common example is the order of the final
+beam recombinations with the Cambridge/Aachen algorithm), while results
+for events without exactly equal distances are unchanged.
+%
+Users who need the earlier sequences in such cases can use the
+\ttt{BestFJ35} strategy, which makes the same choice of strategy as
+\ttt{Best} in versions 3.1 to 3.5 (each individual strategy that was
+available in those version remains available in version 3.6, with bug
+fixes that matter only for particles at special positions, e.g.\ on a
+grid whose spacing is commensurate with $R$).
 
 A textual description of the jet definition can be obtained by a call
 to the member function \ttt{std::string description()}.
