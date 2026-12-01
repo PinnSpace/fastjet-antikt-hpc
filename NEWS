@@ -42,8 +42,8 @@ Improvements to existing features:
   at special positions.
 
 * CMake builds respect a C++ standard given with
-  -DCMAKE_CXX_STANDARD (14 remains the default and minimum; thanks to
-  JMCarcell).
+  -DCMAKE_CXX_STANDARD (thanks to JMCarcell).
+
 
 Bug fixes:
 
@@ -71,9 +71,10 @@ Bug fixes:
 Notes:
 
 * the speed improvements and several of the bug fixes were developed
-  with the help of LLM coding agents (Claude and GPT models), and
-  validated with an independent brute-force check of over a million
-  clusterings; see the issue-tracker/2026-11-llm-speedups directory.
+  with the help of LLM coding agents (Claude and GPT models),
+  supplemented with automated checks of the clustering, manual code
+  inspection, and a determination that histograms based on anti-kt R=0.4
+  are identical across over 10 million events.
 
 ================================================================
 Summary of changes from v3.5.2 -> v3.5.3: 2026-10-17
