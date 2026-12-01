@@ -5070,11 +5070,20 @@ preliminary in v3.1; it can also be used for passive area calculations
 for other algorithms).
 
 %
-\begin{table}[bt]
+\begin{table}
   \begin{center}
     \begin{tabular}{ll}\toprule
+      \multicolumn{2}{c}{core strategies}\\
+      \midrule
       \ttt{N2Plain} & Plain $N^2$ algorithm\\
       \ttt{N2Tiled} & Tiled $N^2$ algorithm\\ 
+      \ttt{N2LazyAdaptive} & Tiled algorithm whose tile size adapts to
+      the particle  \\ & density, with ``lazy'' (see text) evaluation and on-demand
+      \\ & updates of nearest neighbours (new in FJ3.6)
+      \\
+      \midrule
+      \multicolumn{2}{c}{legacy strategies}\\
+      \midrule
       \ttt{N2MinHeapTiled} & Tiled $N^2$ algorithm with a heap for
       tracking the min.\ of $d_{ij}$ 
       %(fastest for $400 \lesssim N \lesssim 15000$)\\ 
@@ -5088,15 +5097,21 @@ for other algorithms).
       size $R/2$ and a set of \\& $25=5\times5$ neighbours
       \\ 
       \ttt{N2MHTLazy9AntiKtSeparateGhosts} & Similar to
-      \ttt{N2MHTLazy9}, but neglects ghost-ghost clusterings\\
-      & (to be considered preliminary in FJ3.1)
+      \ttt{N2MHTLazy9}, but neglects ghost-ghost clusterings
       \\
       \ttt{NlnN} & Voronoi-based $N\ln N$ algorithm\\ 
       \ttt{NlnNCam} & Based on Chan's $N\ln N$ closest pairs
       algorithm, suitable only\\& for the Cambridge jet algorithm
       \\ 
-      \ttt{Best} & Automatic selection of the best of these based on
-      $N$ and $R$
+      \midrule
+      \multicolumn{2}{c}{automated strategy selection}\\
+      \midrule
+      \ttt{Best} & Automatic selection among \ttt{N2Plain}, \ttt{N2Tiled}
+      and \\ & \ttt{N2LazyAdaptive}, based on $N$, $R$, the algorithm
+      \\ & and the spread of the particles (as of FJ3.6)
+      \\
+      \ttt{BestFJ35} & Automatic strategy selection as was done in
+      FastJet 3.1--3.5
       \\ 
       \ttt{BestFJ30} & Automatic strategy selection as was done in
       FastJet 3.0
@@ -5112,7 +5127,8 @@ for other algorithms).
       strategy is available.  
       %
       The $N$ range in which a given strategy is optimal depends on
-      $R$ and on the rapidity extent of the particles. 
+      $R$, on the algorithm and on the extent of the particles in
+      rapidity and azimuth. 
       %
       See figure~\ref{fig:optimal-strategy} for details.
     }
@@ -5134,9 +5150,20 @@ and \ttt{N2MinHeapTiled} differs only in that it uses an $N\ln N$
 (rather than $N^2$) data structure for maintaining in order the subset
 of the $d_{ij}$ that involves nearest neighbours.
 %
+(As of version 3.6, \ttt{N2Tiled} finds the smallest of those $d_{ij}$
+by dividing them into blocks of about $\sqrt{N}$ entries whose minima
+are cached, rather than by a linear search; this makes the two
+strategies similar in speed also at large $N$.)
+%
 Both use tiles of size at least $R\times R$, and search for a
 particle's nearest neighbours in the $3\times 3$ set of tiles centred
-on that particle's own tile.
+on that particle's own tile.%
+\footnote{As of version 3.6, the tiles of all the tiled strategies
+  are very slightly larger than $R$ (or $R/2$), by a relative amount
+  $\sqrt{\epsilon}$, with $\epsilon$ the machine precision. Otherwise
+  rounding errors could place two particles that are closer than $R$
+  in tiles that are not neighbours, as could happen for particles on a
+  grid whose spacing is commensurate with $R$.}
 %
 The \ttt{N2MHTLazy9} strategy is similar, however before considering a
 neighbouring tile it establishes whether the edge of the tile is
@@ -5152,7 +5179,50 @@ of tiles.
 The \ttt{N2MHTLazy25} strategy is almost identical except that it uses
 a $5\times 5$ set of tiles of size at least $R/2$.
 %
-All the lazy algorithms are new in \fastjet 3.1.
+These lazy algorithms were introduced in \fastjet 3.1.
+%
+The \ttt{N2LazyAdaptive} strategy, new in \fastjet 3.6, is also a lazy
+tiled strategy, but differs from the others in several respects.
+%
+Rather than being $R$ (or $R/2$), its tile size is chosen so that the
+tiles hold a few (about six) particles each on average (in practice it
+is $R/n$, with $n$ an integer, except at large $R$, see below), and the
+tiling is rebuilt each time the number of jets has halved.
+%
+The particles of each tile are stored contiguously in memory, so that
+a search over neighbouring tiles is a loop over consecutive entries.
+%
+Neighbouring tiles are examined only if a lower bound on the distance
+to them, which is safe against rounding errors, shows that they could
+contain a closer particle.
+%
+When a jet disappears, the jets that had it as their nearest neighbour
+are not searched for a new one straight away: their stored distance
+remains a lower bound on the true one, and a new search is carried out
+only if such a jet comes up as the candidate for the next
+recombination.
+%
+For this to work, the quantity that is minimised is the ``directed''
+distance $d_i = p_{ti}^{2p} \min(1, \min_j \Delta R_{ij}^2/R^2)$, whose
+smallest value coincides with the smallest of all the $d_{ij}$ and
+$d_{iB}$.
+%
+The smallest $d_i$ is tracked with a hierarchy of cached minima (of
+groups of 16 entries, of groups of 16 such minima, etc.).
+%
+At large $R$ (typically $R \gtrsim 2$, e.g.\ the $R=1000$ that is often
+used to recluster the constituents of a jet), where a search
+covering a distance $R$ would extend all the way round in azimuth, the
+searches may cover all tiles, limited only by the lower bounds on the
+distances.
+%
+When several distances are exactly equal and minimal,
+\ttt{N2LazyAdaptive} first recombines the jet that contains the
+earliest of the input particles.
+%
+Thought the strategy contains ``\ttt{N2}'' in its name, in practice it
+appears to have a much better scaling, competitive with that of the
+$N\ln N$ strategies, though with a smaller coefficient.
 %
 The \ttt{NlnN} strategy uses \ttt{CGAL}'s Delaunay Triangulation
 \cite{CGAL} for the maintenance of the nearest-neighbour graph.
