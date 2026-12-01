@@ -3,8 +3,9 @@
 
 //----------------------------------------------------------------------
 // Written by Claude (Anthropic model Claude Opus 5.5) in November 2026,
-// for the FastJet authors; adapted from the brute-force checker in
-// LLM/2026-11-comparisons-round2/validation/check_clustering.cc.
+// for the FastJet authors; adapted from the brute-force checker
+// validation/check_clustering.cc in
+// issue-tracker/2026-11-llm-speedups/2026-11-comparisons-round2.
 //----------------------------------------------------------------------
 //
 // clustering_is_correct(cs, why) replays the history of a clustering

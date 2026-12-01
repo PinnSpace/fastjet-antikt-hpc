@@ -88,8 +88,8 @@ FASTJET_BEGIN_NAMESPACE      // defined in fastjet/internal/base.hh
 /// 2026-11-fable52-speedup study and the on-demand repair of NN
 /// information with directed distances from the N2LazyNN strategy of
 /// the 2026-11-gpt-6-astra-speedup study; see
-/// LLM/2026-11-comparisons-round2/ for a description, validation and
-/// timings.
+/// issue-tracker/2026-11-llm-speedups/2026-11-comparisons-round2/ for
+/// a description, validation and timings.
 /// \endif
 class LazyTilingAdaptive {
 public:

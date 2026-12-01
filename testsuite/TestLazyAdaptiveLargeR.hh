@@ -4,7 +4,7 @@
 //----------------------------------------------------------------------
 // Written by Claude (Anthropic model Claude Opus 5.5) in November 2026,
 // for the FastJet authors, as part of the work documented in
-// LLM/2026-11-comparisons-round2.
+// issue-tracker/2026-11-llm-speedups/2026-11-comparisons-round2.
 //----------------------------------------------------------------------
 //
 // Test of N2LazyAdaptive (and of Best, which chooses it) at large R.

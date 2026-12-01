@@ -4,8 +4,9 @@
 //----------------------------------------------------------------------
 // Written by Claude (Anthropic model Claude Opus 5.5) in November 2026,
 // for the FastJet authors, as part of the work documented in
-// LLM/2026-11-comparisons-round2 (see the README there, and
-// validation/master_issues.cc for the original reproducers).
+// issue-tracker/2026-11-llm-speedups/2026-11-comparisons-round2 (see
+// the README there, and validation/master_issues.cc for the original
+// reproducers).
 //----------------------------------------------------------------------
 //
 // Tests of the tiled strategies on inputs with particles at special

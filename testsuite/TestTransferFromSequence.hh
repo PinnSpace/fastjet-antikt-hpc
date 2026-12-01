@@ -3,8 +3,8 @@
 
 //----------------------------------------------------------------------
 // Written by Claude (Anthropic model Claude Opus 5.5) in November 2026,
-// for the FastJet authors; a shorter version of
-// LLM/2026-11-comparisons-round2/validation/transfer_test.cc.
+// for the FastJet authors; a shorter version of validation/transfer_test.cc
+// in issue-tracker/2026-11-llm-speedups/2026-11-comparisons-round2.
 //----------------------------------------------------------------------
 //
 // Test of ClusterSequence::transfer_from_sequence(...), which the copy
