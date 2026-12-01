@@ -5141,21 +5141,13 @@ The \ttt{N2Plain} strategy uses a ``nearest-neighbour heuristic''
 \cite{Anderberg} approach to maintaining the geometrical
 nearest-neighbour graph; \ttt{N2Tiled} tiles the $y-\phi$ cylinder
 to limit the set of points over which nearest-neighbours are searched
-for,%
+for.%
 \footnote{Tiling is a textbook approach in computational geometry,
   where it is often referred to as bucketing. It has been used also in
   certain cone jet algorithms, notably at trigger level and in
   \cite{Sonnenschein}.} %
-and \ttt{N2MinHeapTiled} differs only in that it uses an $N\ln N$
-(rather than $N^2$) data structure for maintaining in order the subset
-of the $d_{ij}$ that involves nearest neighbours.
 %
-(As of version 3.6, \ttt{N2Tiled} finds the smallest of those $d_{ij}$
-by dividing them into blocks of about $\sqrt{N}$ entries whose minima
-are cached, rather than by a linear search; this makes the two
-strategies similar in speed also at large $N$.)
-%
-Both use tiles of size at least $R\times R$, and search for a
+It uses tiles of size at least $R\times R$, and searches for a
 particle's nearest neighbours in the $3\times 3$ set of tiles centred
 on that particle's own tile.%
 \footnote{As of version 3.6, the tiles of all the tiled strategies
@@ -5165,24 +5157,12 @@ on that particle's own tile.%
   in tiles that are not neighbours, as could happen for particles on a
   grid whose spacing is commensurate with $R$.}
 %
-The \ttt{N2MHTLazy9} strategy is similar, however before considering a
-neighbouring tile it establishes whether the edge of the tile is
-closer than the particle's nearest same-tile neighbour.
+As of version 3.6, it finds the smallest of the $d_{ij}$ that involve
+nearest neighbours by dividing them into blocks of about $\sqrt{N}$
+entries whose minima are cached, rather than by a linear search.
 %
-If not, it skips the tile, hence the name ``lazy''.
-%
-The extra checks and bookkeeping introduce a speed penalty for
-moderate $N$, but at large $N$ that is more than compensated for by
-the fact that one searches for neighbours in a smaller set
-of tiles.
-%
-The \ttt{N2MHTLazy25} strategy is almost identical except that it uses
-a $5\times 5$ set of tiles of size at least $R/2$.
-%
-These lazy algorithms were introduced in \fastjet 3.1.
-%
-The \ttt{N2LazyAdaptive} strategy, new in \fastjet 3.6, is also a lazy
-tiled strategy, but differs from the others in several respects.
+The \ttt{N2LazyAdaptive} strategy, new in \fastjet 3.6, is also a
+tiled strategy, but differs from \ttt{N2Tiled} in several respects.
 %
 Rather than being $R$ (or $R/2$), its tile size is chosen so that the
 tiles hold a few (about six) particles each on average (in practice it
@@ -5194,7 +5174,7 @@ a search over neighbouring tiles is a loop over consecutive entries.
 %
 Neighbouring tiles are examined only if a lower bound on the distance
 to them, which is safe against rounding errors, shows that they could
-contain a closer particle.
+contain a closer particle (hence the name ``lazy'').
 %
 When a jet disappears, the jets that had it as their nearest neighbour
 are not searched for a new one straight away: their stored distance
@@ -5220,9 +5200,37 @@ When several distances are exactly equal and minimal,
 \ttt{N2LazyAdaptive} first recombines the jet that contains the
 earliest of the input particles.
 %
-Thought the strategy contains ``\ttt{N2}'' in its name, in practice it
+Though the strategy contains ``\ttt{N2}'' in its name, in practice it
 appears to have a much better scaling, competitive with that of the
 $N\ln N$ strategies, though with a smaller coefficient.
+%
+
+The legacy strategies of table~\ref{tab:Strategies} remain available
+on explicit request, and are among those selected by \ttt{BestFJ35}
+and \ttt{BestFJ30}.
+%
+\ttt{N2MinHeapTiled} differs from \ttt{N2Tiled} only in that it uses an
+$N\ln N$ (rather than $N^2$) data structure for maintaining in order
+the subset of the $d_{ij}$ that involves nearest neighbours; with the
+\ttt{N2Tiled} implementation of version 3.6, the two are similar in
+speed also at large $N$.
+%
+The \ttt{N2MHTLazy9} strategy is similar to \ttt{N2MinHeapTiled},
+however before considering a neighbouring tile it establishes whether
+the edge of the tile is closer than the particle's nearest same-tile
+neighbour.
+%
+If not, it skips the tile, i.e.\ it is ``lazy''.
+%
+The extra checks and bookkeeping introduce a speed penalty for
+moderate $N$, but at large $N$ that is more than compensated for by
+the fact that one searches for neighbours in a smaller set
+of tiles.
+%
+The \ttt{N2MHTLazy25} strategy is almost identical except that it uses
+a $5\times 5$ set of tiles of size at least $R/2$.
+%
+These lazy algorithms were introduced in \fastjet 3.1.
 %
 The \ttt{NlnN} strategy uses \ttt{CGAL}'s Delaunay Triangulation
 \cite{CGAL} for the maintenance of the nearest-neighbour graph.
