@@ -4658,63 +4658,9 @@ be obtained as a string at any time with a call to
 As of version 3.6.0, \fastjet requires a compiler that supports at least
 \ttt{C++14}.
 
-\subsection{With autotools (deprecated)}
-
-Compilation and installation make use of the standard
-\begin{verbatim}
-  ./configure
-  make
-  make check
-  make install
-\end{verbatim}
-procedure. Explanations of available options (e.g.\ to select which
-plugins are built or enable/disable python support) are given in the
-\ttt{INSTALL} file in the top directory, and a list can also be
-obtained running \ttt{./configure --help}.
-
-In order to access the \ttt{NlnN} strategy for the $k_t$ algorithm,
-the \fastjet library needs to be compiled with support for the
-Computational Geometry Algorithms Library \ttt{CGAL}~\cite{CGAL}. This
-same strategy gives $N\ln N$ performance for Cambridge/Aachen and
-$N^{3/2}$ performance for anti-$k_t$ (whose sequence for jet
-clustering triggers a worst-case scenario for the underlying
-computational geometry methods.)
-%
-As of version 3.6.0, the default \ttt{Best} strategy never selects
-\ttt{NlnN}, so \ttt{CGAL} is needed only if \ttt{NlnN} is requested
-explicitly, or for the \ttt{BestFJ35} and \ttt{BestFJ30} strategies,
-which may select it at very large multiplicities (without \ttt{CGAL}
-they use other strategies instead).
-%
-\ttt{CGAL} can be enabled with the \verb|--enable-cgal| option at the
-\ttt{configure} stage.
-% \footnote{Since version 4.9, \ttt{CGAL} can
-%   be used as a header-only library (this is the default from version
-%   5.0 of \ttt{CGAL}),
-% %In this case, \fastjet requires an installed version of CGAL.
-% %as well as the \ttt{--enable-cgal-header-only}
-% %configure argument, 
-% see e.g.\ \href{https://doc.cgal.org/latest/Manual/usage.html\#section_headeronly}{section 4} of the \ttt{CGAL} manual.}
-%
-\ttt{CGAL} may be obtained in source form from
-\url{http://www.cgal.org/} and is also available from package managers for
-many common Linux distributions.
-%
-%For \ttt{CGAL} versions 3.4 and higher,
-The user can specify
-\verb|--with-cgaldir=...| if the \ttt{CGAL} files are not installed in a
-standard location.
-%
-% \footnote{For events with near degeneracies in their
-%   Delaunay triangulation, issues were found with versions 3.7 and
-%   3.8 of \ttt{CGAL}. }
-
-The \ttt{NlnNCam} strategy does not require \ttt{CGAL}, since it is based on
-a considerably simpler computational-geometry structure~\cite{Chan}.
-
 \subsection{With CMake}
 
-As of version 3.5.0, FastJet can also be built with CMake, using the following 
+As of version 3.5.0, FastJet can be built with CMake, using the following 
 set of commands
 \begin{verbatim}
   cmake -S . -B build
@@ -4738,6 +4684,63 @@ includes checks of the clustering strategies against a brute-force
 determination of the clustering sequence, notably for particles at
 special positions (e.g.\ on grids or at tile edges).
 
+In order to access the \ttt{NlnN} strategy for the $k_t$ algorithm,
+the \fastjet library needs to be compiled with support for the
+Computational Geometry Algorithms Library \ttt{CGAL}~\cite{CGAL}. This
+same strategy gives $N\ln N$ performance for Cambridge/Aachen and
+$N^{3/2}$ performance for anti-$k_t$ (whose sequence for jet
+clustering triggers a worst-case scenario for the underlying
+computational geometry methods.)
+%
+As of version 3.6.0, the default \ttt{Best} strategy never selects
+\ttt{NlnN}, so \ttt{CGAL} is needed only if \ttt{NlnN} is requested
+explicitly, or for the \ttt{BestFJ35} and \ttt{BestFJ30} strategies,
+which may select it at very large multiplicities (without \ttt{CGAL}
+they use other strategies instead).
+%
+\ttt{CGAL} is enabled with the \verb|-DFASTJET_ENABLE_CGAL=ON| option
+shown above.
+% \footnote{Since version 4.9, \ttt{CGAL} can
+%   be used as a header-only library (this is the default from version
+%   5.0 of \ttt{CGAL}),
+% %In this case, \fastjet requires an installed version of CGAL.
+% %as well as the \ttt{--enable-cgal-header-only}
+% %configure argument, 
+% see e.g.\ \href{https://doc.cgal.org/latest/Manual/usage.html\#section_headeronly}{section 4} of the \ttt{CGAL} manual.}
+%
+\ttt{CGAL} may be obtained in source form from
+\url{https://www.cgal.org/} and is also available from package managers for
+many common Linux distributions.
+%
+If it is not installed in a standard location, its location can be
+given in the usual CMake way, e.g.\ with
+\verb|-DCMAKE_PREFIX_PATH=/path/to/cgal|.
+%
+% \footnote{For events with near degeneracies in their
+%   Delaunay triangulation, issues were found with versions 3.7 and
+%   3.8 of \ttt{CGAL}. }
+
+The \ttt{NlnNCam} strategy does not require \ttt{CGAL}, since it is based on
+a considerably simpler computational-geometry structure~\cite{Chan}.
+
+\subsection{With autotools (deprecated)}
+
+Compilation and installation make use of the standard
+\begin{verbatim}
+  ./configure
+  make
+  make check
+  make install
+\end{verbatim}
+procedure. Explanations of available options (e.g.\ to select which
+plugins are built or enable/disable python support) are given in the
+\ttt{INSTALL} file in the top directory, and a list can also be
+obtained running \ttt{./configure --help}.
+%
+\ttt{CGAL} support is enabled with the \verb|--enable-cgal| option,
+and \verb|--with-cgaldir=...| can be used if the \ttt{CGAL} files are
+not installed in a standard location.
+
 
 %======================================================================
 \section{Python interface}
@@ -4751,8 +4754,8 @@ release. Further details of that superset are to be found at
 
 %
 Compilation can be enabled at configure time with the option
-\ttt{--enable-pyext} (with autotools) or
-\ttt{-DFASTJET\_ENABLE\_PYTHON=ON} (with CMake).
+\ttt{-DFASTJET\_ENABLE\_PYTHON=ON} (with CMake) or
+\ttt{--enable-pyext} (with autotools).
 %
 It includes access to much of the functionality in FastJet, except
 plugins and certain features that are difficult to map to Python.
