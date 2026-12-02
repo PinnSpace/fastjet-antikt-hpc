@@ -349,7 +349,7 @@ expected $N\ln N$ timing for many sequential recombination algorithms.
 This $N\ln N$ strategy is supplemented in \fastjet with several other
 implementations, also partially based on geometry (notably a tiling of
 the rapidity--azimuth plane), which are faster at all multiplicities of
-practical relevance: as of version 3.6 they remain faster than the
+practical relevance: as of version 3.6.0 they remain faster than the
 $N\ln N$ strategy up to the largest multiplicities that we have
 studied, $N\sim 10^6$, and the default choice of strategy no longer
 uses the latter.
@@ -862,7 +862,7 @@ The strategy selects the algorithmic strategy to use while clustering
 and is an \ttt{enum} of type \ttt{Strategy}. The default option of
 \ttt{Best} automatically determines and selects a strategy that
 should be close to optimal in speed for each event, based on its
-multiplicity, on the jet algorithm and $R$ and, as of version 3.6, on
+multiplicity, on the jet algorithm and $R$ and, as of version 3.6.0, on
 how the particles are spread out in rapidity and azimuth.
 %
 A discussion of the main available strategies together with their
@@ -873,7 +873,7 @@ potentially in the presence of distance degeneracies (exactly equal
 distances), where different strategies may resolve those degeneracies
 differently.
 %
-Since the strategies selected by \ttt{Best} changed in version 3.6,
+Since the strategies selected by \ttt{Best} changed in version 3.6.0,
 clustering sequences in events with such degeneracies can differ from
 those of earlier versions (a common example is the order of the final
 beam recombinations with the Cambridge/Aachen algorithm), while results
@@ -882,7 +882,7 @@ for events without exactly equal distances are unchanged.
 Users who need the earlier sequences in such cases can use the
 \ttt{BestFJ35} strategy, which makes the same choice of strategy as
 \ttt{Best} in versions 3.1 to 3.5 (each individual strategy that was
-available in those version remains available in version 3.6, with bug
+available in those version remains available in version 3.6.0, with bug
 fixes that matter only for particles at special positions, e.g.\ on a
 grid whose spacing is commensurate with $R$).
 
@@ -4387,8 +4387,6 @@ thread-safety enabled.
 %
 Two variants are possible: limited and full thread safety.
 %
-Both require \ttt{C++11} support in the compiler.
-%
 Limited thread safety should come with essentially zero overhead in
 normal operation, and is generally suitable if each thread processes a
 distinct event.
@@ -4657,6 +4655,9 @@ be obtained as a string at any time with a call to
 %======================================================================
 \section{Compilation notes}
 
+As of version 3.6.0, \fastjet requires a compiler that supports at least
+\ttt{C++14}.
+
 \subsection{With autotools}
 
 Compilation and installation make use of the standard
@@ -4678,6 +4679,12 @@ same strategy gives $N\ln N$ performance for Cambridge/Aachen and
 $N^{3/2}$ performance for anti-$k_t$ (whose sequence for jet
 clustering triggers a worst-case scenario for the underlying
 computational geometry methods.)
+%
+As of version 3.6.0, the default \ttt{Best} strategy never selects
+\ttt{NlnN}, so \ttt{CGAL} is needed only if \ttt{NlnN} is requested
+explicitly, or for the \ttt{BestFJ35} and \ttt{BestFJ30} strategies,
+which may select it at very large multiplicities (without \ttt{CGAL}
+they use other strategies instead).
 %
 \ttt{CGAL} can be enabled with the \verb|--enable-cgal| option at the
 \ttt{configure} stage.
@@ -4721,8 +4728,15 @@ note are
   -DCMAKE_INSTALL_PREFIX=/install/path   # sets the installation prefix
   -DFASTJET_ENABLE_PYTHON=ON             # turns on build of Python interface
   -DFASTJET_ENABLE_CGAL=ON               # turns on CGAL
+  -DFASTJET_BUILD_TESTSUITE=OFF          # skips the C++ testsuite
+  -DCMAKE_CXX_STANDARD=17                # sets the C++ standard (default 14)
 \end{verbatim}
 Note that with CMake, the build of the Python interface requires SWIG to be installed. 
+%
+As of version 3.6.0, \ttt{ctest} also runs the C++ testsuite, which
+includes checks of the clustering strategies against a brute-force
+determination of the clustering sequence, notably for particles at
+special positions (e.g.\ on grids or at tile edges).
 
 
 %======================================================================
@@ -4937,9 +4951,11 @@ package uses the \ttt{fjcore} namespace instead of \ttt{fastjet}.
 In particular, \ttt{fjcore} provides:
 \begin{itemize}
 \item access to all native hadron-collider and $e^+e^-$ algorithms,
-  $k_t$, anti-$k_t$, C/A.  For C/A, the $N\ln N$ method is available,
-  while anti-$k_t$ and $k_t$ are limited to the $N^2$ one (still the
-  fastest for $N < 100$k particles)
+  $k_t$, anti-$k_t$, C/A, with all the clustering strategies except
+  those that require \ttt{CGAL} (\ttt{NlnN}) or that are specific to
+  jet areas (\ttt{N2MHTLazy9AntiKtSeparateGhosts}); in particular it
+  includes \ttt{N2LazyAdaptive}, so the default \ttt{Best} strategy
+  makes the same choices as in the full \fastjet
   \item access to selectors, for implementing cuts and selections
   \item access to all functionalities related to PseudoJets (e.g. a jet's
     structure or user-defined information)
@@ -5078,7 +5094,7 @@ passive area calculations for other algorithms).
       \ttt{N2Tiled} & Tiled $N^2$ algorithm\\ 
       \ttt{N2LazyAdaptive} & Tiled algorithm whose tile size adapts to
       the particle  \\ & density, with ``lazy'' (see text) evaluation and on-demand
-      \\ & updates of nearest neighbours (new in FJ3.6)
+      \\ & updates of nearest neighbours (new in FJ3.6.0)
       \\
       \midrule
       \multicolumn{2}{c}{legacy strategies}\\
@@ -5107,7 +5123,7 @@ passive area calculations for other algorithms).
       \midrule
       \ttt{Best} & Automatic selection among \ttt{N2Plain}, \ttt{N2Tiled}
       and \\ & \ttt{N2LazyAdaptive}, based on $N$, $R$, the algorithm
-      \\ & and the spread of the particles (as of FJ3.6)
+      \\ & and the spread of the particles (as of FJ3.6.0)
       \\
       \ttt{BestFJ35} & Automatic strategy selection as was done in
       FastJet 3.1--3.5
@@ -5149,18 +5165,18 @@ for.%
 It uses tiles of size at least $R\times R$, and searches for a
 particle's nearest neighbours in the $3\times 3$ set of tiles centred
 on that particle's own tile.%
-\footnote{As of version 3.6, the tiles of all the tiled strategies
+\footnote{As of version 3.6.0, the tiles of all the tiled strategies
   are very slightly larger than $R$ (or $R/2$), by a relative amount
   $\sqrt{\epsilon}$, with $\epsilon$ the machine precision. Otherwise
   rounding errors could place two particles that are closer than $R$
   in tiles that are not neighbours, as could happen for particles on a
   grid whose spacing is commensurate with $R$.}
 %
-As of version 3.6, it finds the smallest of the $d_{ij}$ that involve
+As of version 3.6.0, it finds the smallest of the $d_{ij}$ that involve
 nearest neighbours by dividing them into blocks of about $\sqrt{N}$
 entries whose minima are cached, rather than by a linear search.
 %
-The \ttt{N2LazyAdaptive} strategy, new in \fastjet 3.6, is also a
+The \ttt{N2LazyAdaptive} strategy, new in \fastjet 3.6.0, is also a
 tiled strategy, but differs from \ttt{N2Tiled} in several respects.
 %
 Rather than being $R$ (or $R/2$), its tile size is chosen so that the
@@ -5209,9 +5225,9 @@ on explicit request, and are among those selected by \ttt{BestFJ35}
 and \ttt{BestFJ30}.
 %
 \ttt{N2MinHeapTiled} differs from \ttt{N2Tiled} only in that it uses an
-$N\ln N$ (rather than what was, prior to version 3.6, $N^2$ time) data structure for maintaining in order
+$N\ln N$ (rather than what was, prior to version 3.6.0, $N^2$ time) data structure for maintaining in order
 the subset of the $d_{ij}$ that involves nearest neighbours; with the
-\ttt{N2Tiled} implementation of version 3.6, the two are similar in
+\ttt{N2Tiled} implementation of version 3.6.0, the two are similar in
 speed also at large $N$.
 %
 The \ttt{N2MHTLazy9} strategy is similar to \ttt{N2MinHeapTiled},
@@ -5291,7 +5307,7 @@ rapidities, or covering a large rapidity range).
 %
 Figure~\ref{fig:optimal-strategy} shows our determination of the
 optimal strategy for different $R$ and $N$ for events covering
-rapidities up to $|y|<5$.\footnote{Note that as of version 3.6, we do not
+rapidities up to $|y|<5$.\footnote{Note that as of version 3.6.0, we do not
   implement transitions to $N\ln N$ strategies, because in the
   multiplicity range tested, up to $N \simeq 10^6$, they were always slower
   than the \ttt{N2LazyAdaptive} strategy.
@@ -5392,7 +5408,7 @@ timing improvements.
 %
 In particular at low $N$ there are overheads related to copying and sorting
 vectors of \ttt{PseudoJet} objects.
-% , while reduced in version 3.6,
+% , while reduced in version 3.6.0,
 % remain a relevant fraction of the total time (e.g.\ extracting and
 % sorting the inclusive jets takes about a third of the time for $N=3$).
 % %
