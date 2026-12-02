@@ -5291,9 +5291,12 @@ rapidities, or covering a large rapidity range).
 %
 Figure~\ref{fig:optimal-strategy} shows our determination of the
 optimal strategy for different $R$ and $N$ for events covering
-rapidities up to $|y|<5$.\footnote{The optimal transition to the
-  \ttt{NlnNCam} strategy may depend strongly on the size of the
-  cache.}
+rapidities up to $|y|<5$.\footnote{Note that as of version 3.6, we do not
+  implement transitions to $N\ln N$ strategies, because in the
+  multiplicity range tested, up to $N \simeq 10^6$, they were always slower
+  than the \ttt{N2LazyAdaptive} strategy.
+  %
+}
 %
 The solid black lines indicate the transitions encoded in the
 ``\ttt{Best}'' meta-strategy, which automatically selects one of the
