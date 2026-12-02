@@ -5387,21 +5387,24 @@ for $R=0.4$ and $7$ for $R=1.2$.
 We note that there are a few places where there remains scope for
 timing improvements. 
 %
-In particular at low $N$ the overheads related to copying and sorting
-a vector of \ttt{PseudoJet} objects are a relevant fraction of the
-total time, and could be reduced.
-%
-Additionally, for the Cambridge/Aachen algorithm at moderate to large
-$N$, the use of multiple grid sizes could bring some 
-benefit.
+In particular at low $N$ there are overheads related to copying and sorting
+vectors of \ttt{PseudoJet} objects.
+% , while reduced in version 3.6,
+% remain a relevant fraction of the total time (e.g.\ extracting and
+% sorting the inclusive jets takes about a third of the time for $N=3$).
+% %
+% Additionally, for the Cambridge/Aachen algorithm at moderate to large
+% $N$, the use of multiple grid sizes could bring some 
+% benefit.
 %
 The improvements contained in the \ttt{N2MHTLazy9AntiKtSeparateGhosts}
-strategy could be further extended to the \ttt{Lazy25} case and made
+strategy could be further extended to other strategies and made
 available automatically.
 %
-Finally the \ttt{Best} strategy selection could try to better take
-into account the rapidity extent of the event, and special cases like
-single-jet reclustering.
+Finally, the tiles of the \ttt{N2LazyAdaptive} strategy always cover
+the full azimuthal range, so it could be made faster for particles
+that occupy only a small part of that range, such as the constituents
+of a jet with a small radius.
 % 
 % for the anti-$k_t$ algorithm one can envisage $\order{1}$ improvements
 % at moderate to large $N$ when $N$ is dominated by ghost particles,
