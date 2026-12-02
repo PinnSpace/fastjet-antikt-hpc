@@ -882,7 +882,7 @@ for events without exactly equal distances are unchanged.
 Users who need the earlier sequences in such cases can use the
 \ttt{BestFJ35} strategy, which makes the same choice of strategy as
 \ttt{Best} in versions 3.1 to 3.5 (each individual strategy that was
-available in those version remains available in version 3.6.0, with bug
+available in those version remains available in version 3.6, with bug
 fixes that matter only for particles at special positions, e.g.\ on a
 grid whose spacing is commensurate with $R$).
 
@@ -4658,7 +4658,7 @@ be obtained as a string at any time with a call to
 As of version 3.6.0, \fastjet requires a compiler that supports at least
 \ttt{C++14}.
 
-\subsection{With autotools}
+\subsection{With autotools (deprecated)}
 
 Compilation and installation make use of the standard
 \begin{verbatim}
@@ -5176,7 +5176,7 @@ As of version 3.6.0, it finds the smallest of the $d_{ij}$ that involve
 nearest neighbours by dividing them into blocks of about $\sqrt{N}$
 entries whose minima are cached, rather than by a linear search.
 %
-The \ttt{N2LazyAdaptive} strategy, new in \fastjet 3.6.0, is also a
+The \ttt{N2LazyAdaptive} strategy, new in \fastjet 3.6, is also a
 tiled strategy, but differs from \ttt{N2Tiled} in several respects.
 %
 Rather than being $R$ (or $R/2$), its tile size is chosen so that the
