@@ -1,5 +1,18 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
+2026-12-02 Gavin and Matteo (with assisance from Claude Opus 5.5)
+
+	* INSTALL -> INSTALL-autotools:
+	* INSTALL-CMake.md -> INSTALL.md:
+	* README.md:
+	* Makefile.am:
+	* Doxyfile:
+	filename reflecting the fact that CMake is now the default build,
+	with autotools still available but deprecated.
+
+	* configure.ac: 
+	removed outdated C++11 remarks around thread safety
+
 2026-11-30 Gavin, Matteo, Gregory, with code by Claude (Fable 5.2 and Opus 5.5)
 
 	* include/fastjet/internal/LazyTilingAdaptive.hh: *** ADDED ***

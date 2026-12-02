@@ -1040,8 +1040,9 @@ FILE_PATTERNS          = *.c \
                          *.f90 \
                          *.f \
                          NEWS \
-                         INSTALL \
-                         README \
+                         INSTALL.md \
+                         INSTALL-autotools \
+                         README.md \
                          AUTHORS \
                          BUGS \
                          COPYING

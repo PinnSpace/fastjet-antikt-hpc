@@ -1126,8 +1126,9 @@ FILE_PATTERNS          = *.c \
                          *.qsf \
                          *.ice \
                          NEWS \
-                         INSTALL \
-                         README \
+                         INSTALL.md \
+                         INSTALL-autotools \
+                         README.md \
                          AUTHORS \
                          BUGS \
                          COPYING

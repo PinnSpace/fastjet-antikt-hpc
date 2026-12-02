@@ -1,6 +1,9 @@
 Installation instructions for FastJet with CMake
 ================================================
 
+For the (deprecated) autotools build system, see
+[INSTALL-autotools](INSTALL-autotools).
+
 ## Downloading FastJet
 
 FastJet can be obtained as a tarball (replace `X.Y.Z` with the version number you want)

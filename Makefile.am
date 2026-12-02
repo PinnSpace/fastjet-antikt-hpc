@@ -15,7 +15,7 @@ TESTS = test-compare.sh
 ACLOCAL_AMFLAGS = -I m4 --install
 
 # additional files we need in the distribution
-EXTRA_DIST = test-compare.sh makefile.static test-static.sh test-script-output-orig.txt Doxyfile INSTALL-CMake.md BUGS
+EXTRA_DIST = test-compare.sh makefile.static test-static.sh test-script-output-orig.txt Doxyfile INSTALL.md INSTALL-autotools BUGS
 
 # AX_PREFIX_CONFIG_H leaves some files undeleted after a make distclean
 #
