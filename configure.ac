@@ -150,7 +150,7 @@ fi
 
 
 dnl-------------------------------------------------------------------
-dnl check if a few modern compiler options are availabble
+dnl check if a few modern compiler options are available
 
 dnl --------- disable deprecated auto_ptr interface ------------------
 dnl This requires the --disable-auto-ptr option
@@ -164,46 +164,28 @@ if test "$ENABLE_AUTO_PTR_INTERFACE" = "yes" ; then
    AC_DEFINE(HAVE_AUTO_PTR_INTERFACE, [], [compile the deprecated parts of the interface using auto-ptr])
 fi
 
-dnl check if one wants to enable c++11 features (required e.g. for thread-safety)
-dnl
-dnl This defines a FASTJET_HAVE_CXX11_FEATURES in fastjet/config.h
+dnl thread safety (limited or full); this defines
+dnl FASTJET_HAVE_LIMITED_THREAD_SAFETY and, for full thread safety,
+dnl FASTJET_HAVE_THREAD_SAFETY in fastjet/config.h
 AC_ARG_ENABLE(limited-thread-safety,
-	[  --enable-limited-thread-safety   Turn on basic thread-safety features (requires C++11)  [[default=no]]],
+	[  --enable-limited-thread-safety   Turn on basic thread-safety features  [[default=no]]],
 	[ENABLE_LIMITED_THREAD_SAFETY_FLAG="$enableval"],
 	[ENABLE_LIMITED_THREAD_SAFETY_FLAG="no"])
 if test "$ENABLE_LIMITED_THREAD_SAFETY_FLAG" = "yes" ; then
    AC_DEFINE(HAVE_LIMITED_THREAD_SAFETY, [], [defined if limited thread-safety has been enabled])
-   AC_MSG_WARN([Thread safety uses C++11 features and may require additional compiler arguments, these have to be specified by the user])
-   # one could alternately try to see what compiler flag(s) has to be included
-   # although that can be fairly heavy so better be moved in an ac file
-   #
-   # e.g. for g++ we could try
-   #   AC_MSG_CHECKING([if $CXX supports -std=c++11 flag])
-   #   SAVE_CXXFLAGS="$CXXFLAGS"
-   #   CXXFLAGS="-std=c++11"
-   #   AC_LANG_PUSH(C++)
-   #   AC_COMPILE_IFELSE([AC_LANG_SOURCE([int main(void){ return 0;}])],
-   #       [ac_cxx_eleven_ok=yes],[ac_cxx_eleven_ok=no])
-   #   AC_LANG_POP(C++)
-   #   CXXFLAGS="$SAVE_CXXFLAGS"
-   #   AC_MSG_RESULT([$ac_cxx_eleven_ok])
-   #   if test "x${ac_cxx_eleven_ok}" = "xyes" ; then
-   #      AM_CXXFLAGS=${AM_CXXFLAGS}" -std=c++11 "
-   #   fi
 fi
 
 AC_ARG_ENABLE(thread-safety,
-	[  --enable-thread-safety           Turn on thread-safety features (requires C++11)  [[default=no]]],
+	[  --enable-thread-safety           Turn on thread-safety features  [[default=no]]],
 	[ENABLE_THREAD_SAFETY_FLAG="$enableval"],
 	[ENABLE_THREAD_SAFETY_FLAG="no"])
 if test "$ENABLE_THREAD_SAFETY_FLAG" = "yes" ; then
    AC_DEFINE(HAVE_LIMITED_THREAD_SAFETY, [], [defined if limited thread-safety has been enabled])
    AC_DEFINE(HAVE_THREAD_SAFETY,         [], [defined if thread-safety has been enabled])
-   AC_MSG_WARN([Thread safety uses C++11 features and may require additional compiler arguments, these have to be specified by the user])
 fi
 
 dnl-------------------------------------------------------------------
-dnl check if a few modern compiler options are availabble
+dnl check if a few modern compiler options are available
 
 dnl---------- [[deprecated]] --> HAVE_CXX14_DEPRECATED ---------------
 AC_MSG_CHECKING([[if $CXX $CXXFLAGS supports the "[[deprecated]]" keyword]])
@@ -748,10 +730,10 @@ CONFIG_SUMMARY="${CONFIG_SUMMARY}  Static libraries           "${enable_static}"
 CONFIG_SUMMARY="${CONFIG_SUMMARY}  Debug flag                 "$ENABLE_DEBUG_FLAG"\n"
 CONFIG_SUMMARY="${CONFIG_SUMMARY}  CGAL support               "${ENABLE_CGAL_FLAG}"\n"
 if test "$ENABLE_THREAD_SAFETY_FLAG" = "yes" ; then
-CONFIG_SUMMARY="${CONFIG_SUMMARY}  Thread safety              yes (requires C++11)\n"
+CONFIG_SUMMARY="${CONFIG_SUMMARY}  Thread safety              yes\n"
 else
 if test "$ENABLE_LIMITED_THREAD_SAFETY_FLAG" = "yes" ; then
-CONFIG_SUMMARY="${CONFIG_SUMMARY}  Thread safety              limited (requires C++11)\n"
+CONFIG_SUMMARY="${CONFIG_SUMMARY}  Thread safety              limited\n"
 else
 CONFIG_SUMMARY="${CONFIG_SUMMARY}  Thread safety              no\n"
 fi
