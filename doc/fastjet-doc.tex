@@ -6437,6 +6437,19 @@ Version~3.2 exposed more of \fastjet's core clustering functionality
 to third-party code (\ttt{NNFJN2Plain} and \ttt{NNFJN2Tiled} classes).
 %
 Version~3.3 brought a Python interface to \fastjet.
+%
+Version~3.4 added optional thread safety
+(section~\ref{sec:thread-safety}), together with interfaces for
+reproducible multi-threaded calculations of jet areas and of
+backgrounds.
+%
+Version~3.5 added a CMake build system.
+%
+Version~3.6 brought significantly faster clustering, through a new
+\ttt{N2LazyAdaptive} strategy, a faster \ttt{N2Tiled} strategy and a
+new choice of strategy in \ttt{Best}.
+%
+It also now requires a compiler supporting at least \ttt{C++14}.
  
 %......................................................................
 \subsection{Deprecated and removed features}
