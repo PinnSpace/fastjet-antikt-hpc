@@ -100,8 +100,48 @@ const double rebuild_fraction = 0.5;
 /// ... as long as there were at least this many jets at the time
 const int    min_n_for_rebuild = 64;
 
-/// the number of jets that can be held in the overflow area
-const int    overflow_capacity = 16;
+/// The number of jets that can be held in the overflow area (see the
+/// description of the storage in the header) is
+///
+///   max(min_overflow_capacity, overflow_capacity_per_sqrt_n * sqrt(n))
+///
+/// where n is the number of jets at the moment that the tiles are
+/// (re)built. Up to n = 4096 this is min_overflow_capacity.
+///
+/// A new jet goes to the overflow area when the tile that it belongs
+/// to has no free entry, and it stays there until it is recombined.
+/// When the area is full all the tiles have to be rebuilt, which
+/// takes a time proportional to n. With the kt and Cambridge/Aachen
+/// algorithms a jet can wait a long time for its next recombination,
+/// and the number of jets that are in the overflow area at any one
+/// time, if it is never allowed to fill, grows in proportion to n (it
+/// reached 1.3 10^-3 n in tests with up to 3 10^6 particles). With a
+/// fixed capacity the number of rebuilds is then proportional to n
+/// and their contribution to the clustering time to n^2: with a
+/// capacity of 16, as used until 2026-12, the rebuilds were measured
+/// (on one x86-64 machine) to take about 2% of the time for 10^5
+/// uniformly distributed particles, 15% for 3 10^5 and nearly half
+/// of it for 10^6 (and events with pileup had as many rebuilds at
+/// 1.8 10^5 particles as uniform ones at 3 10^5). For anti-kt the
+/// area essentially never fills.
+///
+/// On the other hand every search for neighbours looks at all the
+/// jets in the overflow area, which argues against a capacity that is
+/// simply proportional to n, and a rebuild also has its benefits: it
+/// empties the overflow area and adapts the size of the tiles to the
+/// number of jets that remain. Balancing the costs gives a capacity
+/// that grows as sqrt(n). The coefficient below was chosen from
+/// timings of the kt and Cambridge/Aachen algorithms with 10^5 to
+/// 3 10^6 particles (2026-12, on an Apple-silicon machine): values
+/// from 0.18 to 0.35 were within 4% of the best, 0.5 was 3-8% slower
+/// for 10^6 particles or more and 0.0625 up to 40% slower. With it,
+/// for uniformly distributed particles the number of rebuilds caused
+/// by a full overflow area is 0-2 up to 3 10^5 particles, 15-17 for
+/// 10^6 (instead of 200-240) and 40-50 for 3 10^6 (instead of
+/// 630-730), and the clustering of 10^6 (3 10^6) particles takes
+/// 50-70% (27-40%) of the time that it took with a capacity of 16.
+const int    min_overflow_capacity = 16;
+const double overflow_capacity_per_sqrt_n = 0.25;
 
 /// when a search has to examine more than this many adjacent tiles in
 /// a column, it goes through them one by one rather than in one go 
@@ -459,8 +499,10 @@ void LazyTilingAdaptive::_fill_tiles(int n_jets) {
   }
   _tile_start[_n_tiles] = _overflow_start = n_jets;
   _n_overflow = 0;
+  _overflow_capacity = max(min_overflow_capacity,
+                           int(overflow_capacity_per_sqrt_n * sqrt(double(n_jets))));
 
-  int size = n_jets + overflow_capacity;
+  int size = n_jets + _overflow_capacity;
   _entry_eta.resize(size);
   _entry_phi.resize(size);
   _entry_NN_dist.resize(size);
@@ -1088,7 +1130,7 @@ void LazyTilingAdaptive::run() {
     // sufficiently, or if the overflow area might not have room for
     // the next jet
     if (n > 0 && (n <= _rebuild_when_n_reaches || 
-                  _n_overflow == overflow_capacity)) _rebuild_tiles(n);
+                  _n_overflow == _overflow_capacity)) _rebuild_tiles(n);
 
 #ifdef FASTJET_LAZYTILINGADAPTIVE_CHECKS
     _check_consistency("in clustering loop");
@@ -1157,7 +1199,7 @@ void LazyTilingAdaptive::_check_consistency(const char * where) const {
       if (_entry_eta[e] != padding_eta || _entry_NN_dist[e] != 0.0 || _entry_slot[e] != -1) err << "bad padding in tile " << t << "; ";
     }
   }
-  if (_n_overflow < 0 || _n_overflow >= overflow_capacity) err << "overflow area has no room; ";
+  if (_n_overflow < 0 || _n_overflow >= _overflow_capacity) err << "overflow area has no room; ";
   for (int i = 0; i < n; i++) n_alive += (_slots[i].jets_index >= 0);
   if (n_in_tiles != n_alive) err << "number of jets in tiles is wrong; ";
   if (!err.str().empty()) throw Error(string("LazyTilingAdaptive inconsistency ") + where + ": " + err.str());

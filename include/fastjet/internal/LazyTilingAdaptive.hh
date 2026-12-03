@@ -170,7 +170,9 @@ private:
   //
   // After the last tile comes a small "overflow" area with jets that
   // could not be fitted into their tile, which is always examined in
-  // searches.
+  // searches. It has room for _overflow_capacity jets, a number that
+  // is set each time the tiles are (re)built and that grows slowly
+  // with the number of jets (see the comments in the .cc file).
   //
   // The whole structure is rebuilt (with a tile size that is adapted
   // to the number of jets that remain) when the number of jets has
@@ -186,7 +188,7 @@ private:
   // stored distance is a lower bound on the true NN distance.
   std::vector<double> _entry_eta, _entry_phi, _entry_NN_dist;
   std::vector<int>    _entry_slot;
-  int _overflow_start, _n_overflow;
+  int _overflow_start, _n_overflow, _overflow_capacity;
   int _rebuild_when_n_reaches;
   // work space for (re)building the tiles
   std::vector<double> _tmp_eta, _tmp_phi, _tmp_NN_dist;
