@@ -5279,9 +5279,9 @@ for clustering).\footnote{%
 
 \begin{figure}[tp]
   \centering
-  \includegraphics[width=0.32\textwidth]{figs/fj31-best-strategy-manual-akt}\hfill
-  \includegraphics[width=0.32\textwidth]{figs/fj31-best-strategy-manual-cam}\hfill
-  \includegraphics[width=0.32\textwidth]{figs/fj31-best-strategy-manual-kt}
+  \includegraphics[width=0.32\textwidth]{figs/fj36-best-strategy-akt}\hfill
+  \includegraphics[width=0.32\textwidth]{figs/fj36-best-strategy-cam}\hfill
+  \includegraphics[width=0.32\textwidth]{figs/fj36-best-strategy-kt}
   \caption{Transitions between fastest strategies in the plane of
     particle multiplicity $N$ and radius $R$. 
     %
@@ -5296,17 +5296,16 @@ for clustering).\footnote{%
     while the black solid lines are the approximate transitions used
     for the \texttt{Best} strategy.
     %
-    The three plots are, from left to right, for the anti-$k_t$, C/A and
-    $k_t$ algorithms.
-  }
+    The three plots are, from left to right, for the anti-$k_t$, C/A
+    and $k_t$ algorithms.  }
   \label{fig:optimal-strategy}
 \end{figure}
 
 
-Given the many strategies, it is not entirely trivial to select the
-fastest one for any given event.
+% Given the many strategies, it is not entirely trivial to select the
+% fastest one for any given event.
 %
-The optimal choice depends on the jet algorithm, its radius parameter,
+The optimal choice of strategy depends on the jet algorithm, its radius parameter,
 the event multiplicity, and the way in which the particles are
 distributed across the event (e.g.\ all concentrated at small
 rapidities, or covering a large rapidity range).
@@ -5336,42 +5335,39 @@ perfectly optimal on all systems.
   % file extension. That way both latex and pdflatex will find an
   % appropriate figure.
   %\includegraphics[width=0.7\textwidth]{figs/timings_best_3_0_1}
-  \includegraphics[width=0.47\textwidth]{figs/fj31_timings_best_R04}\hfill
-  \includegraphics[width=0.47\textwidth]{figs/fj31_timings_best_R12}
+  \includegraphics[width=0.50\textwidth]{figs/fj36_timings_best_R04}%
+  \includegraphics[width=0.50\textwidth]{figs/fj36_timings_best_R12}
   \caption{
     Time required to perform the clustering of $N$ particles in
-    \fastjet 3.1.0 with the \ttt{Best} strategy. The anti-$k_t$,
+    \fastjet 3.6.0 with the \ttt{Best} strategy. The anti-$k_t$,
     $k_t$, and Cambridge/Aachen (C/A) native algorithms are shown for
     $R=0.4$ (left) and $R=1.2$ (right).
     %
     For comparison, the figure also includes the timings for the anti-$k_t$ algorithm
-    in version 3.0.6 of \fastjet.
+    in version 3.5.3 of \fastjet.
     %%
-    % The timings were obtained on an Intel i5 760 processor with 8~MB of
-    % cache. 
-    %% machine is talos
-    The timings were obtained on an Intel Xeon X3360 processor with 6~MB of
-    level-3 cache, running at 2.83GHz.
-    %
-    The code was compiled with \ttt{g++} version 4.4, using the \ttt{-O2}
-    optimisation flag.
-    %
-    For small $N$, $N$ was varied by taking a single hard dijet event
-    generated with Pythia~6~\cite{Sjostrand:2006za} and extracting the
-    $N$ hardest particles. 
+    %% THIS DESCRIPTION IS FOR THE timings with data from
+    %% issue-tracker/2026-12-best-strategy-fj36/results-v36 (AMD runs)
     %%
-    Large $N$ values were obtained by taking a single hard dijet event
-    and adding simulated minimum-bias events to it.  
+    For small $N$, $N$ was varied by taking a hard dijet event
+    generated with Pythia~8~\cite{Sjostrand:2007gs} for $14\,\text{TeV}$ $pp$
+    collisions and extracting the $N$ hardest particles.
+    %%
+    Large $N$ values were obtained by adding simulated minimum-bias
+    events to the hard event.
     %%
     Particles are limited to rapidities $|y|<5$.
     %%
-    The results include the time to extract the inclusive jets with
-    $p_t > 5\GeV$ and sort them into decreasing $p_t$.
+    The times shown are geometric means over 10 such hard events,
+    each with its own minimum-bias events, for $N \le 5000$, and over
+    2 of them for larger $N$.
+    %%
+    The results include the time to extract all the inclusive jets
+    and sort them into decreasing $p_t$.
     %
     Note that timings observed in practice can differ from those given
     here for events with substantially different distributions of
-    particles.  
-    %
+    particles.
   }
   \label{fig:timings}
 \end{figure}
@@ -5382,10 +5378,15 @@ and the Cambridge/Aachen algorithms, with $R=0.4$ on the left and
 $R=1.2$ on the right.
 %
 For comparison the figure also shows the timings for the anti-$k_t$
-algorithm in \fastjet 3.0.6 and additionally for SISCone ($R=0.4$ only).
+algorithm in \fastjet 3.5.3 and the lower panel shows the ratio for
+each jet algorithm to its timing in \fastjet 3.5.3.
+%and additionally for SISCone ($R=0.4$ only).
 %
-Kinks in the timings of the native algorithms are visible at the $N$
-values where there is a switch from one strategy to another.
+Kinks in the ratio panel are to a large extent a consequence of
+transitions between strategies in the 3.5.3 baseline.
+% 
+% timings of the native algorithms are visible at the $N$
+% values where there is a switch from one strategy to another.
 %
 %There can be imperfections in this choice, e.g. as seen for the $k_t$
 %algorithm near $N=20\,000$. 
@@ -5394,20 +5395,20 @@ values where there is a switch from one strategy to another.
 % there can be cases where a manual choice of strategy can have
 % significant benefits.
 %
-The speed improvements from the strategies introduced in version
-3.1 set in starting with a couple of thousand (hundred) particles for
-$R=0.4$ ($1.2$) and reach about a factor of ten improvement for
-$N\simeq 10^5$ ($20\,000$); they also result in the transition to the
-$N\ln N$ strategies occurring at somewhat larger $N$ than in version
-3.0, typically at or beyond $N=10^5$.
-%
-%
-Taking $N=10^4$ particles as a reference (e.g.\ corresponding to moderate
-$pp$ pileup plus ghosts for area subtraction\footnote{For the specific
-  case of the anti-$k_t$ algorithm with ghosts, the
-  \ttt{N2MHTLazy9AntiKtSeparateGhosts} can bring further benefits in
-  this region.}), the improvement in speed is about a factor of $2$
-for $R=0.4$ and $7$ for $R=1.2$.
+% The speed improvements from the strategies introduced in version
+% 3.1 set in starting with a couple of thousand (hundred) particles for
+% $R=0.4$ ($1.2$) and reach about a factor of ten improvement for
+% $N\simeq 10^5$ ($20\,000$); they also result in the transition to the
+% $N\ln N$ strategies occurring at somewhat larger $N$ than in version
+% 3.0, typically at or beyond $N=10^5$.
+% %
+% %
+% Taking $N=10^4$ particles as a reference (e.g.\ corresponding to moderate
+% $pp$ pileup plus ghosts for area subtraction\footnote{For the specific
+%   case of the anti-$k_t$ algorithm with ghosts, the
+%   \ttt{N2MHTLazy9AntiKtSeparateGhosts} can bring further benefits in
+%   this region.}), the improvement in speed is about a factor of $2$
+% for $R=0.4$ and $7$ for $R=1.2$.
 
 We note that there are a few places where there remains scope for
 timing improvements. 
