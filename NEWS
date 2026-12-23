@@ -2,7 +2,7 @@ Release Notes for FastJet
 -------------------------
 
 ================================================================
-Summary of changes from v3.5.3 -> v3.6.0: 2026-XX-XX
+Summary of changes from v3.5.3 -> v3.6.0: 2026-12-23
 ================================================================
 
 FastJet now expects a compiler that can at least handle C++14.
@@ -13,12 +13,12 @@ New features:
   generalised-kt clustering is faster: typically by 5-25% for a few
   tens of particles and by 25-50% for hundreds to thousands of
   particles, with larger gains at higher multiplicities and at large R
-  (up to about a factor of ten for R=1.2 and N~10^5, and a factor of
-  2-5 for reclustering with R=1000 at N in the thousands). Reclustering
+  (up to about a factor of ten for R=1.2 and N~10^5). Reclustering
   the constituents of a jet with R similar to the jet radius can be
   2.5-4 times faster. Best now chooses among N2Plain, N2Tiled and a
   new strategy, N2LazyAdaptive, taking into account how the particles
-  are spread in rapidity and azimuth.
+  are spread in rapidity and azimuth. Further speed improvements are
+  anticipated in future releases.
 
 * new N2LazyAdaptive strategy, a tiled strategy whose tile size adapts
   to the density of particles.

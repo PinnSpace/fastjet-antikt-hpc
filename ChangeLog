@@ -2,6 +2,9 @@
 
 2026-12-23 Gavin and Matteo
 
+	* NEWS:
+	added release date for 3.6.0
+
 	* INSTALL.md:
 	* doc/fastjet-doc.tex:
 	quick start now uses CMake, and CMake instructions modified to be
