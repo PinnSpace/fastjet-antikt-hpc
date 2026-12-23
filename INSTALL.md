@@ -9,7 +9,7 @@ For the (deprecated) autotools build system, see
 FastJet can be obtained as a tarball (replace `X.Y.Z` with the version number you want)
 
 ```
-wget https://fastjet.fr/repo/fastjet-X.Y.Z.tar.gz
+wget https://www.fastjet.fr/repo/fastjet-X.Y.Z.tar.gz
 tar zxvf fastjet-X.Y.Z.tar.gz
 cd fastjet-X.Y.Z/
 ```
@@ -26,15 +26,17 @@ cd fastjet/
 To configure, build, test and install using a directory called `build/`,
 do the following
 ```
-cmake -S . -B build
-cmake --build build -j
-ctest --test-dir build -V
-cmake --install build
+mkdir build
+cd build
+cmake ..
+cmake --build . -j 4
+ctest
+cmake --install .
 ```
 
 ## CMake build options
 
-The following options can be added to the `cmake -S . -B build` invocation
+The following options can be added to the `cmake ..` invocation
 
 * `-DCMAKE_INSTALL_PREFIX=/install/path`: sets the installation path
 
@@ -69,8 +71,8 @@ The following options can be added to the `cmake -S . -B build` invocation
   `-DFASTJET_ENABLE_ALLCXXPLUGINS=ON` (all plugins except PxCone, which
   is in Fortran), or all plugins with `-DFASTJET_ENABLE_ALLPLUGINS=ON`.
 
-Further options can be explored by running `cmake -LAH -S . -B build`
-from the main directory.
+Further options can be explored by running `cmake .. -LAH`
+from the `build/` directory.
 
 ## Using FastJet as built with CMake
 

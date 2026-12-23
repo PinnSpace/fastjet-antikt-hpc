@@ -512,7 +512,7 @@ appendices.
 %
 Further information is also available from the extensive 
 ``doxygen'' documentation, available online at
-\url{https://fastjet.fr}.
+\url{https://www.fastjet.fr}.
 
 
 %======================================================================
@@ -524,7 +524,7 @@ For the impatient, the \fastjet package can be set up and run as follows.
 \begin{itemize}
 \item Download the code and the unpack it
 \begin{verbatim}
- curl -O https://fastjet.fr/repo/fastjet-X.Y.Z.tar.gz 
+ curl -O https://www.fastjet.fr/repo/fastjet-X.Y.Z.tar.gz 
  tar zxvf fastjet-X.Y.Z.tar.gz
  cd fastjet-X.Y.Z/
 \end{verbatim}
@@ -532,15 +532,19 @@ replacing \ttt{X.Y.Z} with the appropriate version number. On some
 systems you may need to replace ``\texttt{curl -O}'' with
 ``\texttt{wget}''. 
 
-\item Compile and install (choose your own preferred prefix), and when 
-you're done go back to the original directory
+\item Compile, test and install with CMake (choose your own preferred
+installation prefix), and when you're done go back to the original directory
 \begin{verbatim}
- ./configure --prefix=$(pwd)/../fastjet-install
- make
- make check
- make install
- cd ..
+ mkdir build
+ cd build
+ cmake .. -DCMAKE_INSTALL_PREFIX=$(pwd)/../../fastjet-install
+ cmake --build . -j 4
+ ctest
+ cmake --install .
+ cd ../..
 \end{verbatim}
+Further build options are described in the \ttt{INSTALL.md} file in the
+top directory.
 % You should note that the first line contains \emph{back-quotes}
 % not forward quotes, but that if you copy and paste the above lines from 
 % one very widespread PDF viewer, it may nevertheless paste
@@ -598,7 +602,7 @@ int main () {
 \noindent
 The output will consist of a banner, followed by the lines
 \begin{verbatim}
-Clustering with Longitudinally invariant anti-kt algorithm with R = 0.7 
+Clustered with Longitudinally invariant anti-kt algorithm with R = 0.7 
 and E scheme recombination
         pt y phi
 jet 0: 103 0 0
@@ -1745,7 +1749,7 @@ New user-defined plugins can also be implemented, as described
 in section~\ref{sec:new-plugin}. 
 %
 Some third-party plugins are linked to from the tools page at
-\url{https://fastjet.fr/}$\,$.
+\url{https://www.fastjet.fr/}$\,$.
 
 Not all plugins are enabled by default in \fastjet. At configuration
 time \verb:./configure --help: will indicate which ones get enabled
@@ -4665,15 +4669,17 @@ As of version 3.6.0, \fastjet requires a compiler that supports at least
 As of version 3.5.0, FastJet can be built with CMake, using the following 
 set of commands
 \begin{verbatim}
-  cmake -S . -B build
-  cmake --build build
-  ctest --test-dir build -V
-  cmake --install build  
+  mkdir build
+  cd build
+  cmake ..
+  cmake --build .
+  ctest
+  cmake --install .
 \end{verbatim}
 Further details are given in the \ttt{INSTALL.md} file in the top
 directory.
 %
-Running \ttt{cmake build -LAH} will list the options available. Of particular 
+Running \ttt{cmake .. -LAH} from the build directory will list the options available. Of particular 
 note are 
 \begin{verbatim}
   -DCMAKE_INSTALL_PREFIX=/install/path   # sets the installation prefix
@@ -4922,7 +4928,7 @@ It consists of just two files \ttt{fjcore.hh} and \ttt{fjcore.cc}.
 A program can access the \ttt{fjcore} functionality by linking with
 \ttt{fjcore.cc} instead of the full \fastjet library,
 %  distributed separately from the
-% full \fastjet package from \url{https://fastjet.fr}, are meant to provide easy access to these 
+% full \fastjet package from \url{https://www.fastjet.fr}, are meant to provide easy access to these 
 % core functions, in the form of single files and without the need of a full 
 % \fastjet installation:
 \begin{lstlisting}
@@ -4988,7 +4994,7 @@ example.
 The \fjcore package has been available since release 3.0.4 of
 \fastjet, and tracks \fastjet versions.
 %
-It is available for download from the \url{https://fastjet.fr/} web
+It is available for download from the \url{https://www.fastjet.fr/} web
 site.
 
 

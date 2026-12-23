@@ -2,6 +2,11 @@
 
 2026-12-23 Gavin and Matteo
 
+	* INSTALL.md:
+	* doc/fastjet-doc.tex:
+	quick start now uses CMake, and CMake instructions modified to be
+	compatible also with older CMake versions.
+
 	* regression-tests/nightly-check.pl:
 	Removed 4.x compilers, and make g++-5.3 run just with the c++14 standard;
 	keep in mind that c++14 is the default in g++-6.1 onwards.
