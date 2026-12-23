@@ -72,14 +72,14 @@ enum Strategy {
   /// A tiled N^2 strategy whose tile size adapts to the particle
   /// density, with contiguous storage of the particles in each tile,
   /// lazy examination of neighbouring tiles and on-demand repair of
-  /// nearest-neighbour information (cf. LazyTilingAdaptive). The
+  /// nearest-neighbour information (see the LazyTilingAdaptive class). The
   /// smallest d_iJ is tracked with a hierarchy of minima over a table
   /// of distances. When several of the distances are exactly equal,
   /// the jet that contains the earliest of the input particles is
   /// recombined first (with the other strategies the order in such
   /// cases depends on the details of the strategy).
   ///
-  /// New in FJ3.6 (2026-11)
+  /// New in FJ3.6 (2026-12)
   N2LazyAdaptive   = -11,
   /// only looks into a neighbouring tile for a particle's nearest
   /// neighbour (NN) if that particle's in-tile NN is further than the
@@ -99,13 +99,13 @@ enum Strategy {
   N2MHTLazy9Alt   = -5, 
   /// differs from N2Tiled by retaining the di(closest j) distances
   /// in a MinHeap (sort of priority queue) rather than a simple
-  /// vector. Prior to FJ3.6 (2026-11) it was faster than N2Tiled above
+  /// vector. Prior to FJ3.6 (2026-12) it was faster than N2Tiled above
   /// about 500 particles; with the newer N2Tiled implementation, the
   /// two are similar in speed.
   N2MinHeapTiled   = -4, 
   /// tiled N^2 strategy; keeps track of the minimum di(closest j)
   /// distance by dividing the vector of distances into blocks of size
-  /// ~sqrt(N), each of whose minimum is cached (as of FJ3.6, 2026-11).
+  /// ~sqrt(N), each of whose minimum is cached (as of FJ3.6, 2026-12).
   N2Tiled     = -3, 
   /// legacy
   N2PoorTiled = -2, 
@@ -114,7 +114,7 @@ enum Strategy {
   /// worse even than the usual N^3 algorithms
   N3Dumb      =  0, 
   /// automatic selection of the best strategy, based on the number
-  /// of particles, on R, on the algorithm and, as of FJ3.6 (2026-11), on how
+  /// of particles, on R, on the algorithm and, as of FJ3.6 (2026-12), on how
   /// the particles are spread out in rapidity and azimuth. As of
   /// FJ3.6 the choice is among N2Plain, N2Tiled and
   /// N2LazyAdaptive. In events in which some of the distances are
@@ -158,7 +158,7 @@ enum Strategy {
   /// distances and particles at the edges of tiles, e.g. particles
   /// on a regular grid whose spacing is commensurate with R.
   ///
-  /// New in FJ3.6 (2026-11)
+  /// New in FJ3.6 (2026-12)
   BestFJ35     =  22,
   /// a variant of N2Plain strategy for native \f$e^+e^-\f$ algorithms
   /// (eekt, ee_genkt) that uses a more accurate calculation of the

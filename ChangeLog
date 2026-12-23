@@ -1,4 +1,11 @@
 ========== CHANGELOG FILE FOR FastJet =================================
+2026-12-23 Matteo & Gavin
+
+	* JetDefinition.hh:
+	replaced the 2026-11 date associated with various strategy changes to 
+	read 2026-12, reflecting the actual release date. Also fixed a small
+	Doxygen formatting issue.
+
 2026-12-23  FastJet team <fastjet@projects.hepforge.org>
 
 	Release of FastJet fastjet-3.6.0
