@@ -1,6 +1,12 @@
 ========== CHANGELOG FILE FOR FastJet =================================
 
-2026-12-02 Gavin and Matteo (with assisance from Claude Opus 5.5)
+2026-12-23 Gavin and Matteo
+
+	* regression-tests/nightly-check.pl:
+	Removed 4.x compilers, and make g++-5.3 run just with the c++14 standard;
+	keep in mind that c++14 is the default in g++-6.1 onwards.
+
+2026-12-02 Gavin and Matteo (with assistance from Claude Opus 5.5)
 
 	* INSTALL -> INSTALL-autotools:
 	* INSTALL-CMake.md -> INSTALL.md:
