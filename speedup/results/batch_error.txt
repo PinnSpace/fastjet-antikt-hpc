@@ -1,0 +1,2 @@
+40000000 jets, |y|<=20: max error rapidity 1.51e-06, azimuth 1.08e-07, 1/pt^2 2.54e-07 relative (margin 2e-06: 0.25)
+error/margin of a distance vector: batch2 0.79, batch3 0.89

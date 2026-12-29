@@ -1,0 +1,8 @@
+#include "fastakt5.hh"
+#include "common.hh"
+#include "fastjet/ClusterSequence.hh"
+#include <quadmath.h>
+using namespace fastjet; typedef __float128 Q;
+static Q dq(const double*a,const double*b){ auto kin=[](const double*p,Q&y,Q&f,Q&k2){Q x=p[0],w=p[1],z=p[2],E=p[3];k2=x*x+w*w;Q m2=(E+z)*(E-z)-k2;if(m2<0)m2=0;Q ep=E+fabsq(z);y=logq((k2+m2)/(ep*ep))/2;if(z>0)y=-y;f=atan2q(w,x);}; Q y1,f1,k1,y2,f2,k2;kin(a,y1,f1,k1);kin(b,y2,f2,k2);Q df=fabsq(f1-f2);if(df>M_PIq)df=2*M_PIq-df;return (df*df+(y1-y2)*(y1-y2))/(k1>k2?k1:k2); }
+int main(int c,char**v){ const int N=1000; Events E;E.load(std::string(v[1])+"1000.bin"); fakt5::Clusterer cl; for(double R:{0.4,0.8})for(int e=0;e<400;e++){ const double*p=E.ev(e); std::vector<PseudoJet> in;for(int i=0;i<N;i++)in.emplace_back(p[4*i],p[4*i+1],p[4*i+2],p[4*i+3]); cl.run(p,N,R);
+  for(int st=0;st<3;st++){ ClusterSequence cs(in,JetDefinition(antikt_algorithm,R,E_scheme,st==0?Best:st==1?N2Plain:N2Tiled)); auto&h=cs.history(); std::vector<int> map(h.size());for(int i=0;i<N;i++)map[i]=i; int id=N; for(int s=0;s<cl.nhist();s++){ int a=map[h[N+s].parent1],b=h[N+s].parent2>=0?map[h[N+s].parent2]:-1; auto&m=cl.hist[s]; if(b>=0)map[N+s]=id++; if(!((m.a==a&&m.b==b)||(m.a==b&&m.b==a))){ printf("ev %d R %.1f strat %s step %d\n",e,R,st==0?"Best":st==1?"N2Plain":"N2Tiled",s); for(int t=s;t<s+2;t++){ auto&q=cl.hist[t]; int x=map[h[N+t].parent1],y=h[N+t].parent2>=0?map[h[N+t].parent2]:-1; printf("   FJ (%d,%d) %.17g | ours (%d,%d) %.17g",x,y,h[N+t].dij,q.a,q.b,q.dij); if(q.b>=0){char z[64];quadmath_snprintf(z,64,"%.22Qg",dq(cl.P+4*q.a,cl.P+4*q.b)/(Q)(R*R)*(Q)(R*R)/((Q)R*(Q)R));printf(" | ours exact (128 bit) %s",z);} puts(""); } break; } } } } }

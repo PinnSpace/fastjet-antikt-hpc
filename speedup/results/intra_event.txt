@@ -1,0 +1,4 @@
+N=  100 serial engine     11.1 us (111 ns per particle) |  T=1 25 ns  T=2 124 ns  T=4 133 ns  T=8 167 ns  per recombination
+N= 1000 serial engine    156.2 us (156 ns per particle) |  T=1 76 ns  T=2 147 ns  T=4 149 ns  T=8 175 ns  per recombination
+N= 5000 serial engine   1072.2 us (214 ns per particle) |  T=1 315 ns  T=2 267 ns  T=4 211 ns  T=8 211 ns  per recombination
+N=20000 serial engine   7047.0 us (352 ns per particle) |  T=1 1210 ns  T=2 737 ns  T=4 509 ns  T=8 362 ns  per recombination

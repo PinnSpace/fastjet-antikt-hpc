@@ -1,0 +1,15 @@
+N=50 T=1: call 4.34 us, freeing the result on one thread 1.02 us
+N=50 T=4: call 1.66 us, freeing the result on one thread 0.91 us
+N=50 T=8: call 1.38 us, freeing the result on one thread 0.98 us
+N=100 T=1: call 9.47 us, freeing the result on one thread 1.85 us
+N=100 T=4: call 2.82 us, freeing the result on one thread 1.71 us
+N=100 T=8: call 2.37 us, freeing the result on one thread 1.76 us
+N=200 T=1: call 25.20 us, freeing the result on one thread 3.54 us
+N=200 T=4: call 6.66 us, freeing the result on one thread 4.06 us
+N=200 T=8: call 6.13 us, freeing the result on one thread 4.69 us
+N=500 T=1: call 78.59 us, freeing the result on one thread 8.22 us
+N=500 T=4: call 21.24 us, freeing the result on one thread 8.35 us
+N=500 T=8: call 19.23 us, freeing the result on one thread 8.32 us
+N=1000 T=1: call 156.66 us, freeing the result on one thread 13.62 us
+N=1000 T=4: call 44.98 us, freeing the result on one thread 13.03 us
+N=1000 T=8: call 36.20 us, freeing the result on one thread 15.06 us

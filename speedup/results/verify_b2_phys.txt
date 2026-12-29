@@ -1,0 +1,23 @@
+#--------------------------------------------------------------------------
+#                         FastJet release 3.6.1-devel
+#                 M. Cacciari, G.P. Salam and G. Soyez                  
+#     A software package for jet finding and analysis at colliders      
+#                           https://fastjet.fr                           
+#	                                                                      
+# Please cite EPJC72(2012)1896 [arXiv:1111.6097] if you use this package
+# for scientific work and optionally PLB641(2006)57 [hep-ph/0512210].   
+#                                                                       
+# FastJet is provided without warranty under the GNU GPL v2 or higher.  
+# It uses T. Chan's closest pair algorithm, S. Fortune's Voronoi code
+# and 3rd party plugin jet algorithms. See COPYING file for details.
+#--------------------------------------------------------------------------
+LHC-like N=50 R=0.4                ev    400 | njet 100.000% | all constit. 100.000% | jets matched 8343/8343 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 9.9e-13 | ev. with beam-step ties 0
+LHC-like N=50 R=0.8                ev    400 | njet 100.000% | all constit. 100.000% | jets matched 5629/5629 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 9.9e-13 | ev. with beam-step ties 0
+LHC-like N=100 R=0.4               ev    400 | njet 100.000% | all constit. 100.000% | jets matched 17731/17731 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 9.9e-13 | ev. with beam-step ties 0
+LHC-like N=100 R=0.8               ev    400 | njet 100.000% | all constit. 100.000% | jets matched 9849/9849 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 9.9e-13 | ev. with beam-step ties 0
+LHC-like N=200 R=0.4               ev    400 | njet 100.000% | all constit. 100.000% | jets matched 33535/33535 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 9.9e-13 | ev. with beam-step ties 1
+LHC-like N=200 R=0.8               ev    400 | njet 100.000% | all constit. 100.000% | jets matched 14958/14958 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 9.9e-13 | ev. with beam-step ties 0
+LHC-like N=500 R=0.4               ev    400 | njet 100.000% | all constit. 100.000% | jets matched 59460/59460 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 9.9e-13 | ev. with beam-step ties 0
+LHC-like N=500 R=0.8               ev    400 | njet 100.000% | all constit. 100.000% | jets matched 20030/20030 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 9.9e-13 | ev. with beam-step ties 0
+LHC-like N=1000 R=0.4              ev    400 | njet 100.000% | all constit. 100.000% | jets matched 72942/72942 bit-identical 100.0000% | max p rel err 0.0e+00 | history same  99.750% dij err 1.9e-12 | ev. with beam-step ties 0
+LHC-like N=1000 R=0.8              ev    400 | njet 100.000% | all constit. 100.000% | jets matched 21329/21329 bit-identical 100.0000% | max p rel err 0.0e+00 | history same  99.750% dij err 1.9e-12 | ev. with beam-step ties 0

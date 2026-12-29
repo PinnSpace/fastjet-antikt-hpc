@@ -1,0 +1,12 @@
+#	                                                                      
+#                                                                       
+uniform random                     ev    400 | njet 100.000% | all constit. 100.000% | jets matched 41095/41095 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 1.7e-12 | ev. with beam-step ties 0
+collinear splittings 1e-3..1e-9    ev    400 | njet 100.000% | all constit. 100.000% | jets matched 32830/32830 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 3.3e-05 | ev. with beam-step ties 0
+ultra-soft ghosts (1e-30 GeV)      ev    400 | njet 100.000% | all constit. 100.000% | jets matched 42010/42010 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 3.1e-12 | ev. with beam-step ties 0
+phi = 0/2pi wrap-around            ev    400 | njet 100.000% | all constit. 100.000% | jets matched 5414/5414 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 5.7e-10 | ev. with beam-step ties 0
+phi = +-pi                         ev    400 | njet 100.000% | all constit. 100.000% | jets matched 5390/5390 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 3.6e-10 | ev. with beam-step ties 0
+single dense core (R<0.4)          ev    400 | njet 100.000% | all constit. 100.000% | jets matched 400/400 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.4e-12 | ev. with beam-step ties 0
+forward |y| up to 12               ev    400 | njet 100.000% | all constit. 100.000% | jets matched 73283/73283 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 1.3e-12 | ev. with beam-step ties 0
+widely varying R, any N 1..300     ev    400 | njet 100.000% | all constit. 100.000% | jets matched 11715/11715 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.1e-12 | ev. with beam-step ties 0
+N = 1..8                           ev    400 | njet 100.000% | all constit. 100.000% | jets matched 1697/1697 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 1.0e-14 | ev. with beam-step ties 0
+high multiplicity N=20000          ev      6 | njet 100.000% | all constit. 100.000% | jets matched 855/855 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 3.6e-12 | ev. with beam-step ties 0

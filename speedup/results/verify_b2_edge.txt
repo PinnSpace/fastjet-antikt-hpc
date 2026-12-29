@@ -1,0 +1,22 @@
+#--------------------------------------------------------------------------
+#                         FastJet release 3.6.1-devel
+#                 M. Cacciari, G.P. Salam and G. Soyez                  
+#     A software package for jet finding and analysis at colliders      
+#                           https://fastjet.fr                           
+#	                                                                      
+# Please cite EPJC72(2012)1896 [arXiv:1111.6097] if you use this package
+# for scientific work and optionally PLB641(2006)57 [hep-ph/0512210].   
+#                                                                       
+# FastJet is provided without warranty under the GNU GPL v2 or higher.  
+# It uses T. Chan's closest pair algorithm, S. Fortune's Voronoi code
+# and 3rd party plugin jet algorithms. See COPYING file for details.
+#--------------------------------------------------------------------------
+uniform random                     ev    400 | njet 100.000% | all constit. 100.000% | jets matched 40517/40517 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 1.7e-12 | ev. with beam-step ties 0
+collinear splittings 1e-3..1e-9    ev    400 | njet 100.000% | all constit. 100.000% | jets matched 32666/32666 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 3.3e-05 | ev. with beam-step ties 0
+ultra-soft ghosts (1e-30 GeV)      ev    400 | njet 100.000% | all constit. 100.000% | jets matched 41475/41475 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 3.1e-12 | ev. with beam-step ties 0
+phi = 0/2pi wrap-around            ev    400 | njet 100.000% | all constit. 100.000% | jets matched 5410/5410 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 5.7e-10 | ev. with beam-step ties 0
+phi = +-pi                         ev    400 | njet 100.000% | all constit. 100.000% | jets matched 5412/5412 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 3.6e-10 | ev. with beam-step ties 0
+single dense core (R<0.4)          ev    400 | njet 100.000% | all constit. 100.000% | jets matched 400/400 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.4e-12 | ev. with beam-step ties 0
+forward |y| up to 12               ev    400 | njet 100.000% | all constit. 100.000% | jets matched 73521/73521 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 1.3e-12 | ev. with beam-step ties 0
+widely varying R, any N 1..300     ev    400 | njet 100.000% | all constit. 100.000% | jets matched 17907/17907 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 1.6e-13 | ev. with beam-step ties 0
+N = 1..8                           ev    400 | njet 100.000% | all constit. 100.000% | jets matched 1703/1703 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 5.2e-15 | ev. with beam-step ties 0
