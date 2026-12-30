@@ -6,7 +6,7 @@
 #     only if the fastjet-validation data are in build/validation/data (or $FASTJET_DATA)
 cd "$(dirname "$0")/../.." || exit 1
 B=$(realpath "${FASTJET_BUILD:-build/baseline}")
-O=$PWD/build/speedup/bin
+O=${FASTAKT_BIN:-$PWD/build/speedup/bin}
 DATA=${FASTJET_DATA:-build/validation/data}
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
@@ -22,7 +22,7 @@ result() {
   if [ "$2" = 0 ]; then echo "PASS  $1$n"; else echo "FAIL  $1$n"; tail -20 "$3"; status=1; fi
 }
 
-"$O/test_plugin" build/speedup/ev/n{50,100,200,500,1000,2000,5000}.bin > "$T/plugin" 2>&1
+"$O/test_plugin" "${FASTAKT_EVENTS:-build/speedup/ev}"/n{50,100,200,500,1000,2000,5000}.bin > "$T/plugin" 2>&1
 result "test_plugin" $? "$T/plugin"
 grep -E "identical history|cluster_events:" "$T/plugin" | sed 's/^/      /'
 
@@ -33,7 +33,7 @@ if [ -d "$DATA" ]; then
   i=0
   for options in "" "-strat 1 -areas" "-strat 1 -bkgds"; do
     i=$((i+1))
-    (FASTAKT_SHIM_LOG=$T/n$i LD_PRELOAD=$O/libfastakt_shim.so perl regression-tests/test-all-algs.pl -datadir "$DATA" \
+    (FASTAKT_SHIM_LOG=$T/n$i LD_PRELOAD=$O/libfastakt_shim.so perl "${FASTJET_SOURCE:-$PWD}/regression-tests/test-all-algs.pl" -datadir "$DATA" \
       -fjtp-exec "$B/example/fastjet_timing_plugins" -nev 100 $options > "$T/r$i" 2>&1) &
   done
   wait

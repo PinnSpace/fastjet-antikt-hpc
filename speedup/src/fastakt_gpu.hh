@@ -11,9 +11,12 @@
 #include <map>
 namespace faktg {
 #define GCK(x) do{ int e_=(int)(x); if(e_){ fprintf(stderr,"GPU: %s -> %d (line %d)\n",#x,e_,__LINE__); exit(3);} }while(0)
-struct Slot{ int ev=0,np=0; double*in=nullptr; int*off=nullptr,*head=nullptr; unsigned*hist=nullptr; unsigned short*label=nullptr; double*jets=nullptr; int*njtot=nullptr; CUdeviceptr din=0,doff=0,dhead=0,dhist=0,dlabel=0,djets=0,dnj=0,dwork=0,dscr=0; CUstream st=nullptr; };
+struct Slot{ size_t got=0,guess=0; int ev=0,np=0; double*in=nullptr; int*off=nullptr,*head=nullptr; unsigned*hist=nullptr; unsigned short*label=nullptr; double*jets=nullptr; int*njtot=nullptr; CUdeviceptr din=0,doff=0,dhead=0,dhist=0,dlabel=0,djets=0,dnj=0,dwork=0,dscr=0; CUstream st=nullptr; };
 class Gpu{ public: CUcontext ctx; std::map<int,CUfunction> fn; int capEv=0,capP=0; std::string src; int maxregs=63;
-  Gpu(const std::string&dir){ GCK(cuInit(0)); CUdevice d; GCK(cuDeviceGet(&d,0)); GCK(cuCtxCreate(&ctx,CU_CTX_SCHED_SPIN,d)); std::ifstream f(dir+"/fastakt_gpu_kernel.cu"); std::stringstream s; s<<f.rdbuf(); src=s.str(); std::ifstream f2(dir+"/fastakt_gpu_tiles.cu"); std::stringstream s2; s2<<f2.rdbuf(); src_tiles=s2.str(); if(const char*x=getenv("GPUTILES"))tiles_from=atoi(x); }
+  // A second set of kernels can share the active context and transfer buffers.
+  explicit Gpu(const std::string&dir, CUcontext active=nullptr) : ctx(active) {
+    if(!ctx){ GCK(cuInit(0)); CUdevice d; GCK(cuDeviceGet(&d,0)); GCK(cuCtxCreate(&ctx,CU_CTX_SCHED_SPIN,d)); }
+    std::ifstream f(dir+"/fastakt_gpu_kernel.cu"); std::stringstream s; s<<f.rdbuf(); src=s.str(); std::ifstream f2(dir+"/fastakt_gpu_tiles.cu"); std::stringstream s2; s2<<f2.rdbuf(); src_tiles=s2.str(); if(const char*x=getenv("GPUTILES"))tiles_from=atoi(x); }
   // events with more particles than this use the tiled kernel
   int tiles_from=255; int wid(int nmax)const{ if(const char*x=getenv("GPUWID"))return atoi(x); return nmax<=2016?16:32; }
   std::string src_tiles; bool tiled(int nmax)const{ return nmax>tiles_from; }
@@ -25,8 +28,20 @@ class Gpu{ public: CUcontext ctx; std::map<int,CUfunction> fn; int capEv=0,capP=
   int stride(int nmax)const{ if(!tiled(nmax))return (12*nmax+63)&~63; const int nr=((nmax+31)&~31)+32; return (52*nr+8*nmax+4*nmax+2*nr+4*nmax+127)&~63; }
   void upload(Slot&s){ GCK(cuMemcpyHtoDAsync(s.din,s.in,32*size_t(s.np),s.st)); GCK(cuMemcpyHtoDAsync(s.doff,s.off,4*(s.ev+1),s.st)); }
   void launch(Slot&s,double R,int nmax){ GCK(cuMemsetD32Async(s.dnj,0,1,s.st)); int str=stride(nmax); double R2=R*R; void*a[]={&s.din,&s.doff,&s.dwork,&s.dscr,&str,&s.dhead,&s.dhist,&s.dlabel,&s.djets,&s.dnj,&R2,&s.ev}; CUfunction f=get(nmax); const bool t=tiled(nmax); const int w=t?32/wid(nmax):wpb(nmax); GCK(cuLaunchKernel(f,(s.ev+w-1)/w,1,1,t?32:32*w,1,1,0,s.st,a,0)); }
+  void release(Slot &s) {
+    GCK(cuStreamSynchronize(s.st));
+    GCK(cuStreamDestroy(s.st));
+    for (auto ptr : {s.din,s.doff,s.dhead,s.dhist,s.dlabel,s.djets,s.dnj,s.dwork,s.dscr})
+      GCK(cuMemFree(ptr));
+    GCK(cuMemFreeHost(s.in)); GCK(cuMemFreeHost(s.off)); GCK(cuMemFreeHost(s.head));
+    GCK(cuMemFreeHost(s.hist)); GCK(cuMemFreeHost(s.label)); GCK(cuMemFreeHost(s.jets));
+    GCK(cuMemFreeHost(s.njtot));
+    s = Slot{};
+  }
+  // Each outstanding transfer has its own length, even when a later slot
+  // in the pipeline holds a shorter final batch.
   // jets are packed; how many there are is only known afterwards -> guess from the previous batch, fetch the rest if needed
-  size_t guess=0; void download(Slot&s){ GCK(cuMemcpyDtoHAsync(s.njtot,s.dnj,4,s.st)); GCK(cuMemcpyDtoHAsync(s.head,s.dhead,16*size_t(s.ev),s.st)); GCK(cuMemcpyDtoHAsync(s.hist,s.dhist,4*size_t(s.np),s.st)); GCK(cuMemcpyDtoHAsync(s.label,s.dlabel,2*size_t(s.np),s.st)); if(guess>size_t(s.np)||!guess)guess=s.np; got=guess; GCK(cuMemcpyDtoHAsync(s.jets,s.djets,32*guess,s.st)); }
-  size_t got=0; void wait(Slot&s){ GCK(cuStreamSynchronize(s.st)); size_t t=*s.njtot; if(t>got) GCK(cuMemcpyDtoH(s.jets+4*got,s.djets+32*got,32*(t-got))); guess=t+t/16+64; }
+  void download(Slot&s){ size_t &guess=s.guess; GCK(cuMemcpyDtoHAsync(s.njtot,s.dnj,4,s.st)); GCK(cuMemcpyDtoHAsync(s.head,s.dhead,16*size_t(s.ev),s.st)); GCK(cuMemcpyDtoHAsync(s.hist,s.dhist,4*size_t(s.np),s.st)); GCK(cuMemcpyDtoHAsync(s.label,s.dlabel,2*size_t(s.np),s.st)); if(guess>size_t(s.np)||!guess)guess=s.np; s.got=guess; GCK(cuMemcpyDtoHAsync(s.jets,s.djets,32*guess,s.st)); }
+  void wait(Slot&s){ const size_t got=s.got; GCK(cuStreamSynchronize(s.st)); size_t t=*s.njtot; if(t>got) GCK(cuMemcpyDtoH(s.jets+4*got,s.djets+32*got,32*(t-got))); s.guess=t+t/16+64; }
 };
 }

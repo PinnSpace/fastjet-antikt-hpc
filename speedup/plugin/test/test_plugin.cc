@@ -65,7 +65,7 @@ static bool same_jets(const JetMap & a, const JetMap & b, bool rounding = false)
     else if (!same_momentum(i->second, j->second)) {
       double difference = 0.0;
       for (int k = 0; k < 4; k++) difference = std::max(difference, std::fabs(i->second[k] - j->second[k]) / j->second.E());
-      if (!rounding || !(difference <= 1e-12)) return false;
+      if (!rounding || !(difference <= 2.2e-16)) return false;
       largest_difference = std::max(largest_difference, difference);
     }
   return true;

@@ -1,0 +1,38 @@
+#--------------------------------------------------------------------------
+#                         FastJet release 3.6.0
+#                 M. Cacciari, G.P. Salam and G. Soyez
+#     A software package for jet finding and analysis at colliders
+#                           https://fastjet.fr
+#
+# Please cite EPJC72(2012)1896 [arXiv:1111.6097] if you use this package
+# for scientific work and optionally PLB641(2006)57 [hep-ph/0512210].
+#
+# FastJet is provided without warranty under the GNU GPL v2 or higher.
+# It uses T. Chan's closest pair algorithm, S. Fortune's Voronoi code
+# and 3rd party plugin jet algorithms. See COPYING file for details.
+#--------------------------------------------------------------------------
+LHC-like N=50 R=0.4                ev    256 | njet 100.000% | all constit. 100.000% | jets matched 5403/5403 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=50 R=0.8                ev    256 | njet 100.000% | all constit. 100.000% | jets matched 3643/3643 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=100 R=0.4               ev    256 | njet 100.000% | all constit. 100.000% | jets matched 11390/11390 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=100 R=0.8               ev    256 | njet 100.000% | all constit. 100.000% | jets matched 6341/6341 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=200 R=0.4               ev    256 | njet 100.000% | all constit. 100.000% | jets matched 21515/21515 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 1
+LHC-like N=200 R=0.8               ev    256 | njet 100.000% | all constit. 100.000% | jets matched 9583/9583 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=500 R=0.4               ev    256 | njet 100.000% | all constit. 100.000% | jets matched 38043/38043 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=500 R=0.8               ev    256 | njet 100.000% | all constit. 100.000% | jets matched 12826/12826 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=1000 R=0.4              ev    256 | njet 100.000% | all constit. 100.000% | jets matched 46706/46706 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=1000 R=0.8              ev    256 | njet 100.000% | all constit. 100.000% | jets matched 13624/13624 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=2000 R=0.4              ev    128 | njet 100.000% | all constit. 100.000% | jets matched 25537/25537 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=2000 R=0.8              ev    128 | njet 100.000% | all constit. 100.000% | jets matched 7072/7072 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=5000 R=0.4              ev     64 | njet 100.000% | all constit. 100.000% | jets matched 13473/13473 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+LHC-like N=5000 R=0.8              ev     64 | njet 100.000% | all constit. 100.000% | jets matched 3642/3642 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+uniform random                     ev    256 | njet 100.000% | all constit. 100.000% | jets matched 26207/26207 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+collinear splittings 1e-3..1e-9    ev    256 | njet 100.000% | all constit. 100.000% | jets matched 21248/21248 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+ultra-soft ghosts (1e-30 GeV)      ev    256 | njet 100.000% | all constit. 100.000% | jets matched 26491/26491 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.3e-12 | ev. with beam-step ties 0
+phi = 0/2pi wrap-around            ev    256 | njet 100.000% | all constit. 100.000% | jets matched 3438/3438 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+phi = +-pi                         ev    256 | njet 100.000% | all constit. 100.000% | jets matched 3493/3493 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+single dense core (R<0.4)          ev    256 | njet 100.000% | all constit. 100.000% | jets matched 256/256 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+forward |y| up to 12               ev    256 | njet 100.000% | all constit. 100.000% | jets matched 47513/47513 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+widely varying R, any N 1..300     ev    256 | njet 100.000% | all constit. 100.000% | jets matched 9975/9975 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+N = 1..8                           ev    256 | njet 100.000% | all constit. 100.000% | jets matched 1104/1104 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+high multiplicity N=3000..5900     ev     64 | njet 100.000% | all constit. 100.000% | jets matched 8554/8554 bit-identical 100.0000% | max p rel err 0.0e+00 | history same 100.000% dij err 2.2e-16 | ev. with beam-step ties 0
+# fallback to CPU: 256 events; jets whose GPU momentum differs from host sum: 0

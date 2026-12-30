@@ -148,6 +148,27 @@ extern "C" __global__ void akt(const double4*__restrict__ in,const int*__restric
   // --- constituents and jets: pointer jumping on the merge tree (sP reused as parent)
   const int t=n+c.nm; for(int i=L_;i<t;i+=32)sP[i]=i; SYNC; for(int s=L_;s<c.nm;s+=32){ u32 h=c.hist[s]; sP[h&0xffff]=n+s; sP[h>>16]=n+s; } SYNC;
   for(;;){ bool ch=false; for(int i=L_;i<t;i+=32){ u32 p=sP[i],q=sP[p]; if(q!=p){sP[i]=q;ch=true;} } SYNC; if(!__any_sync(ALL,ch))break; }
-  int nj=0; { int base; for(int pass=0;pass<2;pass++){ nj=0; for(int i0=0;i0<t;i0+=32){ const int i=i0+L_; const bool root=i<t&&sP[i]==i; const u32 mk=__ballot_sync(ALL,root); if(pass&&root){ const int q=nj+__popc(mk&((1u<<L_)-1)); jets[base+q]=mom(c,i); c.born[i]=q; } nj+=__popc(mk); } if(!pass){ if(L_==0)base=atomicAdd(jetcount,nj); base=__shfl_sync(ALL,base,0); if(L_==0){head[4*ev]=nj;head[4*ev+1]=c.nm;head[4*ev+2]=base;head[4*ev+3]=STV;} } } }
-  __threadfence(); SYNC; for(int i=L_;i<n;i+=32) label[off[ev]+i]=c.born[sP[i]];
+  __shared__ ID root_label[WPB][2*NMAX];
+  // Each merge removes exactly one root. Reserve the output before scanning
+  // the roots, including beam jets already removed from the active rows.
+  const int nj=n-c.nm;
+  int base=0;
+  if(L_==0){
+    base=atomicAdd(jetcount,nj);
+    head[4*ev]=nj; head[4*ev+1]=c.nm; head[4*ev+2]=base; head[4*ev+3]=STV;
+  }
+  base=__shfl_sync(ALL,base,0);
+  int preceding=0;
+  for(int i0=0;i0<t;i0+=32){
+    const int i=i0+L_;
+    const bool root=i<t&&sP[i]==i;
+    const u32 mk=__ballot_sync(ALL,root);
+    if(root){
+      const int q=preceding+__popc(mk&((1u<<L_)-1));
+      jets[base+q]=mom(c,i);
+      root_label[WW][i]=q;
+    }
+    preceding+=__popc(mk);
+  }
+  SYNC; for(int i=L_;i<n;i+=32) label[off[ev]+i]=root_label[WW][sP[i]];
 }

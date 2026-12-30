@@ -178,24 +178,59 @@ extern "C" __global__ void akt(const double4*__restrict__ in,const int*__restric
     int e=r,ec=M0.cell; auto fits=[&](int row,int cell){ if(row>=c.ovf||cell==cl)return true; const int wo=cell>>8,o=cell&255; const float y=(float)qy*UY,lo=c.ymin+o*geo.wy; if(!((o==0||y>=lo-geo.sigy)&&(o==c.ny-1||y<=lo+geo.wy+geo.sigy)))return false; const u32 mid=(u32)((wo+0.5f)*geo.hu); return fabsf((float)(int)((u32)qf-mid)*UF)<=0.5f*geo.h+geo.sigf; };
     bool reb=false; if(!fits(e,ec)){ if(merge&&fits(x,MX.cell)){ e=x;ec=MX.cell; } else if(hh!=0x7fffffff){ e=hh;ec=cl; } else { st2++; e=c.ovf+c.novf++;ec=cl; reb=c.novf>=32; } }
     if(L_==0){ Row N; N.y=qy;N.f=qf;N.k=qk;N.l=nl; setrow(c,e,N); if(!merge&&e!=r)cM[r].id=DEAD; } SYNC;
-    // the (at most three) blocks that changed, reduced together
-    PH(5); { const int B[3]={r>>5,(merge?x:r)>>5,e>>5}; u32 lo[3],hi[3]; const u32 nid=w>=0?cM[w].id:DEAD;
+    // Only the parents can remove an existing minimum. If the new
+    // row is in another block it replaces an empty slot, so its key
+    // can be inserted directly into the two cached minima.
+    PH(5); {
+      const int parent=r>>5, partner=(merge?x:r)>>5, dest=e>>5;
+      const u32 nid=w>=0?cM[w].id:DEAD;
+      u32 a=ALL,b=ALL,d=ALL,f=ALL;
 #pragma unroll
-      for(int q=0;q<3;q++){ lo[q]=hi[q]=ALL;
+      for(int t=0;t<32;t+=WID){
+        u32 ka=cD[32*parent+t+L_], kb=cD[32*partner+t+L_];
+        b=min(b,max(a,ka)); a=min(a,ka);
+        f=min(f,max(d,kb)); d=min(d,kb);
+      }
+      if(L_==0){
+        stm(cM+e,qid,w>=0?w:DEAD,nid,ec);
+        if(w<0)cborn[qid]=c.nm;
+        if(dest!=parent&&dest!=partner){
+          const u32 k=(fb(qk*nl)&~31u)|(e&31);
+          bS[dest]=min(bS[dest],max(bD[dest],k));
+          bD[dest]=min(bD[dest],k);
+        }
+      }
 #pragma unroll
-        for(int t=0;t<32;t+=WID){ const u32 k=cD[32*B[q]+t+L_]; hi[q]=min(hi[q],max(lo[q],k)); lo[q]=min(lo[q],k); } }
-      if(L_==0){ stm(cM+e,qid,w>=0?w:DEAD,nid,ec); if(w<0)cborn[qid]=c.nm; }
-#pragma unroll
-      for(int o=GSH;o;o>>=1){
-#pragma unroll
-        for(int q=0;q<3;q++)red2(lo[q],hi[q],o); }
-      if(L_<3){ const int q=L_; bD[B[q]]=lo[q]; bS[B[q]]=hi[q]; } } SYNC;
+      for(int o=GSH;o;o>>=1){red2(a,b,o);red2(d,f,o);}
+      if(L_==0){bD[parent]=a; bS[parent]=b;}
+      if(L_==1&&parent!=partner){bD[partner]=d; bS[partner]=f;}
+    } SYNC;
     if(slow)c.alive=slowq(c,e,cl,merge);
     if(c.alive<rebuild_at||reb){ c=build(c,false); for(int k=0;k<c.nb;k++)blockmin(c,k); rebuild_at=c.alive>=96?c.alive/2:0; } PH(6); }
   // --- constituents and jets: pointer jumping on the merge tree
   const int t=n+c.nm; for(int i=L_;i<t;i+=WID)cpar[i]=i; SYNC; for(int s=L_;s<c.nm;s+=WID){ u32 h=c.hist[s]; cpar[h&0xffff]=n+s; cpar[h>>16]=n+s; } SYNC;
   for(;;){ bool ch=false; for(int i=L_;i<t;i+=WID){ u32 p=cpar[i],q=cpar[p]; if(q!=p){cpar[i]=q;ch=true;} } SYNC; if(!any_(ch))break; }
-  int nj=0; { int base; for(int pass=0;pass<2;pass++){ nj=0; for(int i0=0;i0<t;i0+=WID){ const int i=i0+L_; const bool root=i<t&&cpar[i]==i; const u32 mk=ballot_(root); if(pass&&root){ const int q=nj+__popc(mk&((1u<<L_)-1)); jets[base+q]=mom(c,i); cborn[i]=q; } nj+=__popc(mk); } if(!pass){ if(L_==0)base=atomicAdd(jetcount,nj); base=shl_(base,0); if(L_==0){head[4*ev]=nj;head[4*ev+1]=c.nm;head[4*ev+2]=base;head[4*ev+3]=min(st0,255)|(min(st1,255)<<8)|(min(st2,255)<<16);} } } }
+  // Each merge removes exactly one root. Reserve the output before scanning
+  // the roots, including beam jets already removed from the active rows.
+  const int nj=n-c.nm;
+  int base=0;
+  if(L_==0){
+    base=atomicAdd(jetcount,nj);
+    head[4*ev]=nj; head[4*ev+1]=c.nm; head[4*ev+2]=base; head[4*ev+3]=min(st0,255)|(min(st1,255)<<8)|(min(st2,255)<<16);
+  }
+  base=shl_(base,0);
+  int preceding=0;
+  for(int i0=0;i0<t;i0+=WID){
+    const int i=i0+L_;
+    const bool root=i<t&&cpar[i]==i;
+    const u32 mk=ballot_(root);
+    if(root){
+      const int q=preceding+__popc(mk&((1u<<L_)-1));
+      jets[base+q]=mom(c,i);
+      cborn[i]=q;
+    }
+    preceding+=__popc(mk);
+  }
   __threadfence(); SYNC; for(int i=L_;i<n;i+=WID) label[off[ev]+i]=cborn[cpar[i]]; PH(7);
 #ifdef PROF
   SYNC; if(L_==0)for(int i=0;i<8;i++)((int*)sc)[i]=pc[i]>>4;

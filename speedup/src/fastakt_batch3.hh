@@ -17,7 +17,7 @@ struct BStats{ long steps=0,queries=0,research=0,slowq=0,ann=0,exactmin=0,expire
 #define AI inline __attribute__((always_inline))
 constexpr float YMAX=20.f, AL=1+4*ETA+3.f*1024/8388608.f+8e-6f, AN=AL*(1+2*ETA), AD=1+4*ETA+3.f*16/8388608.f+8e-6f; constexpr int KM=1023,DM=15,MAXN=8000,OVB=2;   // OVB blocks of overflow rows
 struct Merge2{ int a,b; };
-struct Event{ int n=0,nmerge=0,njets=0; bool fallback=false; const double*in=nullptr; Buf<double> M; const double*mom(int id)const{ return at[id>=n]+4*size_t(id); }  const double*at[2]={nullptr,nullptr};   // in: the caller's momenta, M: those of the merged jets
+struct Event{ int n=0,nmerge=0,njets=0; bool fallback=false; const double*in=nullptr; Buf<double> M; const double*mom(int id)const{ return id<n ? in+4*size_t(id) : M.p+4*size_t(id-n); }   // in: the caller's momenta, M: those of the merged jets
    Buf<int> label,jet_id; Buf<Merge2> pair; };
 enum{ fY=0,fF=8,fK=16,fN=24,fD=32,fI=40,fJ=48,fC=56 };       // a block is 64 numbers; slot x=64*block+k, field f of it: B[x+f]
 static AI int slot(int r){ return (r>>3<<6)|(r&7); }
@@ -29,22 +29,25 @@ class Batch{ public:
 private:
   // An event with very many near-ties (e.g. collinear showers down to 1e-9) needs FP64 all the time. Exact work is counted,
   // and an event that has used more than its budget is handed to the single-event engine, which does not have this weakness.
-  struct Lane{ Event*e=nullptr; bool live=false,amb=false; int work=0; bool over()const{ return work>16+n; } int n,m,alive,rebuild_at,nid,ob,novf,nB,nL1,nL2,ns,nb,top; float tlo,thi,Tm,CC,ymin,ymax,bw,ty; unsigned secw,tf; double fsec; Buf<float> Bf,dlo,dhi,L1,L2; Buf<int> start,pos; float*B; int*Bi; int*st; };
+  struct Lane{ Event*e=nullptr; bool live=false,amb=false; int work=0; bool over()const{ return work>16+n; } void exhaust_budget(){ work=17+n; } int n,m,alive,rebuild_at,nid,ob,novf,nB,nL1,nL2,ns,nb,top; float tlo,thi,Tm,CC,ymin,ymax,bw,ty; unsigned secw,tf; double fsec; Buf<float> Bf,dlo,dhi,L1,L2; Buf<int> start,pos; float*B; int*Bi; int*st; };
   Lane L[8]; Buf<float> Yt,Kt,Nt,Dt; Buf<int> Ft,It,Jt,Ct,Cp;   // the temporaries of one sort, shared by all lanes
   double R_,R2; float R2u; int nextev,nev; const double*const*pp; const int*nn;
   alignas(32) float g_y0[8],g_ib[8],g_rp[8],g_cc[8]; alignas(32) float g_bw[8],g_ty[8]; alignas(32) int g_nb[8],g_ns[8],g_rf[8],g_sw[8],g_tf[8],g_lim[8];     // window parameters of the lanes
 
   bool start_lane(int l){ Lane&q=L[l]; for(;;){ if(nextev>=nev){ q.live=false; return false; } const int i=nextev++; Event&e=ev[i]; const int n=nn[i]; e.n=n;e.nmerge=e.njets=0;e.fallback=false;e.in=pp[i]; if(n<=0)continue; q.e=&e; if(n>MAXN||R2>1.7||!load(q,pp[i],n)){ redo_slow(e,pp[i]); continue; } build(l,true); if(q.over()){ redo_slow(e,pp[i]); continue; } q.live=true; select(q); if(q.live)return true; finish(e); } }
-  void redo_slow(Event&e,const double*p4){ FD(fallback++); slow.run(p4,e.n,R_); e.fallback=true; const int t=e.n+slow.nmerge; e.nmerge=slow.nmerge;e.njets=slow.njets; const size_t c=2*size_t(e.n)+8; e.in=p4;e.M.need(4*size_t(e.n)+32);e.at[0]=p4;e.at[1]=e.M.p-4*size_t(e.n);e.label.need(c);e.jet_id.need(e.n+8);e.pair.need(e.n+8); memcpy(e.M.p,slow.P.p+4*size_t(e.n),32*size_t(slow.nmerge));memcpy(e.label.p,slow.label.p,4*size_t(t));memcpy(e.jet_id.p,slow.jet_id.p,4*size_t(e.njets)); int k=0; for(int i=0;i<slow.nhist();i++) if(slow.hist[i].b>=0) e.pair[k++]={slow.hist[i].a,slow.hist[i].b}; }
+  void redo_slow(Event&e,const double*p4){ FD(fallback++); slow.run(p4,e.n,R_); e.fallback=true; const int t=e.n+slow.nmerge; e.nmerge=slow.nmerge;e.njets=slow.njets; const size_t c=2*size_t(e.n)+8; e.in=p4;e.M.need(4*size_t(e.n)+32);e.label.need(c);e.jet_id.need(e.n+8);e.pair.need(e.n+8); memcpy(e.M.p,slow.P.p+4*size_t(e.n),32*size_t(slow.nmerge));memcpy(e.label.p,slow.label.p,4*size_t(t));memcpy(e.jet_id.p,slow.jet_id.p,4*size_t(e.njets)); int k=0; for(int i=0;i<slow.nhist();i++) if(slow.hist[i].b>=0) e.pair[k++]={slow.hist[i].a,slow.hist[i].b}; }
 
-  bool load(Lane&q,const double*p4,int n){ Event&e=*q.e; const size_t c=2*size_t(n)+16,s=n+64; e.M.need(4*size_t(n)+32); e.at[0]=e.in;e.at[1]=e.M.p-4*size_t(n);e.label.need(c);e.jet_id.need(n+8);e.pair.need(n+8); q.n=q.nid=n; q.work=0; q.Bf.need(8*size_t(n)+64*(OVB+4)); q.B=q.Bf;q.Bi=(int*)q.B; for(auto*b:{&Yt,&Kt,&Nt,&Dt,&q.dlo,&q.dhi})b->need(s); for(auto*b:{&Ft,&It,&Jt,&Ct,&Cp})b->need(s); q.pos.need(c); q.L1.need(s/16+24);q.L2.need(s/128+24);
+  bool load(Lane&q,const double*p4,int n){ Event&e=*q.e; const size_t c=2*size_t(n)+16,s=n+64; e.M.need(4*size_t(n)+32); e.label.need(c);e.jet_id.need(n+8);e.pair.need(n+8); q.n=q.nid=n; q.work=0; q.Bf.need(8*size_t(n)+64*(OVB+4)); q.B=q.Bf;q.Bi=(int*)q.B; for(auto*b:{&Yt,&Kt,&Nt,&Dt,&q.dlo,&q.dhi})b->need(s); for(auto*b:{&Ft,&It,&Jt,&Ct,&Cp})b->need(s); q.pos.need(c); q.L1.need(s/16+24);q.L2.need(s/128+24);
     __m256 lo=c8(INFF),hi=c8(-INFF); __m256 ok=_mm256_castsi256_ps(_mm256_set1_epi32(-1)); __m128 v[8]; __m256i id=_mm256_setr_epi32(0,1,2,3,4,5,6,7); for(int i=0;i<n;i+=8){ if(i+8<=n) for(int j=0;j<8;j++) v[j]=faktc::lc(_mm256_loadu_pd(p4+4*(i+j))); else for(int j=0;j<8;j++)v[j]=faktc::lc(_mm256_loadu_pd(p4+4*std::min(i+j,n-1)));
       __m256 y,k; __m256i f; faktc::kin8(v,y,f,k); _mm256_store_ps(Yt+i,y);_mm256_store_ps(Kt+i,k);_mm256_store_si256((__m256i*)(Ft+i),f);_mm256_store_si256((__m256i*)(It+i),id); id=_mm256_add_epi32(id,_mm256_set1_epi32(8)); lo=_mm256_min_ps(y,lo);hi=_mm256_max_ps(y,hi);
       ok=_mm256_and_ps(ok,_mm256_and_ps(_mm256_and_ps(_mm256_cmp_ps(k,c8(1e-14f),_CMP_GT_OQ),_mm256_cmp_ps(k,c8(1e14f),_CMP_LT_OQ)),_mm256_cmp_ps(_mm256_andnot_ps(c8(-0.f),y),c8(float(YMAX*S)),_CMP_LT_OQ))); }
     if(_mm256_movemask_ps(ok)!=255)return false; alignas(32) float a[8],b[8]; _mm256_store_ps(a,lo);_mm256_store_ps(b,hi); q.ymin=*std::min_element(a,a+8);q.ymax=std::max(*std::max_element(b,b+8),q.ymin+float(1e-3*S)); const double ym=std::max(std::fabs(q.ymin),std::fabs(q.ymax))/S,er=1e-6+1.6e-7*ym; q.CC=float(er*er*(1/double(ETA)+2)*S2); q.m=n;q.Tm=0; return true; }
 
   // ---- rows: sort the q.m temporaries (Yt..) into sectors and rapidity bins ------------------------
-  void geometry(int l,int m){ Lane&q=L[l]; const double ext=(q.ymax-q.ymin)/S,t=0.07*R_,Rp=R_*(1+1e-5)+t+1e-6; const double mu=m*(2*Rp+0.2*R_)/std::max(ext,2*Rp+0.2*R_)/8; const int nm=std::min(12,int(kTwoPi/(2*Rp+1e-6))); int ns=1; double best=1e9; for(int s=1;s<=nm;s++){ const double w=kTwoPi/s,v=s==1?mu+1:(1+2*Rp/w)*(mu/s+2.2); if(v<best*0.97){best=v;ns=s;} } if(nm<2)ns=1;
+  // Cover the kinematic error (up to 4.2e-6 at |y|=20) and
+  // endpoint rounding, including for radii much smaller than 0.4.
+  double initial_radius() const { return R_*(1+1e-5)+8e-6; }
+  void geometry(int l,int m){ Lane&q=L[l]; const double ext=(q.ymax-q.ymin)/S,t=0.07*R_,Rp=initial_radius()+t; const double mu=m*(2*Rp+0.2*R_)/std::max(ext,2*Rp+0.2*R_)/8; const int nm=std::min(12,int(kTwoPi/(2*Rp+1e-6))); int ns=1; double best=1e9; for(int s=1;s<=nm;s++){ const double w=kTwoPi/s,v=s==1?mu+1:(1+2*Rp/w)*(mu/s+2.2); if(v<best*0.97){best=v;ns=s;} } if(nm<2)ns=1;
     int nb=int(ext/(0.22*R_))+1; const int lim=std::max(8,2*m/ns); if(nb>lim)nb=lim; const double bw=ext/nb*(1+1e-6); q.ns=ns;q.nb=nb;q.bw=float(bw*S);q.ty=float(t*S);q.fsec=4294967296.0/ns;q.secw=ns==1?0u:unsigned(q.fsec);q.tf=unsigned(t*S); q.start.need(ns*nb+2); q.st=q.start; g_y0[l]=q.ymin;g_ib[l]=float(1/(bw*S));g_rp[l]=float(Rp*S);g_cc[l]=q.CC;g_nb[l]=nb;g_ns[l]=ns;g_rf[l]=ns==1?0:int(unsigned(Rp*S)); g_bw[l]=q.bw;g_ty[l]=q.ty;g_sw[l]=int(q.secw);g_tf[l]=int(q.tf);g_lim[l]=ns==1?-1:int(q.secw+2*q.tf); }
   static AI __m256i mulhi(__m256i a,__m256i b){ const __m256i e=_mm256_srli_epi64(_mm256_mul_epu32(a,b),32),o=_mm256_mul_epu32(_mm256_srli_epi64(a,32),_mm256_srli_epi64(b,32)); return _mm256_blend_epi32(e,o,0xAA); }
   static AI __m256i binof(__m256 y,__m256 y0,__m256 ib,__m256i nb){ const __m256i b=_mm256_cvttps_epi32(_mm256_mul_ps(_mm256_sub_ps(y,y0),ib)); return _mm256_max_epi32(_mm256_setzero_si256(),_mm256_min_epi32(b,_mm256_sub_epi32(nb,_mm256_set1_epi32(1)))); }
@@ -54,12 +57,15 @@ private:
     q.ob=(m+15)/16*2;q.novf=0;q.alive=m;q.nB=q.ob+OVB;q.nL1=q.nB/2;q.nL2=(q.nL1+7)/8; float*B=q.B; int*Bi=q.Bi; for(int r=m&~7;r<8*q.nB;r+=8)blankblock(q,r>>3); int*pos=q.pos; const float*Yt=this->Yt,*Kt=this->Kt; const int*Ft=this->Ft,*It=this->It;
     if(first) for(int i=0;i<m;i++){ const int x=slot(s[ct[i]]++),id=It[i]; B[x+fY]=Yt[i];Bi[x+fF]=Ft[i];B[x+fK]=Kt[i];Bi[x+fI]=id;Bi[x+fC]=Ct2[i];pos[id]=x; }
     else for(int i=0;i<m;i++){ const int r=s[ct[i]]++,x=slot(r),id=It[i]; B[x+fY]=Yt[i];Bi[x+fF]=Ft[i];B[x+fK]=Kt[i];Bi[x+fI]=id;Bi[x+fC]=Ct2[i];pos[id]=x; B[x+fN]=Nt[i];B[x+fD]=dkey(Dt[i],x);Bi[x+fJ]=Jt[i]; }
-    memmove(s+1,s,4*size_t(nc)); s[0]=0; if(first)bounds(l); minall(q); q.rebuild_at=m>=48?int(m*0.5):0; }
+    memmove(s+1,s,4*size_t(nc)); s[0]=0; if(first){ bounds(l); if(q.over())return; } minall(q); q.rebuild_at=m>=48?int(m*0.5):0; }
   void blankblock(Lane&q,int b){ float*p=q.B+64*b; const __m256 z=_mm256_setzero_ps(); _mm256_store_ps(p+fY,z);_mm256_store_ps(p+fF,z);_mm256_store_ps(p+fK,z);_mm256_store_ps(p+fN,c8(-1));_mm256_store_ps(p+fD,c8(INFF));const __m256 no=_mm256_castsi256_ps(_mm256_set1_epi32(-1));_mm256_store_ps(p+fI,no);_mm256_store_ps(p+fJ,no);_mm256_store_ps(p+fC,no); }
   static AI float dkey(float d,int x){ if(!(d<INFF))return INFF; int b; memcpy(&b,&d,4); b=(b&~DM)|((x>>3)&8)|(x&7); memcpy(&d,&b,4); return d; }
   __attribute__((noinline)) void rebuild(int l){ FD(rebuild++); Lane&q=L[l]; int k=0; for(int b=0;b<q.nB;b++){ const float*p=q.B+64*b; const int*pi=q.Bi+64*b; int mk=_mm256_movemask_ps(_mm256_cmp_ps(_mm256_load_ps(p+fK),_mm256_setzero_ps(),_CMP_GT_OQ)); while(mk){ const int j=__builtin_ctz(mk); mk&=mk-1; Yt[k]=p[j+fY];Ft[k]=pi[j+fF];Kt[k]=p[j+fK];Nt[k]=p[j+fN];Dt[k]=p[j+fD];It[k]=pi[j+fI];Jt[k]=pi[j+fJ];k++; } } q.m=k; build(l,false); }
 
   // ---- one search: smallest and second smallest key (distance^2, offset in the low 10 bits) per vector lane
+  // The low ten bits identify the row in the combined search runs. A
+  // highly concentrated event can overflow them even though n <= MAXN.
+  static AI bool too_wide(int blocks){ return __builtin_expect(blocks>(KM+1)/8,0); }
   struct Scan{ __m256 best,sec,up; __m256i ri; };
   static AI void vec(Scan&s,const float*p,__m256 y,__m256i f,__m256 kn,__m256 rof,bool ann,__m256 ex){ const __m256 dy=_mm256_sub_ps(_mm256_load_ps(p+fY),y),df=_mm256_cvtepi32_ps(_mm256_sub_epi32(_mm256_load_si256((const __m256i*)(p+fF)),f)); const __m256 d=_mm256_fmadd_ps(df,df,_mm256_mul_ps(dy,dy)); __m256 hard=_mm256_cmp_ps(_mm256_load_ps(p+fK),kn,_CMP_LT_OQ);
     if(ann)s.up=_mm256_or_ps(s.up,_mm256_and_ps(hard,_mm256_cmp_ps(d,_mm256_load_ps(p+fN),_CMP_LT_OQ))); else hard=_mm256_or_ps(hard,ex); const __m256 e=_mm256_or_ps(_mm256_andnot_ps(rof,_mm256_or_ps(d,hard)),_mm256_castsi256_ps(s.ri)); s.ri=_mm256_add_epi32(s.ri,_mm256_set1_epi32(8)); s.sec=_mm256_min_ps(_mm256_max_ps(s.best,e),s.sec); s.best=_mm256_min_ps(e,s.best); }
@@ -73,17 +79,48 @@ private:
     for(int i=0;i<2;i++){ __m256 x=_mm256_shuffle_ps(b[i],b[i+2],0x44),u=_mm256_shuffle_ps(s[i],s[i+2],0x44); two(x,u,_mm256_shuffle_ps(b[i],b[i+2],0xEE),_mm256_shuffle_ps(s[i],s[i+2],0xEE)); b[i]=x;s[i]=u; }
     B_=_mm256_shuffle_ps(b[0],b[1],0x88);S_=_mm256_shuffle_ps(s[0],s[1],0x88); two(B_,S_,_mm256_shuffle_ps(b[0],b[1],0xDD),_mm256_shuffle_ps(s[0],s[1],0xDD)); B_=_mm256_permutevar8x32_ps(B_,_mm256_setr_epi32(0,2,1,3,4,6,5,7));S_=_mm256_permutevar8x32_ps(S_,_mm256_setr_epi32(0,2,1,3,4,6,5,7)); }   // results come out as 0 2 1 3 | 4 6 5 7
 
-  // all particles of an event: nearest not-harder neighbour. 8 consecutive rows share the rapidity window
-  void bounds(int l){ Lane&q=L[l]; const float cc3=3*q.CC,rp=g_rp[l]; const __m256i ro=_mm256_set1_epi32(KM); const __m256 rof=_mm256_castsi256_ps(ro),none=_mm256_or_ps(_mm256_andnot_ps(rof,c8(R2u*(1+4*ETA)+2*q.CC)),rof),ones=_mm256_castsi256_ps(_mm256_set1_epi32(-1)); const __m256i i07=_mm256_setr_epi32(0,1,2,3,4,5,6,7); const int nb=q.nb; const __m256i vrf=_mm256_set1_epi32(g_rf[l]),vns=_mm256_set1_epi32(q.ns); const float*B=q.B; int*Bi=q.Bi; todo.clear();
-    for(int b=0;8*b<q.m;b++){ float*p=q.B+64*b; const int cnt=std::min(8,q.m-8*b); __m256 bv[8],sv[8]; int rb0[8],rn0[8],rb1[8]; int c0=Bi[64*b+fC],c1=Bi[64*b+cnt-1+fC]; const int s0=c0>>16,s1=c1>>16; const bool one=s0==s1; float yl=0,yh=0; if(one){ yl=yh=p[fY]; for(int i=1;i<cnt;i++){yl=std::min(yl,p[i+fY]);yh=std::max(yh,p[i+fY]);} }
-      alignas(32) int os[8]; { const __m256i f=_mm256_load_si256((__m256i*)(p+fF)),sc=_mm256_srai_epi32(_mm256_load_si256((__m256i*)(p+fC)),16),a=mulhi(_mm256_sub_epi32(f,vrf),vns),z=mulhi(_mm256_add_epi32(f,vrf),vns); _mm256_store_si256((__m256i*)os,_mm256_blendv_epi8(a,_mm256_or_si256(z,_mm256_cmpeq_epi32(z,sc)),_mm256_cmpeq_epi32(a,sc))); }
-      for(int i=0;i<8;i++){ if(i>=cnt){ bv[i]=sv[i]=none; rb0[i]=rn0[i]=rb1[i]=0; continue; } const float yy=p[i+fY]; const int ff=Bi[64*b+i+fF]; const int sec=one?s0:Bi[64*b+i+fC]>>16; int w0,w1; { const float a=((one?yl:yy)-rp-q.ymin)*g_ib[l],z=((one?yh:yy)+rp-q.ymin)*g_ib[l]; w0=a>0?std::min(int(a),nb-1):0; w1=std::min(int(z),nb-1); }
-        const __m256 y=c8(yy),kn=c8(p[i+fK]*(1-EPSK)); const __m256i f=_mm256_set1_epi32(ff); Scan s; s.best=s.sec=none;s.up=_mm256_setzero_ps();s.ri=i07; const int a0=q.st[sec*nb+w0]>>3,a1=(q.st[sec*nb+w1+1]+7)>>3; for(int t=a0;t<b;t++)vec(s,B+64*t,y,f,kn,rof,false,_mm256_setzero_ps()); vec(s,p,y,f,kn,rof,false,_mm256_castsi256_ps(_mm256_cmpeq_epi32(i07,_mm256_set1_epi32(i)))); for(int t=b+1;t<a1;t++)vec(s,B+64*t,y,f,kn,rof,false,_mm256_setzero_ps());
-        rb0[i]=a0;rn0[i]=a1-a0;rb1[i]=0; FD(ivec+=a1-a0); { const int o=os[i]; if(o>=0){ int d0=q.st[o*nb+w0]>>3,d1=(q.st[o*nb+w1+1]+7)>>3; clip(a0,a1,d0,d1); rb1[i]=d0; FD(ivec+=d1-d0); for(int t=d0;t<d1;t++)vec(s,B+64*t,y,f,kn,rof,false,_mm256_setzero_ps()); } }
+  // all particles of an event: nearest not-harder neighbour. prepare 8 search windows at once
+  void bounds(int l){ Lane&q=L[l]; const float cc3=3*q.CC,rp=float(initial_radius()*S); const __m256i ro=_mm256_set1_epi32(KM); const __m256 rof=_mm256_castsi256_ps(ro),none=_mm256_or_ps(_mm256_andnot_ps(rof,c8(R2u*(1+4*ETA)+2*q.CC)),rof); const __m256i i07=_mm256_setr_epi32(0,1,2,3,4,5,6,7); const int nb=q.nb; const __m256i vrf=_mm256_set1_epi32(q.ns==1?0:int(rp)),vns=_mm256_set1_epi32(q.ns); const float*B=q.B; int*Bi=q.Bi; todo.clear();
+    for(int b=0;8*b<q.m;b++){ float*p=q.B+64*b; const int cnt=std::min(8,q.m-8*b); __m256 bv[8],sv[8]; int rb0[8],rn0[8],rb1[8];
+      // Compute each particle's own search window. There is no drift before
+      // the first merge, so the initial search does not need the slot slack.
+      const __m256 yy=_mm256_load_ps(p+fY),y0=c8(q.ymin),ib=c8(g_ib[l]);
+      const __m256i ff=_mm256_load_si256((__m256i*)(p+fF)),nbs=_mm256_set1_epi32(nb);
+      const __m256i sc=_mm256_srai_epi32(_mm256_load_si256((__m256i*)(p+fC)),16);
+      const __m256i left=mulhi(_mm256_sub_epi32(ff,vrf),vns),z=mulhi(_mm256_add_epi32(ff,vrf),vns);
+      // Sectors are wider than the window diameter. One endpoint
+      // therefore lies in sc, and the other can also lie in sc.
+      const __m256i other=_mm256_sub_epi32(_mm256_add_epi32(left,z),sc);
+      const __m256i base0=_mm256_mullo_epi32(sc,nbs),base1=_mm256_mullo_epi32(other,nbs);
+      const __m256i lo=binof(_mm256_sub_ps(yy,c8(rp)),y0,ib,nbs);
+      const __m256i hi=_mm256_add_epi32(binof(_mm256_add_ps(yy,c8(rp)),y0,ib,nbs),_mm256_set1_epi32(1));
+      alignas(32) int w0[8],w1[8],w2[8],w3[8];
+      _mm256_store_si256((__m256i*)w0,_mm256_add_epi32(base0,lo));
+      _mm256_store_si256((__m256i*)w1,_mm256_add_epi32(base0,hi));
+      _mm256_store_si256((__m256i*)w2,_mm256_add_epi32(base1,lo));
+      _mm256_store_si256((__m256i*)w3,_mm256_add_epi32(base1,hi));
+      for(int i=0;i<8;i++){
+        if(i>=cnt){ bv[i]=sv[i]=none; rb0[i]=rn0[i]=rb1[i]=0; continue; }
+        const __m256 y=c8(p[i+fY]),kn=c8(p[i+fK]*(1-EPSK));
+        const __m256i f=_mm256_set1_epi32(Bi[64*b+i+fF]);
+        Scan s; s.best=s.sec=none;s.up=_mm256_setzero_ps();s.ri=i07;
+        const int a0=q.st[w0[i]]>>3,a1=(q.st[w1[i]]+7)>>3;
+        int d0=q.st[w2[i]]>>3,d1=(q.st[w3[i]]+7)>>3;
+        clip(a0,a1,d0,d1);
+        rb0[i]=a0;rn0[i]=a1-a0;rb1[i]=d0;
+        FD(ivec+=a1-a0+d1-d0);
+        if(too_wide(a1-a0+d1-d0)){ q.exhaust_budget(); return; }
+        const __m256i self=_mm256_set1_epi32(8*(b-a0)+i);
+        const float*const ea=B+64*a1,*const pb=B+64*d0,*row=B+64*a0;
+        for(int t=a1-a0+d1-d0;t>0;t--){
+          vec(s,row,y,f,kn,rof,false,_mm256_castsi256_ps(_mm256_cmpeq_epi32(s.ri,self)));
+          row+=64;
+          if(row==ea)row=pb;
+        }
         bv[i]=s.best;sv[i]=s.sec; }
       __m256 be,se; reduce(bv,sv,be,se); const __m256 no=_mm256_cmp_ps(be,none,_CMP_GE_OQ),g=_mm256_andnot_ps(rof,be),T=_mm256_fmadd_ps(g,c8(AL),c8(cc3)),am=_mm256_andnot_ps(no,_mm256_or_ps(_mm256_cmp_ps(se,T,_CMP_LE_OQ),_mm256_cmp_ps(T,c8(R2u),_CMP_GE_OQ))); const __m256 k=_mm256_load_ps(p+fK),Lo=_mm256_max_ps(_mm256_fmsub_ps(g,c8(1-ETA),c8(q.CC)),_mm256_setzero_ps());
       _mm256_store_ps(p+fN,_mm256_blendv_ps(_mm256_fmadd_ps(g,c8(AN),c8(5*q.CC)),c8(R2u*AN+5*q.CC),no)); const __m256 rn=_mm256_castsi256_ps(_mm256_or_si256(i07,_mm256_set1_epi32((b&1)<<3))); _mm256_store_ps(p+fD,_mm256_blendv_ps(_mm256_or_ps(_mm256_andnot_ps(_mm256_castsi256_ps(_mm256_set1_epi32(DM)),_mm256_mul_ps(k,Lo)),rn),c8(INFF),no));
-      alignas(32) int off[8]; _mm256_store_si256((__m256i*)off,_mm256_and_si256(_mm256_castps_si256(be),ro)); const int nm=_mm256_movemask_ps(no),a=_mm256_movemask_ps(am); for(int i=0;i<cnt;i++){ int J=-1; if(!(nm>>i&1)){ const int v=off[i]>>3,t=v<rn0[i]?rb0[i]+v:rb1[i]+v-rn0[i]; J=Bi[64*t+(off[i]&7)+fI]; } Bi[64*b+i+fJ]=J; if(a>>i&1)todo.push_back(64*b+i); } (void)ones;
+      alignas(32) int off[8]; _mm256_store_si256((__m256i*)off,_mm256_and_si256(_mm256_castps_si256(be),ro)); const int nm=_mm256_movemask_ps(no),a=_mm256_movemask_ps(am); for(int i=0;i<cnt;i++){ int J=-1; if(!(nm>>i&1)){ const int v=off[i]>>3,t=v<rn0[i]?rb0[i]+v:rb1[i]+v-rn0[i]; J=Bi[64*t+(off[i]&7)+fI]; } Bi[64*b+i+fJ]=J; if(a>>i&1)todo.push_back(64*b+i); }
       for(int i=cnt;i<8;i++){ p[i+fN]=-1;p[i+fD]=INFF; } }
     for(int x:todo) if(q.B[x+fK]>0&&!q.over()){ FD(initslow++); setnone(q,x); slowq(l,x,false); } }
   std::vector<int> todo;
@@ -109,11 +146,69 @@ private:
   int runs(int l,float y,int f,int*a,int*z)const{ const Lane&q=L[l]; const int nb=q.nb; const float u=(y-g_rp[l]-q.ymin)*g_ib[l],v=(y+g_rp[l]-q.ymin)*g_ib[l]; const int w0=u>0?std::min(int(u),nb-1):0,w1=v>0?std::min(int(v),nb-1):0; const unsigned rf=g_rf[l]; const int s0=int((uint64_t(unsigned(f)-rf)*q.ns)>>32),s1=int((uint64_t(unsigned(f)+rf)*q.ns)>>32); int k=0; a[k]=q.st[s0*nb+w0]>>3;z[k++]=(q.st[s0*nb+w1+1]+7)>>3; if(s1!=s0){ a[k]=q.st[s1*nb+w0]>>3;z[k++]=(q.st[s1*nb+w1+1]+7)>>3; } if(q.novf){ a[k]=q.ob;z[k++]=q.ob+OVB; } return k; }
   // FP64 neighbour search for the jet in slot qx, which has no neighbour yet; also announcements and overtaken beam steps
   __attribute__((noinline)) void slowq(int l,int qx,bool announce){ FD(slowq++); Lane&q=L[l]; const Event&e=*q.e; float*B=q.B; int*Bi=q.Bi; const int qid=Bi[qx+fI]; const Kin Q=kin(e,qid); const float qy=B[qx+fY],kn=B[qx+fK]*(1-EPSK); const int qf=Bi[qx+fF]; int a[3],z[3]; const int nr=runs(l,qy,qf,a,z);
-    auto d32=[&](int x){ const float dy=B[x+fY]-qy,df=float(int(unsigned(Bi[x+fF])-unsigned(qf))); return std::fma(df,df,dy*dy); }; for(;;){ q.work++; float b=INFF; for(int k=0;k<nr;k++)for(int t=a[k];t<z[k];t++)for(int x=64*t;x<64*t+8;x++) if(x!=qx&&B[x+fK]>=kn)b=std::min(b,d32(x)); const float T=std::min(b*AL+3*q.CC,R2u*AL+3*q.CC); double best=INF; int bid=-1; bool again=false;
-      for(int k=0;k<nr&&!again;k++)for(int t=a[k];t<z[k]&&!again;t++)for(int x=64*t;x<64*t+8;x++){ if(x==qx||!(B[x+fK]>0))continue; const float d3=d32(x); bool nn=B[x+fK]>=kn&&d3<=T,an=announce&&B[x+fK]<kn&&d3<B[x+fN]; if(!nn&&!an)continue; q.work++; const int i=Bi[x+fI]; const Kin o=kin(e,i); const double d=dist(o,Q); nn=nn&&d<R2; if(an){ const int j=Bi[x+fJ]; an=d<(j<0?R2:dist(o,kin(e,j))); } if(!nn&&!an)continue;
-        if(expired(q,x)){ FD(expired++); q.pos[i]=-1; B[x+fK]=0;B[x+fN]=-1;B[x+fD]=INFF; q.alive--; again=true; break; }
-        if(an){ FD(ann++); setnn(q,x,d,qid); upd(q,x); } if(nn){ const double v=std::min(o.k,Q.k)*d; if(v<best||(v==best&&i<bid)){best=v;bid=i;} } }
-      if(again)continue; if(bid>=0)setnn(q,qx,dist(kin(e,bid),Q),bid); return; } }
+
+    // The double-precision tie break is sparse. Filter eight rows at a time
+    // with the same single-precision expression used by the main search.
+    const __m256 y=c8(qy),kmin=c8(kn);
+    const __m256i f=_mm256_set1_epi32(qf);
+    auto dist8=[&](const float *p){
+      const __m256 dy=_mm256_sub_ps(_mm256_load_ps(p+fY),y);
+      const __m256 df=_mm256_cvtepi32_ps(_mm256_sub_epi32(_mm256_load_si256((const __m256i*)(p+fF)),f));
+      return _mm256_fmadd_ps(df,df,_mm256_mul_ps(dy,dy));
+    };
+    for(;;){
+      q.work++;
+      __m256 mins=c8(INFF);
+      for(int k=0;k<nr;k++)for(int t=a[k];t<z[k];t++){
+        const float*p=B+64*t;
+        __m256 skip=_mm256_cmp_ps(_mm256_load_ps(p+fK),kmin,_CMP_LT_OQ);
+        if(t==(qx>>6))skip=_mm256_or_ps(skip,one(qx&7));
+        mins=_mm256_min_ps(_mm256_or_ps(dist8(p),skip),mins);
+      }
+      const __m256 T=c8(std::min(hmin(mins)*AL+3*q.CC,R2u*AL+3*q.CC));
+      double best=INF; int bid=-1; bool again=false;
+      for(int k=0;k<nr&&!again;k++)for(int t=a[k];t<z[k]&&!again;t++){
+        const float*p=B+64*t;
+        const __m256 d3=dist8(p),kt=_mm256_load_ps(p+fK);
+        const __m256 hard=_mm256_cmp_ps(kt,kmin,_CMP_LT_OQ);
+        const int candidates=_mm256_movemask_ps(_mm256_andnot_ps(hard,_mm256_cmp_ps(d3,T,_CMP_LE_OQ)));
+        const int announce_mask=announce?_mm256_movemask_ps(_mm256_and_ps(hard,_mm256_cmp_ps(d3,_mm256_load_ps(p+fN),_CMP_LT_OQ))):0;
+        int mask=candidates|announce_mask;
+        while(mask){
+          const int r=__builtin_ctz(mask),x=64*t+r;
+          mask&=mask-1;
+          if(x==qx||!(B[x+fK]>0))continue;
+          bool nn=(candidates>>r)&1,an=(announce_mask>>r)&1;
+          q.work++;
+          const int i=Bi[x+fI];
+          const Kin o=kin(e,i);
+          const double d=dist(o,Q);
+          nn=nn&&d<R2;
+          if(an){
+            const int j=Bi[x+fJ];
+            an=d<(j<0?R2:dist(o,kin(e,j)));
+          }
+          if(!nn&&!an)continue;
+          // Update changed leaves here. The caller handles qx and the
+          // removed partner, so no full minimum-tree rebuild is necessary.
+          if(expired(q,x)){
+            FD(expired++);
+            q.pos[i]=-1; B[x+fK]=0; B[x+fN]=-1; B[x+fD]=INFF;
+            upd(q,x);
+            q.alive--; again=true; break;
+          }
+          if(an){ FD(ann++); setnn(q,x,d,qid); upd(q,x); }
+          if(nn){
+            const double v=std::min(o.k,Q.k)*d;
+            if(v<best||(v==best&&i<bid)){best=v;bid=i;}
+          }
+        }
+      }
+      if(again)continue;
+      if(bid>=0)setnn(q,qx,dist(kin(e,bid),Q),bid);
+      return;
+    }
+  }
 
   // ---- one event alone: the same rows and decisions, arranged for latency ---------------------------
   // The minimum of all OTHER keys is found while the kinematics and the search of the new jet run; the new key then only
@@ -126,15 +221,44 @@ private:
     while(q.live){ if(__builtin_expect(q.over(),0)){ redo_slow(e,e.in); q.live=false; return; } FD(steps++);FD(queries++); const int x0=__builtin_expect(q.amb,0)?exactmin(q):q.top; const int i=Bi[x0+fI],j=Bi[x0+fJ],xj=q.pos[j]; int x1=x0,id=i; __m256d p=_mm256_loadu_pd(e.mom(i)); bool mg=false;
       if(__builtin_expect(xj>=0,1)){ const int s=e.nmerge++; id=q.nid++; p=_mm256_add_pd(p,_mm256_loadu_pd(e.mom(j))); _mm256_store_pd(e.M+4*size_t(s),p); e.pair[s]={i,j}; q.dlo[s]=q.tlo;q.dhi[s]=q.thi;q.Tm=std::max(q.Tm,q.thi); q.pos[i]=q.pos[j]=-1; mg=true; q.alive--; x1=xj; B[xj+fK]=0;B[xj+fN]=-1; drop(q,xj); } else FD(research++);
       B[x0+fK]=0;B[x0+fN]=-1; drop(q,x0); const int co=Bi[x0+fC];
+      bool reselect=true;
+      next_seed:
       const __m128 v=faktc::lc(p); __m256 vy,vk; __m256i vf; { const __m256 V=_mm256_broadcast_ps(&v),u=_mm256_permute_ps(V,0xAA),w=_mm256_permute_ps(V,0xFF); faktc::kin32(_mm256_permute_ps(V,0x00),_mm256_permute_ps(V,0x55),_mm256_max_ps(u,w),_mm256_min_ps(u,w),_mm256_cmp_ps(u,w,_CMP_GT_OQ),vy,vf,vk); }
-      select(q); const bool rest=q.live,ramb=q.amb; const float rm=rest?q.tlo:INFF,rthi=q.thi; const int rtop=q.top; q.live=true;
+      if(reselect)select(q); const bool rest=q.live,ramb=q.amb; const float rm=rest?q.tlo:INFF,rthi=q.thi; const int rtop=q.top; q.live=true;
       const float y=_mm256_cvtss_f32(vy),k=_mm256_cvtss_f32(vk); const unsigned f=_mm_cvtsi128_si32(_mm256_castsi256_si128(vf)); const auto bin=[&](float a)__attribute__((always_inline)){ return std::max(0,std::min(int(a),nb-1)); }; const int w0=bin((y-rp-y0)*ib),w1=bin((y+rp-y0)*ib); const int s0=int((uint64_t(f-rf)*ns)>>32),s1=int((uint64_t(f+rf)*ns)>>32),cn=int((uint64_t(f)*ns)>>32)<<16|bin((y-y0)*ib);
-      const __m256 kn=_mm256_mul_ps(vk,c8(1-EPSK)); Scan s; s.best=s.sec=none;s.up=_mm256_setzero_ps();s.ri=i07; const int a0=st[s0*nb+w0]>>3,a1=(st[s0*nb+w1+1]+7)>>3; int b0=st[s1*nb+w0]>>3,b1=(st[s1*nb+w1+1]+7)>>3; clip(a0,a1,b0,b1); runs2(s,B,a0,a1,b0,b1,vy,vf,kn,rof); if(q.novf)for(int t=q.ob;t<q.ob+OVB;t++)vec(s,B+64*size_t(t),vy,vf,kn,rof,true,inf); FD(vec+=a1-a0+b1-b0+(q.novf?OVB:0));
+      const __m256 kn=_mm256_mul_ps(vk,c8(1-EPSK)); Scan s; s.best=s.sec=none;s.up=_mm256_setzero_ps();s.ri=i07; const int a0=st[s0*nb+w0]>>3,a1=(st[s0*nb+w1+1]+7)>>3; int b0=st[s1*nb+w0]>>3,b1=(st[s1*nb+w1+1]+7)>>3; clip(a0,a1,b0,b1);
+      if(too_wide(a1-a0+b1-b0+(q.novf?OVB:0))){ redo_slow(e,e.in); q.live=false; return; }
+      runs2(s,B,a0,a1,b0,b1,vy,vf,kn,rof); if(q.novf)for(int t=q.ob;t<q.ob+OVB;t++)vec(s,B+64*size_t(t),vy,vf,kn,rof,true,inf); FD(vec+=a1-a0+b1-b0+(q.novf?OVB:0));
       const __m256 bb=bmin(s.best); const float be=_mm256_cvtss_f32(bb),se=_mm256_cvtss_f32(bmin(_mm256_blendv_ps(s.best,s.sec,_mm256_cmp_ps(s.best,bb,_CMP_EQ_OQ)))); bool sl=mg&&_mm256_movemask_ps(s.up); int J=-1-e.nmerge; float N=R2u*AN+5*cc,D=INFF; int bits; memcpy(&bits,&be,4);
       if(be<nonef){ const int t=(bits&KM)>>3; bits&=~KM; float g; memcpy(&g,&bits,4); const float T=g*AL+3*cc; sl|=se<=T||T>=R2u; const int na=a1-a0,nbk=b1-b0; const int w=64*(t<na?a0+t:t<na+nbk?b0+t-na:q.ob+t-na-nbk)+(_mm_cvtsi128_si32(_mm_castps_si128(_mm256_castps256_ps128(bb)))&7); J=Bi[w+fI]; sl|=q.Tm>=B[w+fK]*(R2u*(1-2*EPSK))&&Bi[w+fJ]<0; N=g*AN+5*cc; D=k*std::max(g*(1-ETA)-cc,0.f); }
+      // If the seed's upper bound beats every other lower bound, the
+      // next merge is known. Keep its four-vector in registers until a
+      // different winner, an ambiguity, or a tile rebuild ends the chain.
+      if(!sl && J>=0 && q.alive>=q.rebuild_at){
+        const float lo=dkey(D,x0),hi=lo*AD+k*(3*cc);
+        if(hi<rm){
+          FD(steps++); FD(queries++);
+          const int partner=q.pos[J],step=e.nmerge++;
+          e.pair[step]={id,J}; q.dlo[step]=lo; q.dhi[step]=hi;
+          q.Tm=std::max(q.Tm,hi);
+          p=_mm256_add_pd(p,_mm256_loadu_pd(e.mom(J)));
+          _mm256_store_pd(e.M+4*size_t(step),p);
+          q.pos[id]=q.pos[J]=-1;
+          id=q.nid++; mg=true; --q.alive; x1=partner;
+          B[partner+fK]=0; B[partner+fN]=-1;
+          // Removing a nonwinner cannot lower the minimum or introduce
+          // ambiguity. A retained ambiguity only causes extra exact work.
+          reselect=rest && rtop==partner;
+          q.live=rest;
+          const float old=B[partner+fD];
+          B[partner+fD]=INFF;
+          if(old<INFF && old==q.L1[partner>>7]) upd(q,partner);
+          goto next_seed;
+        }
+      }
       int x=x0; if(__builtin_expect(co!=cn,0)){ const int b=co&0xffff,w=co>>16; const float lo=y0+b*bw; if(!((b==0||y>=lo-ty)&(b==nb-1||y<=lo+bw+ty)&(f-(unsigned(w)*q.secw-q.tf)<=lim)))co_place(q,cn,y,int(f),x,x1); }
       B[x+fY]=y;Bi[x+fF]=int(f);B[x+fK]=k;Bi[x+fI]=id;B[x+fN]=N;Bi[x+fJ]=J;q.pos[id]=x; D=dkey(D,x); const __m256 kd=c8(D); { float*d=B+(x&~63)+fD; _mm256_store_ps(d,_mm256_blendv_ps(_mm256_load_ps(d),kd,one(x&7))); }
-      if(__builtin_expect(sl||q.alive<q.rebuild_at,0)){ if(sl){ setnone(q,x); minall(q); slowq(l,x,mg); minall(q); } if(q.alive<q.rebuild_at){ rebuild(l); select(q); goto geo; } select(q); continue; }
+      if(__builtin_expect(sl||q.alive<q.rebuild_at,0)){ if(sl){ setnone(q,x); slowq(l,x,mg); upd(q,x); } if(q.alive<q.rebuild_at){ rebuild(l); select(q); goto geo; } select(q); continue; }
       put(q,x,kd); const float dthi=D*AD+k*(3*cc); const long nw=-long(D<rm); q.top=int((x&nw)|(rtop&~nw)); q.tlo=std::min(D,rm); q.thi=_mm_cvtss_f32(_mm_blendv_ps(_mm_set_ss(rthi),_mm_set_ss(dthi),_mm_cmplt_ss(_mm_set_ss(D),_mm_set_ss(rm)))); q.amb=int((rm<=dthi)&nw)|int((ramb|(D<=rthi))&~nw); q.live=q.tlo<INFF; }
     finish(e); }
   void co_place(Lane&q,int cn,float y,int f,int&x,int x1){ const int c=place(q,cn,y,f,x,x1); q.Bi[x+fC]=c; }
@@ -156,7 +280,9 @@ private:
       for(int l=0;l<8;l++){ const Lane&q=L[l]; const int*st=q.st; if(!q.live)continue; const char*p=(const char*)(q.B+64*size_t(st[w0[l]]>>3)); _mm_prefetch(p,_MM_HINT_T0);_mm_prefetch(p+64,_MM_HINT_T0);_mm_prefetch(p+256,_MM_HINT_T0);_mm_prefetch(p+320,_MM_HINT_T0); }
       const __m256 kn8=_mm256_mul_ps(k,c8(1-EPSK)),nb8=_mm256_fmadd_ps(cc,c8(2),c8(R2u*(1+4*ETA))),none=_mm256_or_ps(_mm256_andnot_ps(rof,nb8),rof); alignas(32) float kna[8],noa[8]; _mm256_store_ps(kna,kn8);_mm256_store_ps(noa,none); int up=0;
       for(int l=0;l<8;l++){ Lane&q=L[l]; const __m256 no=_mm256_broadcast_ss(noa+l); if(__builtin_expect(!q.live,0)){ bv[l]=sv[l]=no; continue; } const int*st=q.st; const float*B=q.B; const __m256 vy=_mm256_broadcast_ss(ya+l),kn=_mm256_broadcast_ss(kna+l); const __m256i vf=_mm256_set1_epi32(fa[l]); Scan s; s.best=s.sec=no;s.up=_mm256_setzero_ps();s.ri=i07;
-        const int a0=st[w0[l]]>>3,a1=(st[w1[l]]+7)>>3; int b0=st[s0[l]]>>3,b1=(st[s1[l]]+7)>>3; clip(a0,a1,b0,b1); runs2(s,B,a0,a1,b0,b1,vy,vf,kn,rof); rb0[l]=a0;rn0[l]=a1-a0;rb1[l]=b0;rn1[l]=b1-b0; FD(vec+=a1-a0+b1-b0);
+        const int a0=st[w0[l]]>>3,a1=(st[w1[l]]+7)>>3; int b0=st[s0[l]]>>3,b1=(st[s1[l]]+7)>>3; clip(a0,a1,b0,b1);
+        if(too_wide(a1-a0+b1-b0+(q.novf?OVB:0))){ q.exhaust_budget(); bv[l]=sv[l]=no; continue; }
+        runs2(s,B,a0,a1,b0,b1,vy,vf,kn,rof); rb0[l]=a0;rn0[l]=a1-a0;rb1[l]=b0;rn1[l]=b1-b0; FD(vec+=a1-a0+b1-b0);
         if(q.novf){ for(int t=q.ob;t<q.ob+OVB;t++)vec(s,B+64*size_t(t),vy,vf,kn,rof,true,inf); FD(vec+=OVB); }
         bv[l]=s.best;sv[l]=s.sec; up|=(_mm256_movemask_ps(s.up)!=0&&mg[l])<<l; }
       // decisions, 8 events at once
@@ -166,7 +292,7 @@ private:
       for(int l=0;l<8;l++){ Lane&q=L[l]; if(__builtin_expect(!q.live,0)){x0[l]=x1[l]=0;continue;} float*B=q.B; int*Bi=q.Bi; int J=-1-q.e->nmerge; bool sl=slow>>l&1; if(!(nom>>l&1)){ const int o=oa[l],t=o>>3; const int b=t<rn0[l]?rb0[l]+t:t<rn0[l]+rn1[l]?rb1[l]+t-rn0[l]:q.ob+t-rn0[l]-rn1[l]; const int w=64*b+(o&7); J=Bi[w+fI]; sl|=q.Tm>=B[w+fK]*(R2u*(1-2*EPSK))&&Bi[w+fJ]<0; }
         int x=x0[l]; if(__builtin_expect(!(fit>>l&1),0)){ const int c=place(q,cn[l],ya[l],fa[l],x,x1[l]); Bi[x+fC]=c; if(x!=x0[l]&&x!=x1[l])upd(q,x0[l]); else if(x!=x0[l])x1[l]=x0[l]; x0[l]=x; } const int i=id[l]; B[x+fY]=ya[l];Bi[x+fF]=fa[l];B[x+fK]=ka[l];Bi[x+fI]=i;q.pos[i]=x; B[x+fN]=aN[l];Bi[x+fJ]=J;
         { int kb; memcpy(&kb,aD+l,4); kb=J<0?kb:kb|((x>>3)&8)|(x&7); float*d=B+(x&~63)+fD; _mm256_store_ps(d,_mm256_blendv_ps(_mm256_load_ps(d),_mm256_castsi256_ps(_mm256_set1_epi32(kb)),one(x&7))); }
-        if(__builtin_expect(sl,0)){ setnone(q,x); slowq(l,x,mg[l]); minall(q); }
+        if(__builtin_expect(sl,0)){ setnone(q,x); slowq(l,x,mg[l]); }
         if(__builtin_expect(q.alive<q.rebuild_at,0)){ rebuild(l); x0[l]=x1[l]=0; } }
       // minimum structure of the 8 events, one level at a time: whole vectors only, reduced together
       __m256 V[8],W[8]; alignas(32) float m0[8],m1[8]; for(int l=0;l<8;l++){ const Lane&q=L[l]; const float*a=q.B+(x0[l]&~127)+fD,*b=q.B+(x1[l]&~127)+fD; V[l]=_mm256_min_ps(_mm256_load_ps(a),_mm256_load_ps(a+64)); W[l]=_mm256_min_ps(_mm256_load_ps(b),_mm256_load_ps(b+64)); } _mm256_store_ps(m0,hmin8(V));_mm256_store_ps(m1,hmin8(W));

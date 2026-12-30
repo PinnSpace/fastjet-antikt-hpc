@@ -46,7 +46,14 @@ AI void kin8(const __m128*q,__m256&rap,__m256i&phi,__m256&ik){ auto two=[](__m12
 class Batch8{ public:
   Event ev[8]; fakt5::Clusterer slow;
   void run(const double*const*p,const int*n,int lanes,double R){ R2=R*R; R2u=float(R2*S2); const bool wide=R2>2.4; m_max=0; for(int l=0;l<8;l++){ Event&e=ev[l]; const int k=l<lanes?n[l]:0; work[l]=0; e.n=k;e.nmerge=e.njets=0; e.fallback=k>MAXROW||wide; m[l]=e.fallback?0:k; m_max=std::max(m_max,m[l]); if(k&&!e.fallback){ const size_t c=2*size_t(k)+8; e.P.need(4*c);e.label.need(c);e.jet_id.need(k+8);e.pair.need(k+8); } }
-    if(m_max){ load(p); init(); loop(); } for(int l=0;l<lanes;l++){ if(ev[l].fallback){ FC(fallback++); redo_slow(l,p[l],R); } else finish(ev[l]); } }
+    if(m_max){
+      // At small N a full scan costs less than sorting eight lanes into
+      // rapidity bins. Keep the input order, so row == particle ID at init.
+      if(m_max<=64){ load<true>(p); init<true>(); }
+      else { load<false>(p); init<false>(); }
+      loop();
+    }
+    for(int l=0;l<lanes;l++){ if(ev[l].fallback){ FC(fallback++); redo_slow(l,p[l],R); } else finish(ev[l]); } }
 private:
   // An event with very many near-ties (e.g. collinear showers down to 1e-9) needs FP64 all the time. Exact work is counted,
   // and an event that has used more than its budget is handed to the single-event engine, which does not have this weakness.
@@ -59,13 +66,32 @@ private:
   alignas(32) int best_[8]; alignas(32) float Tm[8],Td[8]; bool live[8],amb_[8];
   static constexpr int NB=64; int st[8][NB+2]; alignas(32) float ylo[8],bs[8];
 
-  void load(const double*const*p){ const size_t c=8*size_t(m_max+2),c2=2*c; rows(m_max+2);tY.need(c);tK.need(c);tF.need(c);tB.need(c);pos.need(c2);born.need(c2);
+  template<bool flat> void load(const double*const*p){
+    const size_t c=8*size_t(m_max+2),c2=2*c;
+    rows(m_max+2);
+    if(!flat){ tY.need(c);tK.need(c);tF.need(c);tB.need(c); }
+    pos.need(c2);born.need(c2);
     alignas(32) static const double DUM[4]={1,0,0,1}; __m256 lo=c8(INFF),hi=c8(-INFF),bad=_mm256_setzero_ps(); __m128 q[8]; const __m256i mv=_mm256_loadu_si256((__m256i*)m); const int mm=std::min({m[0],m[1],m[2],m[3],m[4],m[5],m[6],m[7]});
     for(int i=0;i<m_max;i++){ __m256 y,k; __m256i f; if(i<mm){ for(int l=0;l<8;l++){ const __m256d v=_mm256_loadu_pd(p[l]+4*i); _mm256_store_pd(ev[l].P+4*i,v); q[l]=lc(v); } } else for(int l=0;l<8;l++){ __m256d v; if(i<m[l]){ v=_mm256_loadu_pd(p[l]+4*i); _mm256_store_pd(ev[l].P+4*i,v); } else v=_mm256_load_pd(DUM); q[l]=lc(v); }
-      kin8(q,y,f,k); _mm256_store_ps(tY+8*i,y);_mm256_store_ps(tK+8*i,k);_mm256_store_si256((__m256i*)(tF+8*i),f); const __m256 in=_mm256_castsi256_ps(_mm256_cmpgt_epi32(mv,_mm256_set1_epi32(i)));
+      kin8(q,y,f,k);
+      if(flat){
+        const __m256i row=_mm256_set1_epi32(i);
+        _mm256_store_ps(Y+64*i,y); _mm256_store_ps(K+64*i,k);
+        _mm256_store_si256((__m256i*)(F+64*i),f);
+        _mm256_store_si256((__m256i*)(I+64*i),row);
+        _mm256_store_si256((__m256i*)(pos+8*i),row);
+      } else {
+        _mm256_store_ps(tY+8*i,y); _mm256_store_ps(tK+8*i,k);
+        _mm256_store_si256((__m256i*)(tF+8*i),f);
+      }
+      const __m256 in=_mm256_castsi256_ps(_mm256_cmpgt_epi32(mv,_mm256_set1_epi32(i)));
       const __m256 ok=_mm256_and_ps(_mm256_and_ps(_mm256_cmp_ps(k,c8(1e-14f),_CMP_GT_OQ),_mm256_cmp_ps(k,c8(1e14f),_CMP_LT_OQ)),_mm256_cmp_ps(_mm256_andnot_ps(c8(-0.f),y),c8(float(YMAX*S)),_CMP_LT_OQ)); bad=_mm256_or_ps(bad,_mm256_andnot_ps(ok,in));
       lo=_mm256_min_ps(_mm256_blendv_ps(c8(INFF),y,in),lo); hi=_mm256_max_ps(_mm256_blendv_ps(c8(-INFF),y,in),hi); }
     const int bm=_mm256_movemask_ps(bad); if(bm){ m_max=0; for(int l=0;l<8;l++){ if(bm>>l&1){ev[l].fallback=true;m[l]=0;} m_max=std::max(m_max,m[l]); } }
+    if(flat){
+      for(int l=0;l<8;l++) for(int r=m[l];r<m_max+2;r++) blank(64*r+l);
+      return;
+    }
     const __m256 sc=_mm256_div_ps(c8(NB-0.01f),_mm256_max_ps(_mm256_sub_ps(hi,lo),c8(float(1e-3*S)))); _mm256_store_ps(ylo,lo);_mm256_store_ps(bs,sc);
     memset(st,0,sizeof st); for(int i=0;i<m_max;i++) _mm256_store_si256((__m256i*)(tB+8*i),_mm256_cvttps_epi32(_mm256_mul_ps(_mm256_sub_ps(_mm256_load_ps(tY+8*i),lo),sc)));
     for(int l=0;l<8;l++){ int*c0=st[l]; const int n=m[l]; const int*tb=tB+l,*tf=tF+l; const float*ty=tY+l,*tk=tK+l; for(int i=0;i<n;i++)c0[tb[8*i]+1]++; for(int b=0;b<=NB;b++)c0[b+1]+=c0[b];
@@ -77,23 +103,54 @@ private:
 public: std::vector<std::pair<int,int>> wide_pairs; private:
 
   // certified decision about the nearest neighbour: key best (row in the low bits) and second best -> new neighbour bound
-  void init(){ const __m256i ro=_mm256_set1_epi32(KM),one=_mm256_set1_epi32(1); const __m256 cc3=c8(3*CC),al=c8(AL),r2=c8(R2u),none=_mm256_or_ps(_mm256_andnot_ps(_mm256_castsi256_ps(ro),c8(R2u*(1+4*ETA)+2*CC)),_mm256_castsi256_ps(ro)); const __m256i lane=_mm256_setr_epi32(0,1,2,3,4,5,6,7);
+  template<bool flat> void init(){ const __m256i ro=_mm256_set1_epi32(KM),one=_mm256_set1_epi32(1); const __m256 cc3=c8(3*CC),al=c8(AL),r2=c8(R2u),none=_mm256_or_ps(_mm256_andnot_ps(_mm256_castsi256_ps(ro),c8(R2u*(1+4*ETA)+2*CC)),_mm256_castsi256_ps(ro)); const __m256i lane=_mm256_setr_epi32(0,1,2,3,4,5,6,7);
     const double w0=std::sqrt(R2)*(1+1e-5)*S; int wa=0,wb=m_max; std::vector<int>&todo=todo_; todo.clear(); for(int l=0;l<8;l++){Tm[l]=0;live[l]=m[l]>0;}
     for(int i=0;i<m_max;i++){
-      if((i&7)==0){ wa=m_max;wb=0; for(int l=0;l<8;l++) if(i<m[l]){ const float w=float(w0*bs[l])+1e-3f; const int b0=tB[8*I[64*i+l]+l],b1=tB[8*I[64*std::min(i+7,m[l]-1)+l]+l]; const int lo=int(std::floor(b0-w))-1,hi=std::min(int(b1+1+w),NB); wa=std::min(wa,lo<0?0:st[l][lo]); wb=std::max(wb,st[l][hi]); } }
+      if(!flat && (i&7)==0){ wa=m_max;wb=0; for(int l=0;l<8;l++) if(i<m[l]){ const float w=float(w0*bs[l])+1e-3f; const int b0=tB[8*I[64*i+l]+l],b1=tB[8*I[64*std::min(i+7,m[l]-1)+l]+l]; const int lo=int(std::floor(b0-w))-1,hi=std::min(int(b1+1+w),NB); wa=std::min(wa,lo<0?0:st[l][lo]); wb=std::max(wb,st[l][hi]); } }
       const __m256 y=_mm256_load_ps(Y+64*i),k=_mm256_load_ps(K+64*i),kn=_mm256_mul_ps(k,c8(1-EPSK)); const __m256i f=_mm256_load_si256((__m256i*)(F+64*i)); __m256 best=none,sec=none; __m256i ri=_mm256_set1_epi32(wa);
       auto span=[&](int a,int b)__attribute__((always_inline)){ for(int r=a;r<b;r++){ const __m256 dy=_mm256_sub_ps(_mm256_load_ps(Y+64*r),y),df=_mm256_cvtepi32_ps(_mm256_sub_epi32(_mm256_load_si256((__m256i*)(F+64*r)),f)); __m256 d=_mm256_fmadd_ps(df,df,_mm256_mul_ps(dy,dy));
           d=_mm256_or_ps(d,_mm256_cmp_ps(_mm256_load_ps(K+64*r),kn,_CMP_LT_OQ)); d=_mm256_or_ps(_mm256_andnot_ps(_mm256_castsi256_ps(ro),d),_mm256_castsi256_ps(ri)); ri=_mm256_add_epi32(ri,one); sec=_mm256_min_ps(_mm256_max_ps(best,d),sec); best=_mm256_min_ps(d,best); } };
       span(wa,i); ri=_mm256_add_epi32(ri,one); span(i+1,wb);
       const __m256 in=_mm256_cmp_ps(k,_mm256_setzero_ps(),_CMP_GT_OQ),no=_mm256_or_ps(_mm256_cmp_ps(best,none,_CMP_GE_OQ),_mm256_andnot_ps(in,_mm256_castsi256_ps(_mm256_set1_epi32(-1)))),g=_mm256_andnot_ps(_mm256_castsi256_ps(ro),best),T=_mm256_fmadd_ps(g,al,cc3),am=_mm256_andnot_ps(no,_mm256_or_ps(_mm256_cmp_ps(sec,T,_CMP_LE_OQ),_mm256_cmp_ps(T,r2,_CMP_GE_OQ)));
-      const __m256i nr=_mm256_and_si256(_mm256_castps_si256(best),ro),idx=_mm256_add_epi32(_mm256_slli_epi32(nr,6),lane); const __m256i id=_mm256_mask_i32gather_epi32(_mm256_set1_epi32(-1),I.p,idx,_mm256_castps_si256(_mm256_xor_ps(no,_mm256_castsi256_ps(_mm256_set1_epi32(-1)))),4);
+      const __m256i nr=_mm256_and_si256(_mm256_castps_si256(best),ro),idx=_mm256_add_epi32(_mm256_slli_epi32(nr,6),lane);
+      const __m256i id=flat ? _mm256_or_si256(nr,_mm256_castps_si256(no))
+                            : _mm256_mask_i32gather_epi32(_mm256_set1_epi32(-1),I.p,idx,_mm256_castps_si256(_mm256_xor_ps(no,_mm256_castsi256_ps(_mm256_set1_epi32(-1)))),4);
       _mm256_store_si256((__m256i*)(NN+64*i),id);
       _mm256_store_ps(N+64*i,_mm256_blendv_ps(c8(-1),_mm256_blendv_ps(_mm256_fmadd_ps(g,c8(AN),c8(5*CC)),c8(R2u*AN+5*CC),no),in)); const __m256 L=_mm256_max_ps(_mm256_fmsub_ps(g,c8(1-ETA),c8(CC)),_mm256_setzero_ps());
       _mm256_store_ps(D+64*i,_mm256_blendv_ps(_mm256_or_ps(_mm256_andnot_ps(_mm256_castsi256_ps(ro),_mm256_mul_ps(k,L)),_mm256_castsi256_ps(_mm256_set1_epi32(i))),c8(INFF),no));
       int a=_mm256_movemask_ps(am); while(a){ const int l=__builtin_ctz(a); a&=a-1; if(i<m[l]) todo.push_back(64*i+l); } }
     memset(born.p,0,32*size_t(m_max));
     for(int x:todo){ FC(initslow++); const int l=x&7; if(over(l))continue; const int id=I[x]; setnone(x); D[x]=INFF; slowq(l,id,false); }
-    for(int l=0;l<8;l++){ amb_[l]=false; Td[l]=0; if(over(l))give_up(l); if(live[l])minpass(l); Tm[l]=Td[l]; } }
+    // Use the Round 2 per-lane minimum for small, sparse binned
+    // events and the Round 3 SIMD reduction for larger or wider jets.
+    if (!flat && m_max <= 128 && R2 <= 0.25) {
+      for (int l=0; l<8; ++l) {
+        amb_[l]=false;
+        Td[l]=0;
+        if (over(l)) give_up(l);
+        if (live[l]) minpass(l);
+        Tm[l]=Td[l];
+      }
+      return;
+    }
+    // Reduce all lanes together after the exact repairs. Blank rows have
+    // D == INFF, so shorter events need no per-row masking.
+    __m256 b=c8(INFF), s=c8(INFF);
+    for(int r=0;r<m_max;r++){
+      const __m256 d=_mm256_load_ps(D+64*r);
+      s=_mm256_min_ps(_mm256_max_ps(b,d),s);
+      b=_mm256_min_ps(b,d);
+    }
+    _mm256_store_si256((__m256i*)best_,_mm256_castps_si256(b));
+    alignas(32) float second[8]; _mm256_store_ps(second,s);
+    int valid = _mm256_movemask_ps(_mm256_cmp_ps(b,c8(INFF),_CMP_LT_OQ));
+    for(int l=0;l<8;l++){
+      live[l]=(valid>>l)&1;
+      if(over(l))give_up(l);
+      float first; memcpy(&first,best_+l,4);
+      Tm[l]=Td[l]=live[l]?dthr(first,l):0;
+      amb_[l]=live[l] && second[l]<=Td[l];
+    } }
   std::vector<int> todo_;
 
   // ---- exact FP64 parts, one lane ------------------------------------------------------------------
