@@ -20,7 +20,7 @@ run() { "$@" & pids+=($!); }
 finish() { for p in "${pids[@]}"; do wait "$p"; done; pids=(); }
 
 # the FastJet plugin
-g++ $F -fPIC -shared -o $O/libfastakt.so speedup/plugin/AntiKtPlugin.cc $L -pthread
+g++ $F -fPIC -shared -fopenmp -o $O/libfastakt.so speedup/plugin/AntiKtPlugin.cc $L -pthread
 P="-L$O -lfastakt -Wl,-rpath,$O $L -pthread"
 run g++ $F -fPIC -shared -o $O/libfastakt_shim.so speedup/plugin/test/shim_antikt.cc $P -ldl
 run g++ $F -o $O/test_plugin speedup/plugin/test/test_plugin.cc $P
@@ -28,6 +28,8 @@ run g++ $F -o $O/bench_plugin speedup/plugin/test/bench_plugin.cc $P
 finish
 # engines on their own
 run g++ $F -o $O/make_events $S/make_events.cc $L
+run g++ $F -o $O/make_ghosts $S/make_ghosts.cc $L
+run g++ $F -o $O/verify_ghosts $S/verify_ghosts.cc $L
 run g++ $F $V -o $O/bench_latency $S/bench.cc $L
 run g++ $F $V -o $O/verify_single $S/verify.cc $L
 finish

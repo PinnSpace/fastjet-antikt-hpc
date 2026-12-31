@@ -83,20 +83,24 @@ public:
 #ifndef FAKT_OPEN
 private:
 #endif
-  static const int OVF=16, SLOP=48, MAXV=1024; enum{UNRESOLVED=-2,BEAM=-1};
+  static const int OVF=16, SLOP=48; enum{UNRESOLVED=-2,BEAM=-1};
   double R_,R2,invR2,Rm,ymin,ymax_,wy,invwy,h,invwf,sigy,sigf; float ferr,R2f; int nphi,ny,G,NY,ovf,novf,nL1,nL2,alive,rebuild_at,hist_n,nid,mode; bool redo; int sentinel;
   Buf<double> kY,kF,kK,kN;                       // by jet id: rapidity, azimuth, 1/pt^2, stored bound on NN distance^2
   Buf<double> S; Buf<int> Sj;                    // by jet id: pre-computed merger with neighbour Sj: px,py,pz,E,rap,phi,1/pt^2
   Buf<int> kNN,kC,pos;                           // by jet id: neighbour id (or BEAM/UNRESOLVED), cell, entry (-1: gone)
   Buf<float> Yf,Ff,Kf,Nf; Buf<double> D,L1,L2; Buf<int> ID;   // by entry (memory order: phi row, y cell)
-  Buf<float> Yt,Ft,Kt,Nt; Buf<double> Dt; Buf<int> It,start; float*wbuf=nullptr; Buf<float> wb; int wbase[MAXV]; float shD[130],shU[130];
+  Buf<float> Yt,Ft,Kt,Nt; Buf<double> Dt; Buf<int> It,start; float*wbuf=nullptr; Buf<float> wb; Buf<int> wbase; float shD[130],shU[130];
   // shortlist of the current chain
   static const int LCAP=64; alignas(32) float LY[LCAP+8],LF[LCAP+8],LK[LCAP+8]; int LI[LCAP+8]; int ln=0; bool use_list; double ly,lf,lk,lrho,lgap,feps;
   static constexpr float ETA=1.0f+1.0f/1024;
   float infl(double d)const{ return float(d)*ETA+ferr; }
 
   void begin(const double*p4,int n_,double R,const double*rfk){ n=n_; njets=nmerge=hist_n=0; redo=false; if(n<=0)return; R_=R;R2=R*R;invR2=1/R2;Rm=R*(1+1e-9);
-    size_t m=2*size_t(n)+8; P.need(4*m); hist.need(m); pos.need(m); jet_id.need(n+4); label.need(m); kY.need(m);kF.need(m);kK.need(m);kN.need(m);kNN.need(m);kC.need(m); S.need(8*m); Sj.need(m); wb.need(8*MAXV+8); wbuf=wb; sentinel=2*n+6; kY[sentinel]=1e100;kF[sentinel]=0;kK[sentinel]=INF;
+    size_t m=2*size_t(n)+8; P.need(4*m); hist.need(m); pos.need(m); jet_id.need(n+4); label.need(m); kY.need(m);kF.need(m);kK.need(m);kN.need(m);kNN.need(m);kC.need(m); S.need(8*m); Sj.need(m);
+    // The three tile rows are disjoint and together hold at most n slots.
+    // Allow for the overflow row and independent rounding to eight lanes.
+    const size_t vectors = (size_t(n)+OVF)/8+4;
+    wbase.need(vectors); wb.need(8*vectors); wbuf=wb; sentinel=2*n+6; kY[sentinel]=1e100;kF[sentinel]=0;kK[sentinel]=INF;
     const __m256d tiny=_mm256_set1_pd(1e-300),one=_mm256_set1_pd(1),huge=_mm256_set1_pd(1e300); __m256d lo=_mm256_set1_pd(INF),hi=_mm256_set1_pd(-INF);
     alignas(32) double tail[16];
     if(rfk){ memcpy(P.p,p4,32*size_t(n)); ymin=INF;ymax_=-INF; for(int i=0;i<n;i++){ kY[i]=rfk[i];kF[i]=rfk[n+i];kK[i]=inverse_kt2(rfk[2*n+i]); ymin=std::min(ymin,rfk[i]);ymax_=std::max(ymax_,rfk[i]); } }
@@ -116,10 +120,10 @@ private:
   int row(double f)const{ int r=int(f*invwf); return r<nphi?r:nphi-1; }
   int col(double y)const{ double c=(y-ymin)*invwy, t=ny-1; c=c>0?c:0; return int(c<t?c:t); }
   int cell(int w,double y)const{ return (w+1)*NY+G+col(y); }
-  void geometry(int m){ nphi=int(kTwoPi/(R_*1.03)); if(nphi>126)nphi=126; const double ext=std::max(ymax_-ymin,1e-3);
+  void geometry(int m, double tile_R){ nphi=int(kTwoPi/(tile_R*1.03)); if(nphi>126)nphi=126; const double ext=std::max(ymax_-ymin,1e-3);
     if(nphi<4||m<=F5_DENSE){ mode=0; use_list=false; nphi=1;G=0;ny=1;NY=1; invwf=0;invwy=0;return; }
-    h=kTwoPi/nphi; invwf=nphi/kTwoPi; sigf=0.49*(h-Rm); sigy=0.03*R_; const double mu0=m*2.4*R_*h/(ext*kTwoPi); G=mu0<1.5?2:mu0<12?3:5;
-    wy=(Rm+2.02*sigy)/G; ny=int(ext/wy)+1; if(ny>400){ny=400;wy=std::max(wy,ext/400);} invwy=1/wy; NY=ny+2*G+1;
+    h=kTwoPi/nphi; invwf=nphi/kTwoPi; sigf=0.49*(h-tile_R*(1+1e-9)); sigy=0.03*tile_R; const double mu0=m*2.4*tile_R*h/(ext*kTwoPi); G=mu0<1.5?2:mu0<12?3:5;
+    wy=(tile_R*(1+1e-9)+2.02*sigy)/G; ny=int(ext/wy)+1; if(ny>400){ny=400;wy=std::max(wy,ext/400);} invwy=1/wy; NY=ny+2*G+1;
     const double mu=m*(2*G+1)*wy*h/(ext*kTwoPi); mode=mu<F5_W1?1:mu<F5_W2?2:3; use_list=mu>=F5_LIST_MU; // the list pays off once a run holds many jets
 
     for(int w=0;w<nphi;w++)shD[w]=shU[w]=0; shD[0]=float(kTwoPi); shU[nphi-1]=-float(kTwoPi); }
@@ -129,14 +133,14 @@ private:
   // turn counts (stored at c+2) into starts; after filling with s[c+1]++ the table is s[c]=begin of c
   void prefix(){ int*s=start; int a=0; for(int c=NY;c<(nphi+1)*NY+2;c++){ a+=s[c]; s[c]=a; } }
   void ghosts(){ int*s=start; memcpy(s,s+nphi*NY,sizeof(int)*NY); memcpy(s+(nphi+1)*NY,s+NY,sizeof(int)*NY); }
-  void build_first(){ geometry(n); alloc(n); int*s=start;
+  void build_first(double tile_R){ geometry(n,tile_R); alloc(n); int*s=start;
     if(!mode){ for(int i=0;i<n;i++){ Yf[i]=float(kY[i]);Ff[i]=float(kF[i]);Kf[i]=float(kK[i]);ID[i]=i;kC[i]=0;pos[i]=i; } }
     else { clear_counts(); for(int i=0;i<n;i++){ int c=cell(row(kF[i]),kY[i]); kC[i]=c; s[c+2]++; } prefix();
       for(int i=0;i<n;i++){ int e=s[kC[i]+1]++; Yf[e]=float(kY[i]);Ff[e]=float(kF[i]);Kf[e]=float(kK[i]);ID[e]=i;pos[i]=e; } ghosts(); }
     pad(n); }
   void rebuild(){ ST5(rebuild++); int m=0,end=ovf+novf; Yt.need(end+8);Ft.need(end+8);Kt.need(end+8);Nt.need(end+8);Dt.need(end+8);It.need(end+8);
     for(int e=0;e<end;e++){ Yt[m]=Yf[e];Ft[m]=Ff[e];Kt[m]=Kf[e];Nt[m]=Nf[e];Dt[m]=D[e];It[m]=ID[e];m+=ID[e]>=0; }
-    geometry(m); alloc(m); int*s=start;
+    geometry(m,R_); alloc(m); int*s=start;
     if(!mode){ for(int e=0;e<m;e++){ Yf[e]=Yt[e];Ff[e]=Ft[e];Kf[e]=Kt[e];Nf[e]=Nt[e];D[e]=Dt[e];ID[e]=It[e];pos[It[e]]=e;kC[It[e]]=0; } }
     else { clear_counts(); for(int i=0;i<m;i++){ int j=It[i]; int c=cell(row(kF[j]),kY[j]); kC[j]=c; s[c+2]++; } prefix();
       for(int i=0;i<m;i++){ int j=It[i],e=s[kC[j]+1]++; Yf[e]=Yt[i];Ff[e]=Ft[i];Kf[e]=Kt[i];Nf[e]=Nt[i];D[e]=Dt[i];ID[e]=j;pos[j]=e; } ghosts(); }
@@ -173,8 +177,7 @@ private:
   int runs(int c,int w,int*b,int*e,float*sh)const{ if(!mode){ b[0]=0;e[0]=ovf;sh[0]=0;return 1; } const int*s=start+c; for(int q=0;q<3;q++){ const int o=q==0?0:q==1?-NY:NY; b[q]=s[o-G];e[q]=s[o+G+1]; } sh[0]=0;sh[1]=shD[w];sh[2]=shU[w]; return 3; }
   // general version: any run lengths, overflow area, dense mode
   template<bool ANN,bool SELF> __attribute__((noinline)) Near nearestL(int c,int w,double y,double f,double k,int self,int newid){ ST5(loops++);
-    const __m256 vy=_mm256_set1_ps(float(y)),vk=_mm256_set1_ps(float(k)); __m256 best=_mm256_set1_ps(R2f),up=_mm256_setzero_ps(); int nv=0; int b[3],e[3]; float sh[3]; const int nr=runs(c,w,b,e,sh); int tot=0; for(int q=0;q<nr;q++)tot+=e[q]-b[q];
-    if(__builtin_expect(tot>8*(MAXV-8),0)) return exact<ANN>(c,y,f,k,self,newid);
+    const __m256 vy=_mm256_set1_ps(float(y)),vk=_mm256_set1_ps(float(k)); __m256 best=_mm256_set1_ps(R2f),up=_mm256_setzero_ps(); int nv=0; int b[3],e[3]; float sh[3]; const int nr=runs(c,w,b,e,sh);
     auto put=[&](int i,__m256 d)__attribute__((always_inline)){ if(SELF) d=_mm256_or_ps(d,selfmask(i,self)); _mm256_store_ps(wbuf+8*nv,d); wbase[nv++]=i; best=_mm256_min_ps(d,best); };
     if(!mode){ const __m256 v=_mm256_set1_ps(float(f)); for(int i=0;i<e[0];i+=8) put(i,vec<ANN,true>(i,vy,v,vk,up)); }
     else for(int q=0;q<3;q++){ const __m256 v=_mm256_set1_ps(float(f)+sh[q]); for(int i=b[q];i<e[q];i+=8) put(i,vec<ANN,false>(i,vy,v,vk,up)); }
@@ -193,8 +196,35 @@ private:
   // Distance from (y,f) up to which the tiles around cell c hold every jet, given the allowed misplacement.
   double cover(int c,double y,double f)const{ if(!mode)return INF; const int w=c/NY-1,co=c%NY-G; const double fl=w*h; double m=std::min(f-(fl-h+sigf),fl+2*h-sigf-f);
     if(co-G>0)m=std::min(m,y-(ymin+(co-G)*wy+sigy)); if(co+G<ny-1)m=std::min(m,ymin+(co+G+1)*wy-sigy-y); return m-1e-9; }
+  // In a dense core the seed eats a hole around itself. Estimate the
+  // next occupied annulus from actual distances, not the area of a disc.
+  // This only tunes the shortlist radius. The full certificate still applies.
+  __attribute__((noinline)) double annulus(int nv, double cov) const {
+    __m256 best=_mm256_set1_ps(R2f);
+    for(int i=0;i<nv;i++) best=_mm256_min_ps(_mm256_load_ps(wbuf+8*i),best);
+    float lo=hminf(best), hi=float(cov*cov), step=R2f*(F5_LIST_AIM/8.0f)/nv;
+    for(int iter=0;iter<16;iter++){
+      float mid=std::min(hi,lo+step);
+      __m256i cnt=_mm256_setzero_si256();
+      const __m256 r=_mm256_set1_ps(mid);
+      for(int i=0;i<nv;i++){
+        const __m256 d=_mm256_load_ps(wbuf+8*i);
+        cnt=_mm256_sub_epi32(cnt,_mm256_castps_si256(_mm256_cmp_ps(d,r,_CMP_LE_OQ)));
+      }
+      __m128i q=_mm_add_epi32(_mm256_castsi256_si128(cnt),_mm256_extracti128_si256(cnt,1));
+      q=_mm_hadd_epi32(q,q);
+      int nclose=_mm_cvtsi128_si32(_mm_hadd_epi32(q,q));
+      if(nclose>LCAP){ hi=mid; step*=0.5f; }
+      else {
+        lo=mid;
+        if(nclose>=LCAP/2 || mid>=hi) break;
+        step=std::min(2*step,(hi-lo)*0.5f);
+      }
+    }
+    return std::min(cov,std::sqrt(double(lo)));
+  }
   __attribute__((noinline)) void make_list(int c,int w,double y,double f,double k,int skip){ ln=0; const double cov=cover(c,y,f); double gap=cov-Rm; if(!(gap>0))return;
-    int b[4],e[4]; float sh[4]; int nr=runs(c,w,b,e,sh); if(novf){ b[nr]=ovf;e[nr]=ovf+novf;sh[nr]=0;nr++; } int tot=0; for(int q=0;q<nr;q++)tot+=e[q]-b[q]; if(tot>8*(MAXV-8))return;
+    int b[4],e[4]; float sh[4]; int nr=runs(c,w,b,e,sh); if(novf){ b[nr]=ovf;e[nr]=ovf+novf;sh[nr]=0;nr++; }
     const __m256 vy=_mm256_set1_ps(float(y)),vk=_mm256_set1_ps(float(k)),sg=_mm256_set1_ps(-0.0f),tp=_mm256_set1_ps(float(kTwoPi)),vf=_mm256_set1_ps(float(f)); __m256 g=_mm256_set1_ps(INFF); __m256 tv[6]; __m256i nt[6]; for(int q=0;q<6;q++){ tv[q]=_mm256_set1_ps(R2f/float(32>>q)); nt[q]=_mm256_setzero_si256(); } int nv=0; // how many jets lie within R^2/32, /16, ... /1
     for(int q=0;q<nr;q++) for(int i=b[q];i<e[q];i+=8){ __m256 df=_mm256_andnot_ps(sg,_mm256_sub_ps(_mm256_loadu_ps(Ff+i),vf)),dy=_mm256_sub_ps(_mm256_loadu_ps(Yf+i),vy); df=_mm256_min_ps(df,_mm256_sub_ps(tp,df));
       __m256 d=_mm256_fmadd_ps(df,df,_mm256_mul_ps(dy,dy)); const int left=e[q]-i; if(left<8) d=_mm256_blendv_ps(_mm256_set1_ps(INFF),d,_mm256_castsi256_ps(_mm256_cmpgt_epi32(_mm256_set1_epi32(left),iota(0)))); // lanes of the next cell may repeat in another run
@@ -205,6 +235,7 @@ private:
     auto total=[](__m256i n){ __m128i q=_mm_add_epi32(_mm256_castsi256_si128(n),_mm256_extracti128_si256(n,1)); q=_mm_hadd_epi32(q,q); return _mm_cvtsi128_si32(_mm_hadd_epi32(q,q)); };
     double rho=std::min(cov,1.5*R_); int above=total(nt[5]); // aim for F5_LIST_AIM jets, interpolating between the counts
     for(int q=5;q>=0&&above>F5_LIST_AIM;q--){ const int in=q?total(nt[q-1]):0; const double hi=1.0/(32>>q),lo=q?hi/2:0; rho=R_*std::sqrt(lo+(hi-lo)*std::max(F5_LIST_AIM-in,0)/(above-in+1e-9)); above=in; }
+    if(nv>=128) rho=annulus(nv,cov);
     for(int tries=0;;tries++){ if(tries==6)return; const float r2=float(rho*rho); const __m256 vr=_mm256_set1_ps(r2); int m=0; bool full=false;
       for(int v=0;v<nv&&!full;v++){ int a=_mm256_movemask_ps(_mm256_cmp_ps(_mm256_load_ps(wbuf+8*v),vr,_CMP_LE_OQ)); while(a){ const int x=wbase[v]+__builtin_ctz(a); a&=a-1; if(ID[x]<0||x==skip)continue; if(m==LCAP){full=true;break;} LI[m]=x; m++; } }
       if(full){ rho*=0.7; continue; } for(int i=0;i<m;i++){ LY[i]=Yf[LI[i]];LF[i]=Ff[LI[i]];LK[i]=Kf[LI[i]]; } for(int i=m;i<((m+7)&~7);i++){ LY[i]=INFF;LF[i]=0;LK[i]=0; }
@@ -221,14 +252,15 @@ private:
 
   // Initial FP32 lower bounds. d >= df*(1-eta)-ferr follows from the same error budget as in begin().
   __attribute__((always_inline)) void set_bound(int e,float m){ const int j=ID[e]; const bool none=!(m<R2f); double lb=double(m)*(1-1.0/1024)-ferr; lb=lb>0?lb:0; lb=none?R2:lb; kN[j]=lb;Nf[e]=infl(lb);kNN[j]=none?BEAM:UNRESOLVED;Sj[j]=-1;D[e]=kK[j]*lb; }
-  void bounds(){ __m256 up;
+  void bounds(bool fine){ __m256 up;
     if(!mode){ for(int e=0;e<n;e++){ const __m256 vy=_mm256_set1_ps(Yf[e]),vf=_mm256_set1_ps(Ff[e]),vk=_mm256_set1_ps(Kf[e]); __m256 b=_mm256_set1_ps(R2f); for(int i=0;i<n;i+=8) b=_mm256_min_ps(_mm256_or_ps(vec<false,true>(i,vy,vf,vk,up),selfmask(i,e)),b); set_bound(e,hminf(b)); } return; }
     // In dense events inspect just the adjacent y columns for initial
     // bounds. Before any merges the tiles have no misplaced entries, so
     // omitted columns are at least wy away. Cap the estimate just below
     // that distance; unresolved jets still get a full search when popped.
-    const int g=mode==3?1:G;
-    const float cap=g==G?R2f:std::min(R2f,float(wy*wy*0.999));
+    const int g=fine||mode==3?1:G;
+    const double edge=std::min(wy,h);
+    const float cap=g==G?R2f:std::min(R2f,float(edge*edge*0.999));
     for(int w=0;w<nphi;w++) for(int c=(w+1)*NY+G,ce=c+ny;c<ce;c++){ const int*s=start+c; const int e0=s[0],e1=s[1]; if(e0==e1)continue;
       const int b0=s[-g],b1=s[-NY-g],b2=s[NY-g],l0=s[g+1]-b0,l1=s[g+1-NY]-b1,l2=s[g+1+NY]-b2; const float sd=shD[w],su=shU[w];
       if(std::max(std::max(l0,l1),l2)<=8){ const __m256i i0=iota(b0),i1=iota(b1),i2=iota(b2);
@@ -261,7 +293,17 @@ private:
   __attribute__((always_inline)) void prepare(int id,__m256d p,int j){ const __m256d q=_mm256_add_pd(p,_mm256_load_pd(P+4*j)); double y,f,k; kinematics(q,y,f,k);
     double*s=S+8*id; _mm256_store_pd(s,q); s[4]=y;s[5]=f;s[6]=k; Sj[id]=j; }
   // ---- main loop -----------------------------------------------------------------------------------
-  void cluster(){ build_first(); bounds(); build_min(); nid=n;
+  void cluster(){
+    // For narrow, high-multiplicity events the ordinary R-sized rows
+    // contain most of the input. Use finer tiles only for lower bounds.
+    // Outside the adjacent cells the separation is at least min(wy,h).
+    // Rebuild at the physical radius before any exact search or merge.
+    const double extent=ymax_-ymin;
+    const bool fine=n>=2048 && extent<2*R_ && R_>=0.1 && R_<=1.5;
+    build_first(fine ? std::max(0.01,4*extent/std::sqrt(double(n))) : R_);
+    bounds(fine);
+    if(fine) rebuild(); else build_min();
+    nid=n;
     while(alive>0){ switch(mode){case 0:loop<0>();break;case 1:loop<1>();break;case 2:loop<2>();break;default:if(use_list)loop<3,true>();else loop<3>();} if(alive>0)rebuild(); } nmerge=nid-n; }
   void beam(int id,double d){ hist[hist_n++]={id,-1,d}; jet_id[njets++]=id; pos[id]=-1; alive--; }
   void leftovers(){ for(int e=0;e<ovf+novf;e++) if(ID[e]>=0){ beam(ID[e],D[e]*invR2); ID[e]=-1; } }        // d_i infinite or NaN

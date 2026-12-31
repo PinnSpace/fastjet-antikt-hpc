@@ -83,7 +83,7 @@ python3 speedup/check_boundaries.py "$FASTAKT_BIN/checkpoint"
 
 ## Final engine selection
 
-The [root results table](../README.md#results-against-unmodified-fastjet-360) uses a fresh run of the final dispatcher. The table above records the earlier Round 4 experiment. Both report complete runs, without picking the fastest time from different builds.
+The [Round 4 results table](results/final/compare.txt) uses a fresh run of the final dispatcher. The table above records the earlier Round 4 experiment. Both report complete runs, without picking the fastest time from different builds.
 
 Two exploratory eight-thread runs ([first](results/final/selection.txt), [repeat](results/final/selection_repeat.txt)) rotated the three CPU builds over 30 rounds of 8,000 events per case. These runs checked jet counts and helped select the small-event paths. The [paired test before the final change](results/final/before_selection.txt) found that at N = 100 and R = 0.4 the Round 3 SIMD reduction still lagged Round 2. The final code keeps the direct scan through 64 particles and uses Round 2’s per-lane minimum for binned events at 65–128 particles and R ≤ 0.5. It retains the vector reduction for larger batches of particles and wider jets. The 128 and 0.5 cutoffs interpolate between tested cases. The [dense boundary check](results/final/boundaries.txt) tests correctness around the size cutoffs.
 

@@ -1,0 +1,6 @@
+shape 0: 19720 events; differing jets: batch2 0, batch3 0, batch3 one by one 0
+shape 1: 11464 events; differing jets: batch2 0, batch3 0, batch3 one by one 0
+shape 2: 232848 events; differing jets: batch2 0, batch3 0, batch3 one by one 0
+shape 3: 27368 events; differing jets: batch2 0, batch3 0, batch3 one by one 0
+shape 4: 10448 events; differing jets: batch2 0, batch3 0, batch3 one by one 0
+shape 5: 17032 events; differing jets: batch2 0, batch3 0, batch3 one by one 0

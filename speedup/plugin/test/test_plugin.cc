@@ -132,6 +132,21 @@ int main(int argc, char ** argv) {
     check(bad == 0, "cluster_events: " + std::to_string(bad) + " events differ, R = " + std::to_string(R));
     std::cout << "cluster_events: " << all.size() << " events, R = " << R << ", " << threads << " threads: " << bad << " differ" << std::endl;
   }
+  // Exercise both sides of the short-batch cutoff and reuse worker buffers
+  // with different event sizes. Earlier results must survive later calls.
+  for (size_t count : {1, 8, 16, 31, 32, 33}) {
+    if (count > all.size()) continue;
+    std::vector<Particles> batch(all.begin(), all.begin()+count);
+    const auto first = fastakt::cluster_events(batch, 0.4, 0, 8);
+    std::reverse(batch.begin(), batch.end());
+    const auto second = fastakt::cluster_events(std::move(batch), 0.8, 0, 8);
+    for (size_t i=0; i<count; ++i) {
+      check(same_jets(first[i], ClusterSequence(all[i], JetDefinition(antikt_algorithm, 0.4))),
+            "short batch, copied input");
+      check(same_jets(second[count-1-i], ClusterSequence(all[i], JetDefinition(antikt_algorithm, 0.8))),
+            "short batch, moved input");
+    }
+  }
   for (bool move : {false, true}) { // constituents: the particles that went in, also after everything else is gone
     struct Tag : public PseudoJet::UserInfoBase {explicit Tag(int i_in) : i(i_in) {} int i;};
     std::vector<Particles> events(all.begin(), all.begin() + 60);

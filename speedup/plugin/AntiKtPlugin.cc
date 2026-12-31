@@ -208,6 +208,17 @@ namespace {
 Particles take(const Particles & particles) {return particles;}
 Particles take(Particles & particles) {return std::move(particles);}
 
+// Keep capacity between calls on the same worker, never the event results.
+// Both overloads share the same scratch buffers.
+struct Workspace {
+  fakt::Engine engine;
+  std::vector<double> p4[8];
+};
+Workspace & workspace() {
+  thread_local Workspace buffers;
+  return buffers;
+}
+
 template<class Events> std::vector<EventJets> cluster(Events & events, double R, double ptmin, int nthreads) {
   check_radius(R);
   std::vector<EventJets> out(events.size());
@@ -218,9 +229,10 @@ template<class Events> std::vector<EventJets> cluster(Events & events, double R,
   std::stable_sort(order.begin(), order.end(),
                    [&](int a, int b) {return events[a].size() < events[b].size();});
   std::vector<std::pair<size_t, size_t> > units;
+  const bool short_batch = nthreads > 1 && events.size() < 4 * size_t(nthreads);
   for (size_t i = 0; i < order.size(); ) {
     size_t end = i + 1;
-    while (end < order.size() && end < i + fakt::Engine::group(events[order[end]].size(), R, nthreads)) end++;
+    while (!short_batch && end < order.size() && end < i + fakt::Engine::group(events[order[end]].size(), R, nthreads)) end++;
     units.push_back(std::make_pair(i, end));
     i = end;
   }
@@ -230,8 +242,7 @@ template<class Events> std::vector<EventJets> cluster(Events & events, double R,
   std::mutex error_mutex;
   auto work = [&]() {
     try {
-      fakt::Engine engine;
-      std::vector<double> p4[8];
+      auto & [engine, p4] = workspace();
       for (size_t u; (u = next++) < units.size(); ) {
         const double * p[8];
         int n[8], id[8], lanes = 0;
@@ -255,10 +266,22 @@ template<class Events> std::vector<EventJets> cluster(Events & events, double R,
     }
   };
 
+#ifdef _OPENMP
+  // The calling thread is part of the team. The runtime reuses workers
+  // across batches, so even a short batch need not start seven threads.
+  const int workers = nthreads > 1 ? std::min<size_t>(nthreads, units.size()) : 1;
+  if (workers > 1) {
+    #pragma omp parallel num_threads(workers)
+    { work(); }
+  } else if (!units.empty()) {
+    work();
+  }
+#else
   std::vector<std::thread> threads;
   for (int t = 1; t < nthreads && size_t(t) < units.size(); t++) threads.push_back(std::thread(work));
   work();
   for (std::thread & t : threads) t.join();
+#endif
   if (error) std::rethrow_exception(error);
   return out;
 }

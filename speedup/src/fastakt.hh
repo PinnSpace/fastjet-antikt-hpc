@@ -2,6 +2,7 @@
 // The CPU engines behind one interface: picks the fastest one for the size of the events and R.
 // All of them give the same, exact anti-kt clustering.
 #include "fastakt_batch3.hh"
+#include "fastakt_ghost.hh"
 
 namespace fakt {
 
@@ -53,6 +54,10 @@ public:
       }
     } else {
       for (int i = 0; i < count; i++) {
+        if (_grid.run(_single,p[i],n[i],R)) {
+          done(i,Result{n[i],_grid.njets,_grid.label.p,_grid.ids.p,{p[i],_grid.jets.p},n[i]});
+          continue;
+        }
         _single.run(p[i], n[i], R);
         done(i, Result{n[i], _single.njets, _single.label.p, _single.jet_id.p, {_single.P.p, _single.P.p}});
       }
@@ -62,6 +67,7 @@ public:
 private:
   faktc::Batch8 _lockstep;                            // small events
   faktd::Batch _interleaved;                          // medium ones, and small ones that come alone
+  GhostGrid _grid;
   fakt5::Clusterer _single;                           // large ones
 };
 
