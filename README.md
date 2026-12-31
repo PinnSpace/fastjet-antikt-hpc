@@ -2,7 +2,7 @@
 
 Accelerated anti-$k_t$ jet clustering with E-scheme recombination. The [engines](speedup/) use AVX2, multithreading and optional CUDA. Use the FastJet plugin for a full clustering history or the batch API for independent events.
 
-[Build & use](#build-and-use) · [Validation](#validation) · [Benchmark data](speedup/results/round6/compare.txt)
+[Run the benchmark](#run-the-benchmark) · [Build & use](#build-and-use) · [Validation](#validation) · [Benchmark data](speedup/results/round6/compare.txt)
 
 ## Results against unmodified FastJet 3.6.0
 
@@ -61,6 +61,22 @@ On the standard suite, Round 5 measured 1.014× relative to Round 4 and Round 6 
 - [Direct comparisons](speedup/results/round6/) matched all **1,651,700 jets** across 25,158 event comparisons, with identical constituents and zero momentum error. The [GPU validator](speedup/results/round6/verify_gpu.txt) used CPU fallback for 256 events. Timed GPU runs reject fallback.
 - [Random stress tests](speedup/results/round6/verify_stress.txt) found no differences in 318,880 events. A [separate ghost check](speedup/results/round6/ghost_check.txt) matched all 52,242 jets.
 - [Stock FastJet](speedup/results/round6/ctest.txt) and the [plugin](speedup/results/round6/plugin.txt) each passed all five CTest cases. The plugin passed all 88 regressions. Four of 7,760 histories ordered exactly tied distances differently.
+
+## Run the benchmark
+
+From a full checkout of `fastakt-v2` on Linux, run one command.
+
+```bash
+./speedup/benchmark.sh
+```
+
+You need Git, CMake, g++ with OpenMP and C++17, Python 3 with pip or uv, Perl, gzip, tar, an AVX2/FMA/BMI CPU and an NVIDIA driver compatible with CUDA 12.8. Use a checkout path without spaces or apostrophes. The first run downloads the validation data, SISCone and CUDA libraries into the checkout. No system CUDA toolkit is required.
+
+The script builds stock FastJet 3.6.0 and the optimized engines with `-O3 -march=native`. It detects the CUDA device automatically (`compute_75` on an RTX 2080). It runs CTest, plugin regressions and six stress shapes before timing the 14 standard cases over seven rounds. Each method must match FastJet's constituents and momenta within 2.2e-16 relative to jet energy, and GPU fallback stops the run.
+
+**Read the two columns separately.** The first compares each engine with eight-thread FastJet on this PC. The second compares its throughput with the same engine on the [i3-10100F and GTX 960](speedup/results/round6/compare.txt). A ratio above 1 means faster. The script warns if generated inputs differ from the recorded hashes.
+
+Results and a compressed archive go under `build/portable/results/`. The archive includes `summary.txt`, per-case `comparison.csv`, raw timings, hardware details, input hashes and test logs. Keep the machine idle for the timing run.
 
 ## Build and use
 
