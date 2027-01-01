@@ -1,0 +1,8 @@
+Input hashes match the GTX 960 run.
+Geometric mean throughput ratios over 14 cases. Higher is faster.
+Engine        vs local FastJet    vs same engine on i3-10100F / GTX 960
+FastJet              1.000x            1.959x
+CPU                  5.105x            2.139x
+GPU                  3.459x            1.862x
+hybrid               5.595x            1.608x
+Maximum relative momentum error: 0.0
