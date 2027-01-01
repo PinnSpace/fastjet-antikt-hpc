@@ -4,7 +4,7 @@ Accelerated anti-$k_t$ jet clustering with E-scheme recombination. The [engines]
 
 ## Benchmarks
 
-**Up to 6.8× the mean throughput of stock FastJet 3.6.0, with identical jets.** Both sides use eight CPU threads.
+**Anti-kt clustering up to 6.8× faster on average than FastJet 3.6.0, with identical jets.** Both sides use eight CPU threads.
 
 | Engine | i7-9700K + RTX 2080 | i3-10100F + GTX 960 |
 |:---|---:|---:|
