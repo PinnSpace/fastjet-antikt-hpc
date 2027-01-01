@@ -2,8 +2,6 @@
 
 Accelerated anti-$k_t$ jet clustering with E-scheme recombination. The [engines](speedup/) use AVX2, multithreading and optional CUDA. Use the FastJet plugin for a full clustering history or the batch API for independent events.
 
-[Benchmarks](#benchmarks) · [Run the benchmark](#run-the-benchmark) · [Build & use](#build-and-use) · [Validation](#validation) · [Benchmark data](speedup/results/round6/compare.txt)
-
 ## Benchmarks
 
 **Up to 6.8× the mean throughput of stock FastJet 3.6.0, with identical jets.** Both sides use eight CPU threads.
@@ -17,9 +15,7 @@ Accelerated anti-$k_t$ jet clustering with E-scheme recombination. The [engines]
 
 Geometric mean over 14 cases (50–5,000 particles, R = 0.4 and 0.8), with the range in parentheses. Each column is relative to FastJet on that same machine.
 
-**The RTX 2080 machine is faster in absolute terms.** Its gains look smaller because stock FastJet also runs 1.96× faster there. Engine for engine, it has 2.14× (CPU), 1.86× (GPU) and 1.61× (hybrid) the throughput of the GTX 960 machine.
-
-**Which engine is fastest on the RTX 2080 machine?** CPU alone for 50–100 particles, CPU and hybrid about equal at 200, and hybrid from 500 up.
+The RTX 2080 machine is 1.6–2.1× faster engine for engine. Its gains look smaller because stock FastJet also runs 1.96× faster there. On that machine CPU alone is fastest up to 100 particles, and hybrid from 500 up.
 
 <details>
 <summary><strong>All 14 cases: i7-9700K + RTX 2080</strong></summary>
@@ -80,41 +76,19 @@ Geometric mean over 14 cases (50–5,000 particles, R = 0.4 and 0.8), with the r
 
 </details>
 
-## Where the latest changes help
+Separate CPU tests cover [dense events](speedup/ROUND5.md) and [explicit area ghosts](speedup/ROUND6.md).
 
-These CPU gains use **the previous optimized version** as the baseline. They depend on the particle distribution and should be read separately from the stock FastJet comparison above.
-
-| Workload | Comparison | CPU speedup |
-|:---|:---|---:|
-| Single dense core, 2,500–10,000 particles | [Round 5 vs 4](speedup/ROUND5.md) | 4.18–33.08× |
-| 6,300 explicit area ghosts | [Round 6 vs 5](speedup/ROUND6.md) | 1.54× mean |
-| 25,200 explicit area ghosts | [Round 6 vs 5](speedup/ROUND6.md) | 3.08× mean |
-
-The dense-core tests use synthetic events. The fine ghost grid reached **3.42×** on [independent inputs](speedup/results/round6/fine_repeat.txt). The ghost optimization applies to the raw CPU engine and batch API. The plugin retains the full merge history.
-
-On the standard suite, Round 5 measured 1.014× relative to Round 4 and Round 6 measured 0.978× relative to Round 5. Values below 1× indicate a slowdown.
-
-## Validation
-
-- [Direct comparisons](speedup/results/round6/) matched all **1,651,700 jets** across 25,158 event comparisons, with identical constituents and zero momentum error. The [GPU validator](speedup/results/round6/verify_gpu.txt) used CPU fallback for 256 events. Timed GPU runs reject fallback.
-- [Random stress tests](speedup/results/round6/verify_stress.txt) found no differences in 318,880 events. A [separate ghost check](speedup/results/round6/ghost_check.txt) matched all 52,242 jets.
-- [Stock FastJet](speedup/results/round6/ctest.txt) and the [plugin](speedup/results/round6/plugin.txt) each passed all five CTest cases. The plugin passed all 88 regressions. Four of 7,760 histories ordered exactly tied distances differently.
+**Validation:** all 1,651,700 compared jets matched FastJet, with identical constituents and zero momentum error. Four of 7,760 plugin histories ordered exactly tied distances differently. [Validation logs](speedup/results/round6/)
 
 ## Run the benchmark
-
-From a full checkout of `fastakt-v2` on Linux, run one command.
 
 ```bash
 ./speedup/benchmark.sh
 ```
 
-You need Git, CMake, g++ with OpenMP and C++17, Python 3 with pip or uv, Perl, gzip, tar, an AVX2/FMA/BMI CPU and an NVIDIA driver compatible with CUDA 12.8. Use a checkout path without spaces or apostrophes. The first run downloads the validation data, SISCone and CUDA libraries into the checkout. No system CUDA toolkit is required.
+Run it from a full Linux checkout, in a path without spaces or apostrophes, on an otherwise idle machine. You need Git, CMake, g++ with OpenMP and C++17, Python 3 with pip or uv, Perl, an AVX2/FMA/BMI CPU and an NVIDIA driver compatible with CUDA 12.8. No CUDA toolkit is required. The first run downloads its dependencies into the checkout.
 
-The script builds stock FastJet 3.6.0 and the optimized engines with `-O3 -march=native`. It detects the CUDA device automatically (`compute_75` on an RTX 2080). It runs CTest, plugin regressions and six stress shapes before timing the 14 standard cases over seven rounds. Each method must match FastJet's constituents and momenta within 2.2e-16 relative to jet energy, and GPU fallback stops the run.
-
-**Read the two columns separately.** The first compares each engine with eight-thread FastJet on this PC. The second compares its throughput with the same engine on the [i3-10100F and GTX 960](speedup/results/round6/compare.txt). A ratio above 1 means faster. The script warns if generated inputs differ from the recorded hashes.
-
-Results and a compressed archive go under `build/portable/results/`. The archive includes `summary.txt`, per-case `comparison.csv`, raw timings, hardware details, input hashes and test logs. Keep the machine idle for the timing run.
+The script builds stock FastJet 3.6.0 and the engines, runs the tests, then times the 14 cases. It writes a summary and an archive to `build/portable/results/`, comparing your machine with the GTX 960 one.
 
 ## Build and use
 
