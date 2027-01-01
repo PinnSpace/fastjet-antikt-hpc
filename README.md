@@ -2,24 +2,51 @@
 
 Accelerated anti-$k_t$ jet clustering with E-scheme recombination. The [engines](speedup/) use AVX2, multithreading and optional CUDA. Use the FastJet plugin for a full clustering history or the batch API for independent events.
 
-[Run the benchmark](#run-the-benchmark) · [Build & use](#build-and-use) · [Validation](#validation) · [Benchmark data](speedup/results/round6/compare.txt)
+[Benchmarks](#benchmarks) · [Run the benchmark](#run-the-benchmark) · [Build & use](#build-and-use) · [Validation](#validation) · [Benchmark data](speedup/results/round6/compare.txt)
 
-## Results against unmodified FastJet 3.6.0
+## Benchmarks
 
-Across 14 standard cases, **eight CPU threads plus a GTX 960 delivered 6.82× the throughput of eight CPU threads running stock FastJet**. Each particle count and jet radius has equal weight in the geometric mean.
+**Up to 6.8× the mean throughput of stock FastJet 3.6.0, with identical jets.** Both sides use eight CPU threads.
 
-| Engine | Mean speedup | Range |
+| Engine | i7-9700K + RTX 2080 | i3-10100F + GTX 960 |
 |:---|---:|---:|
-| CPU · 8 threads | **4.68×** | 3.34–9.54× |
-| GPU · GTX 960 | **3.64×** | 2.04–7.97× |
-| Hybrid · 8 threads + GTX 960 | **6.82×** | 4.25–14.99× |
+| Stock FastJet | 1.00× | 1.00× |
+| CPU | **5.11×** (2.99–10.90×) | **4.68×** (3.34–9.54×) |
+| GPU | **3.46×** (2.91–4.47×) | **3.64×** (2.04–7.97×) |
+| Hybrid, CPU + GPU | **5.60×** (4.56–7.84×) | **6.82×** (4.25–14.99×) |
 
-These timings cover raw four-vectors through jets and constituent labels. FastJet uses prebuilt `PseudoJet` objects and its `Best` strategy. See [Round 3](speedup/ROUND3.md) for separate plugin and batch API timings.
+Geometric mean over 14 cases (50–5,000 particles, R = 0.4 and 0.8), with the range in parentheses. Each column is relative to FastJet on that same machine.
+
+**The RTX 2080 machine is faster in absolute terms.** Its gains look smaller because stock FastJet also runs 1.96× faster there. Engine for engine, it has 2.14× (CPU), 1.86× (GPU) and 1.61× (hybrid) the throughput of the GTX 960 machine.
+
+**Which engine is fastest on the RTX 2080 machine?** CPU alone for 50–100 particles, CPU and hybrid about equal at 200, and hybrid from 500 up.
 
 <details>
-<summary><strong>All 14 cases and benchmark setup</strong></summary>
+<summary><strong>All 14 cases: i7-9700K + RTX 2080</strong></summary>
 
-Times are median microseconds per event over seven rounds with rotating execution order. The machine used an Intel Core i3-10100F (4 cores, 8 threads), GCC 13.3 and `-O3 -march=native -DNDEBUG`. GPU timings include transfers in both directions. Hybrid sends 40% of events to the GPU.
+| Particles | R | FastJet (µs) | CPU (µs) | CPU gain | GPU gain | Hybrid gain |
+|---:|---:|---:|---:|---:|---:|---:|
+| 50 | 0.4 | 2.37 | 0.22 | 10.56× | 3.36× | 6.12× |
+| 50 | 0.8 | 2.61 | 0.24 | 10.90× | 3.92× | 7.13× |
+| 100 | 0.4 | 5.07 | 0.58 | 8.80× | 3.51× | 6.19× |
+| 100 | 0.8 | 5.97 | 0.63 | 9.45× | 4.47× | 7.84× |
+| 200 | 0.4 | 10.42 | 1.65 | 6.33× | 3.57× | 6.14× |
+| 200 | 0.8 | 11.02 | 1.85 | 5.96× | 4.06× | 6.84× |
+| 500 | 0.4 | 27.23 | 6.20 | 4.39× | 3.00× | 4.75× |
+| 500 | 0.8 | 29.58 | 7.39 | 4.00× | 3.16× | 4.85× |
+| 1,000 | 0.4 | 57.44 | 15.53 | 3.70× | 3.22× | 5.00× |
+| 1,000 | 0.8 | 61.15 | 17.49 | 3.50× | 3.07× | 4.79× |
+| 2,000 | 0.4 | 119.70 | 33.96 | 3.52× | 3.25× | 5.09× |
+| 2,000 | 0.8 | 130.56 | 43.54 | 3.00× | 2.91× | 4.56× |
+| 5,000 | 0.4 | 353.08 | 111.87 | 3.16× | 3.98× | 5.23× |
+| 5,000 | 0.8 | 402.48 | 134.67 | 2.99× | 3.32× | 4.95× |
+
+[Raw timings](speedup/results/rtx2080/compare.txt) · [Comparison with the GTX 960 machine](speedup/results/rtx2080/comparison.csv) · [Hardware details](speedup/results/rtx2080/machine.txt)
+
+</details>
+
+<details>
+<summary><strong>All 14 cases: i3-10100F + GTX 960</strong></summary>
 
 | Particles | R | FastJet (µs) | CPU (µs) | CPU gain | GPU gain | Hybrid gain |
 |---:|---:|---:|---:|---:|---:|---:|
@@ -42,41 +69,14 @@ Times are median microseconds per event over seven rounds with rotating executio
 
 </details>
 
-### Second machine: i7-9700K and RTX 2080
-
-The same script and identical inputs on an Intel Core i7-9700K (8 cores, 8 threads) and an RTX 2080 (Turing, `compute_75`). Speedups are relative to eight-thread stock FastJet on this machine, which is itself 1.96× faster than on the GTX 960 machine.
-
-| Engine | Mean speedup | Range | Throughput vs same engine on i3-10100F / GTX 960 |
-|:---|---:|---:|---:|
-| CPU · 8 threads | **5.11×** | 2.99–10.90× | 2.14× |
-| GPU · RTX 2080 | **3.46×** | 2.91–4.47× | 1.86× |
-| Hybrid · 8 threads + RTX 2080 | **5.60×** | 4.56–7.84× | 1.61× |
-
-The CPU engine alone is fastest at 50 and 100 particles and at 200 particles with R = 0.4. Hybrid is fastest in the other nine cases. The GPU alone beats the CPU engine only at 5,000 particles. Hybrid keeps the fixed 40% GPU share used on the GTX 960 machine, which has not been tuned for this hardware.
-
 <details>
-<summary><strong>All 14 cases on the RTX 2080 machine</strong></summary>
+<summary><strong>How it was measured</strong></summary>
 
-Median microseconds per event over seven rounds, with GCC 13.3 and the same flags. GPU timings include transfers in both directions.
-
-| Particles | R | FastJet (µs) | CPU (µs) | CPU gain | GPU gain | Hybrid gain |
-|---:|---:|---:|---:|---:|---:|---:|
-| 50 | 0.4 | 2.37 | 0.22 | 10.56× | 3.36× | 6.12× |
-| 50 | 0.8 | 2.61 | 0.24 | 10.90× | 3.92× | 7.13× |
-| 100 | 0.4 | 5.07 | 0.58 | 8.80× | 3.51× | 6.19× |
-| 100 | 0.8 | 5.97 | 0.63 | 9.45× | 4.47× | 7.84× |
-| 200 | 0.4 | 10.42 | 1.65 | 6.33× | 3.57× | 6.14× |
-| 200 | 0.8 | 11.02 | 1.85 | 5.96× | 4.06× | 6.84× |
-| 500 | 0.4 | 27.23 | 6.20 | 4.39× | 3.00× | 4.75× |
-| 500 | 0.8 | 29.58 | 7.39 | 4.00× | 3.16× | 4.85× |
-| 1,000 | 0.4 | 57.44 | 15.53 | 3.70× | 3.22× | 5.00× |
-| 1,000 | 0.8 | 61.15 | 17.49 | 3.50× | 3.07× | 4.79× |
-| 2,000 | 0.4 | 119.70 | 33.96 | 3.52× | 3.25× | 5.09× |
-| 2,000 | 0.8 | 130.56 | 43.54 | 3.00× | 2.91× | 4.56× |
-| 5,000 | 0.4 | 353.08 | 111.87 | 3.16× | 3.98× | 5.23× |
-| 5,000 | 0.8 | 402.48 | 134.67 | 2.99× | 3.32× | 4.95× |
-
-[Raw timings](speedup/results/rtx2080/compare.txt) · [Per-case comparison](speedup/results/rtx2080/comparison.csv) · [Hardware details](speedup/results/rtx2080/machine.txt)
+- Times are median microseconds per event over seven rounds with rotating execution order.
+- Both machines ran the same inputs, with GCC 13.3 and `-O3 -march=native -DNDEBUG`. The i7-9700K has 8 cores and 8 threads, the i3-10100F has 4 cores and 8 threads.
+- Timings cover raw four-vectors through jets and constituent labels. FastJet uses prebuilt `PseudoJet` objects and its `Best` strategy.
+- GPU timings include transfers in both directions. Hybrid always sends 40% of events to the GPU, a share that has not been tuned for the RTX 2080.
+- See [Round 3](speedup/ROUND3.md) for separate plugin and batch API timings.
 
 </details>
 
