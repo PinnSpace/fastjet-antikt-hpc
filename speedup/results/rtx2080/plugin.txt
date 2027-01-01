@@ -1,0 +1,15 @@
+PASS  test_plugin
+      plugin: identical history (bit for bit) in 7756 of 7760 clusterings, other order of exactly equal distances in 4
+      cluster_events: 1543 events, R = 0.4, 1 threads: 0 differ
+      cluster_events: 1543 events, R = 0.4, 8 threads: 0 differ
+      cluster_events: 1543 events, R = 0.8, 1 threads: 0 differ
+      cluster_events: 1543 events, R = 0.8, 8 threads: 0 differ
+      cluster_events: 1543 events, R = 2, 1 threads: 0 differ
+      cluster_events: 1543 events, R = 2, 8 threads: 0 differ
+      cluster_events: constituents, user_index and user_info kept
+      cluster_events: constituents, user_index and user_info kept
+      cluster_events: largest relative momentum difference, particles 1e-13 apart: 0
+PASS  FastJet ctest (100% tests passed, 0 tests failed out of 5), 2337 clusterings through the plugin
+PASS  FastJet md5 regressions, all strategies (43 OK, 8 of them anti-kt), 800 clusterings through the plugin
+PASS  FastJet md5 regressions, areas (23 OK, 5 of them anti-kt), 500 clusterings through the plugin
+PASS  FastJet md5 regressions, backgrounds (22 OK, 1 of them anti-kt), 100 clusterings through the plugin

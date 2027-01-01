@@ -42,6 +42,44 @@ Times are median microseconds per event over seven rounds with rotating executio
 
 </details>
 
+### Second machine: i7-9700K and RTX 2080
+
+The same script and identical inputs on an Intel Core i7-9700K (8 cores, 8 threads) and an RTX 2080 (Turing, `compute_75`). Speedups are relative to eight-thread stock FastJet on this machine, which is itself 1.96× faster than on the GTX 960 machine.
+
+| Engine | Mean speedup | Range | Throughput vs same engine on i3-10100F / GTX 960 |
+|:---|---:|---:|---:|
+| CPU · 8 threads | **5.11×** | 2.99–10.90× | 2.14× |
+| GPU · RTX 2080 | **3.46×** | 2.91–4.47× | 1.86× |
+| Hybrid · 8 threads + RTX 2080 | **5.60×** | 4.56–7.84× | 1.61× |
+
+The CPU engine alone is fastest at 50 and 100 particles and at 200 particles with R = 0.4. Hybrid is fastest in the other nine cases. The GPU alone beats the CPU engine only at 5,000 particles. Hybrid keeps the fixed 40% GPU share used on the GTX 960 machine, which has not been tuned for this hardware.
+
+<details>
+<summary><strong>All 14 cases on the RTX 2080 machine</strong></summary>
+
+Median microseconds per event over seven rounds, with GCC 13.3 and the same flags. GPU timings include transfers in both directions.
+
+| Particles | R | FastJet (µs) | CPU (µs) | CPU gain | GPU gain | Hybrid gain |
+|---:|---:|---:|---:|---:|---:|---:|
+| 50 | 0.4 | 2.37 | 0.22 | 10.56× | 3.36× | 6.12× |
+| 50 | 0.8 | 2.61 | 0.24 | 10.90× | 3.92× | 7.13× |
+| 100 | 0.4 | 5.07 | 0.58 | 8.80× | 3.51× | 6.19× |
+| 100 | 0.8 | 5.97 | 0.63 | 9.45× | 4.47× | 7.84× |
+| 200 | 0.4 | 10.42 | 1.65 | 6.33× | 3.57× | 6.14× |
+| 200 | 0.8 | 11.02 | 1.85 | 5.96× | 4.06× | 6.84× |
+| 500 | 0.4 | 27.23 | 6.20 | 4.39× | 3.00× | 4.75× |
+| 500 | 0.8 | 29.58 | 7.39 | 4.00× | 3.16× | 4.85× |
+| 1,000 | 0.4 | 57.44 | 15.53 | 3.70× | 3.22× | 5.00× |
+| 1,000 | 0.8 | 61.15 | 17.49 | 3.50× | 3.07× | 4.79× |
+| 2,000 | 0.4 | 119.70 | 33.96 | 3.52× | 3.25× | 5.09× |
+| 2,000 | 0.8 | 130.56 | 43.54 | 3.00× | 2.91× | 4.56× |
+| 5,000 | 0.4 | 353.08 | 111.87 | 3.16× | 3.98× | 5.23× |
+| 5,000 | 0.8 | 402.48 | 134.67 | 2.99× | 3.32× | 4.95× |
+
+[Raw timings](speedup/results/rtx2080/compare.txt) · [Per-case comparison](speedup/results/rtx2080/comparison.csv) · [Hardware details](speedup/results/rtx2080/machine.txt)
+
+</details>
+
 ## Where the latest changes help
 
 These CPU gains use **the previous optimized version** as the baseline. They depend on the particle distribution and should be read separately from the stock FastJet comparison above.
